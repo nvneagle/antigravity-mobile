@@ -123,7 +123,7 @@ extension MarkdownContentView {
             MarkdownAutoTable(columnCount: columnCount, hasHeader: !headers.isEmpty, isStreaming: isStreaming) {
                 // Header row
                 if !headers.isEmpty {
-                    ForEach(0..<columnCount, id: \.self) { colIdx in
+                    SwiftUI.ForEach(0..<columnCount, id: \.self) { colIdx in
                         let colAlignment = colIdx < alignments.count ? alignments[colIdx] : .leading
                         MathAwareInlineTextView(text: colIdx < headers.count ? headers[colIdx] : "", size: cellFontSize, weight: .bold, colorScheme: colorScheme, isStreaming: isStreaming && rows.isEmpty)
                             .font(.system(size: cellFontSize, weight: .bold))
@@ -147,7 +147,7 @@ extension MarkdownContentView {
                 // Data rows
                 SwiftUI.ForEach(Array(rows.enumerated()), id: \.offset) { rowIdx, row in
                     let isTailRow = isStreaming && rowIdx == rows.count - 1
-                    ForEach(0..<columnCount, id: \.self) { colIdx in
+                    SwiftUI.ForEach(0..<columnCount, id: \.self) { colIdx in
                         let colAlignment = colIdx < alignments.count ? alignments[colIdx] : .leading
                         MathAwareInlineTextView(text: colIdx < row.count ? row[colIdx] : "", size: cellFontSize, colorScheme: colorScheme, isStreaming: isTailRow)
                             .font(.system(size: cellFontSize))
