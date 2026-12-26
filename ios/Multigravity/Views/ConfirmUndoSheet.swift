@@ -122,7 +122,7 @@ public struct ConfirmUndoSheet: View {
                                             .foregroundColor(.secondary)
                                     }
                                     
-                                    ForEach(preview.files) { file in
+                                    ViewForEach(preview.files) { file in
                                         fileChangeCard(file)
                                     }
 

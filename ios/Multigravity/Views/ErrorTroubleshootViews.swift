@@ -115,7 +115,7 @@ public struct ErrorDiagnosticStateView: View {
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundColor(.secondary)
 
-                        ForEach(Array(guide.checks.enumerated()), id: \.offset) { idx, item in
+                        ViewForEach(Array(guide.checks.enumerated()), id: \.offset) { idx, item in
                             HStack(alignment: .top, spacing: 8) {
                                 Text("\(idx + 1)")
                                     .font(.system(size: 11, weight: .bold, design: .rounded))
@@ -438,7 +438,7 @@ public struct ErrorTroubleshootSheet: View {
                             Text("建议排查步骤")
                                 .font(.system(size: 12, weight: .semibold))
                                 .foregroundColor(.secondary)
-                            ForEach(Array(guide.checks.enumerated()), id: \.offset) { idx, step in
+                            ViewForEach(Array(guide.checks.enumerated()), id: \.offset) { idx, step in
                                 HStack(alignment: .top, spacing: 8) {
                                     Text("\(idx + 1)")
                                         .font(.system(size: 11, weight: .bold, design: .rounded))
@@ -744,7 +744,7 @@ public struct GuidedBubbleErrorCard: View {
 
             if !guide.checks.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    ForEach(Array(guide.checks.enumerated()), id: \.offset) { idx, check in
+                    ViewForEach(Array(guide.checks.enumerated()), id: \.offset) { idx, check in
                         HStack(alignment: .top, spacing: 6) {
                             Text("\(idx + 1).")
                                 .font(.system(size: 12, weight: .semibold))
@@ -844,7 +844,7 @@ struct DiagnosticProbeCard: View {
                 Spacer()
             }
 
-            ForEach(hops) { hop in
+            ViewForEach(hops) { hop in
                 HStack(alignment: .top, spacing: 8) {
                     hopIcon(for: hop.status)
                         .font(.system(size: 13))

@@ -240,7 +240,7 @@ public struct QueuedMessagesCardView: View {
                     // the queue text ScrollView to 0pt when the keyboard pushes up the composer!
                     ScrollView(.vertical, showsIndicators: items.count > (isCompactForKeyboard ? 2 : 3)) {
                         VStack(spacing: isCompactForKeyboard ? 2 : 4) {
-                            ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                            ViewForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                                 let isItemActionDisabled = tappedActionItemIds.contains(item.id)
                                 let itemDeliveryStatus = deliveryStatus(for: item)
                                 QueuedMessageRowView(
@@ -801,7 +801,7 @@ private struct QueuedAttachmentThumbnailsView: View {
         WithPerceptionTracking {
         HStack(spacing: 4) {
             if !decodedImages.isEmpty {
-                ForEach(Array(decodedImages.prefix(2).enumerated()), id: \.offset) { _, uiImg in
+                ViewForEach(Array(decodedImages.prefix(2).enumerated()), id: \.offset) { _, uiImg in
                     Button(action: {
                         onPreviewImage(IdentifiableImage(image: uiImg))
                     }) {
@@ -819,7 +819,7 @@ private struct QueuedAttachmentThumbnailsView: View {
                     .buttonStyle(.plain)
                 }
             } else if !item.filteredImageUrls.isEmpty {
-                ForEach(Array(item.filteredImageUrls.prefix(2).enumerated()), id: \.offset) { _, urlStr in
+                ViewForEach(Array(item.filteredImageUrls.prefix(2).enumerated()), id: \.offset) { _, urlStr in
                     if let url = URL(string: urlStr) {
                         Button(action: {
                             onPreviewImage(IdentifiableImage(url: url))
@@ -907,7 +907,7 @@ private struct QueuedMessagePreviewSheet: View {
                         if !decodedImages.isEmpty || !cleanImageUrls.isEmpty || !videoFiles.isEmpty {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 10) {
-                                    ForEach(Array(decodedImages.enumerated()), id: \.offset) { _, uiImg in
+                                    ViewForEach(Array(decodedImages.enumerated()), id: \.offset) { _, uiImg in
                                         Button(action: { onPreviewImage(IdentifiableImage(image: uiImg)) }) {
                                             Image(uiImage: uiImg)
                                                 .resizable()
@@ -922,7 +922,7 @@ private struct QueuedMessagePreviewSheet: View {
                                         .buttonStyle(.plain)
                                     }
                                     if decodedImages.isEmpty && !cleanImageUrls.isEmpty {
-                                        ForEach(Array(cleanImageUrls.enumerated()), id: \.offset) { _, urlStr in
+                                        ViewForEach(Array(cleanImageUrls.enumerated()), id: \.offset) { _, urlStr in
                                             if let url = URL(string: urlStr) {
                                                 Button(action: { onPreviewImage(IdentifiableImage(url: url)) }) {
                                                     GatewayAsyncThumbnailView(
@@ -942,7 +942,7 @@ private struct QueuedMessagePreviewSheet: View {
                                             }
                                         }
                                     }
-                                    ForEach(videoFiles) { vf in
+                                    ViewForEach(videoFiles) { vf in
                                         MessageVideoThumbnailCard(file: vf, size: 112, onPreview: onPreviewVideo)
                                     }
                                 }
@@ -952,7 +952,7 @@ private struct QueuedMessagePreviewSheet: View {
 
                         if !nonVideoFiles.isEmpty {
                             VStack(alignment: .leading, spacing: 6) {
-                                ForEach(nonVideoFiles) { f in
+                                ViewForEach(nonVideoFiles) { f in
                                     HStack(spacing: 8) {
                                         FileTypeBadge(fileName: f.name, size: 30)
                                         VStack(alignment: .leading, spacing: 1) {

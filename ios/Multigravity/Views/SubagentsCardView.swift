@@ -130,7 +130,7 @@ public struct SubagentsCardView: View {
             if isExpanded {
                 ScrollView(.vertical, showsIndicators: needsScroll) {
                     VStack(spacing: 6) {
-                        ForEach(items) { item in
+                        ViewForEach(items) { item in
                             row(item)
                             if item.id != items.last?.id { Divider().opacity(0.5) }
                         }
@@ -680,7 +680,7 @@ public struct SubagentGroupInlineCardView: View {
 
             if isExpanded {
                 VStack(alignment: .leading, spacing: 6) {
-                    ForEach(items) { sub in
+                    ViewForEach(items) { sub in
                         SubagentInlineCardView(item: sub)
                     }
                 }

@@ -278,7 +278,7 @@ private struct CISegmentedStepBar: View {
         WithPerceptionTracking {
         let visibleSteps = steps.count > 28 ? Array(steps.prefix(28)) : steps
         HStack(spacing: visibleSteps.count > 16 ? 3.5 : 4.5) {
-            ForEach(visibleSteps) { step in
+            ViewForEach(visibleSteps) { step in
                 Capsule(style: .continuous)
                     .fill(color(for: step))
                     .frame(maxWidth: .infinity)
@@ -327,7 +327,7 @@ private struct CIWorkflowGearMenu: View, Equatable {
         Menu {
             if jobs.count > 1 {
                 Menu {
-                    ForEach(jobs) { job in
+                    ViewForEach(jobs) { job in
                         Button {
                             onSelectJob(job.index)
                         } label: {
@@ -699,7 +699,7 @@ public struct CIWorkflowCardView: View, Equatable {
                 ScrollViewReader { jobProxy in
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 6) {
-                            ForEach(Array(jobs.enumerated()), id: \.element.id) { idx, job in
+                            ViewForEach(Array(jobs.enumerated()), id: \.element.id) { idx, job in
                                 let selected = idx == selectedJobIndex
                                 Button {
                                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -748,7 +748,7 @@ public struct CIWorkflowCardView: View, Equatable {
 
             if let job = activeJob, let steps = job.steps, !steps.isEmpty {
                 VStack(alignment: .leading, spacing: 6.5) {
-                    ForEach(steps) { step in
+                    ViewForEach(steps) { step in
                         HStack(spacing: 8) {
                             stepStatusIcon(step)
                                 .frame(width: 15, height: 15, alignment: .center)

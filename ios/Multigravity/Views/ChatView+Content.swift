@@ -1271,7 +1271,7 @@ extension ChatView {
                         visibleSlice: visibleSharedMessages[...],
                         sliceKey: "shared"
                     )
-                    ForEach(visibleSharedMessages, id: \.stableRenderId) { message in
+                    ViewForEach(visibleSharedMessages, id: \.stableRenderId) { message in
                         let tsInfo = sharedTSMap[message.id]
                         messageRow(
                             message: message,
@@ -1314,7 +1314,7 @@ extension ChatView {
                     msg.isAgent && !msg.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 })?.id
                 let isSidePromoteDisabled = viewModel.isRunning || viewModel.isAwaitingResponse || viewModel.isPromotingSideQuestion
-                ForEach(visibleBranchMessages, id: \.stableRenderId) { message in
+                ViewForEach(visibleBranchMessages, id: \.stableRenderId) { message in
                     let tsInfo = branchTSMap[message.id]
                     let isLatestPromoteTarget = message.id == lastBranchAgentMessageId
                     messageRow(
@@ -1374,7 +1374,7 @@ extension ChatView {
                     visibleSlice: window.rows,
                     sliceKey: "main"
                 )
-                ForEach(window.rows, id: \.stableRenderId) { message in
+                ViewForEach(window.rows, id: \.stableRenderId) { message in
                     if let groupedSubs = subagentGrouping.groupByHeadId[message.id] {
                         let attachedCIs = ciPlacement.byMessageId[message.id] ?? []
                         VStack(alignment: .leading, spacing: 2) {
@@ -1466,7 +1466,7 @@ extension ChatView {
     @ViewBuilder
     private func inlineCIRunsSection(_ runs: [CIRunItem]) -> some View {
         VStack(spacing: 10) {
-            ForEach(runs) { ciRun in
+            ViewForEach(runs) { ciRun in
                 MessageTimestampSwipeRow(
                     revealState: scrollHUD.timestampReveal,
                     offsetFactor: 1.0,
@@ -2421,7 +2421,7 @@ private struct EquatableMessageRow: View, Equatable {
             }
             if !attachedCIRuns.isEmpty {
                 VStack(spacing: 10) {
-                    ForEach(attachedCIRuns) { ciRun in
+                    ViewForEach(attachedCIRuns) { ciRun in
                         MessageTimestampSwipeRow(
                             revealState: scrollHUD.timestampReveal,
                             offsetFactor: 1.0,

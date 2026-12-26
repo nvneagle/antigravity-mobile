@@ -355,7 +355,7 @@ extension AccountQuotaSheet {
                             }
                         }
                         Divider()
-                        ForEach(DisplayCurrencyFormatter.supported) { meta in
+                        ViewForEach(DisplayCurrencyFormatter.supported) { meta in
                             Button {
                                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                                 AppSettings.shared.displayCurrency = meta.code
@@ -584,7 +584,7 @@ extension AccountQuotaSheet {
             if !allDayModels.isEmpty {
                 Divider()
                 VStack(spacing: 5) {
-                    ForEach(allDayModels, id: \.key) { pair in
+                    ViewForEach(allDayModels, id: \.key) { pair in
                         let detail = record.modelDetails?[pair.key]
                         let canExpand = detail.map { $0.input > 0 || $0.output > 0 || $0.cacheRead > 0 || $0.thinking > 0 } ?? false
                         let isExpanded = canExpand && expandedInspectorModel == pair.key
@@ -703,7 +703,7 @@ struct ModelUsageBreakdownSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 10) {
-                    ForEach(Array(models.enumerated()), id: \.element.id) { idx, item in
+                    ViewForEach(Array(models.enumerated()), id: \.element.id) { idx, item in
                         let pct = Double(item.total) * 100.0 / Double(grandTotal)
                         let hasDetail = item.input > 0 || item.output > 0 || item.cacheRead > 0 || item.thinking > 0
                         VStack(alignment: .leading, spacing: 8) {

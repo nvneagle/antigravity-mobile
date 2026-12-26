@@ -338,7 +338,7 @@ struct LaunchpadShortcutConfiguratorSheet: View {
                         // 2. 分段分类 + 搜索
                         VStack(spacing: 10) {
                             Picker("", selection: $activeTab) {
-                                ForEach(PickerTab.allCases) { tab in
+                                ViewForEach(PickerTab.allCases) { tab in
                                     Text(tabTitle(tab)).tag(tab)
                                 }
                             }
@@ -474,7 +474,7 @@ struct LaunchpadShortcutConfiguratorSheet: View {
                 ],
                 spacing: 10
             ) {
-                ForEach(0..<LaunchpadShortcutsStore.maxSlots, id: \.self) { idx in
+                ViewForEach(0..<LaunchpadShortcutsStore.maxSlots, id: \.self) { idx in
                     if idx < shortcutStore.items.count {
                         let item = shortcutStore.items[idx]
                         let info = resolveDisplay(for: item)
@@ -629,7 +629,7 @@ struct LaunchpadShortcutConfiguratorSheet: View {
                         || tpl.localizedTitle.lowercased().contains(q)
                         || tpl.localizedSubtitle.lowercased().contains(q)
                 }
-                ForEach(list) { tpl in
+                ViewForEach(list) { tpl in
                     let wfIconKey = "wf:\(WorkflowTemplateStyle.normalizedIconKey(tpl.icon))"
                     let locTitle = tpl.localizedTitle
                     let locSub = tpl.localizedSubtitle
@@ -682,7 +682,7 @@ struct LaunchpadShortcutConfiguratorSheet: View {
                 let coreNames = Set(LaunchpadCatalog.coreSlashPool.map(\.name))
 
                 let coreFiltered = LaunchpadCatalog.coreSlashPool.filter { $0.matchesSearch(q) }
-                ForEach(coreFiltered, id: \.name) { spec in
+                ViewForEach(coreFiltered, id: \.name) { spec in
                     let liveCount = max(gatewayByName[spec.name]?.usageCount ?? 0, localCounts[spec.name] ?? 0)
                     let item = LaunchpadShortcutItem(
                         kind: "slash",
@@ -709,7 +709,7 @@ struct LaunchpadShortcutConfiguratorSheet: View {
                         && !LaunchpadCatalog.midChatExcludedSlashes.contains(lower)
                         && (q.isEmpty || lower.contains(q) || cmd.description.lowercased().contains(q))
                 }
-                ForEach(extraSystem) { cmd in
+                ViewForEach(extraSystem) { cmd in
                     let liveCount = max(cmd.usageCount, localCounts[cmd.name.lowercased()] ?? 0)
                     let item = LaunchpadShortcutItem(
                         kind: "slash",
@@ -760,7 +760,7 @@ struct LaunchpadShortcutConfiguratorSheet: View {
                         .frame(maxWidth: .infinity, alignment: .center)
                         .padding(.vertical, 28)
                 } else {
-                    ForEach(skills) { cmd in
+                    ViewForEach(skills) { cmd in
                         let liveCount = max(cmd.usageCount, localCounts[cmd.name.lowercased()] ?? 0)
                         let item = LaunchpadShortcutItem(
                             kind: "skill",
@@ -791,7 +791,7 @@ struct LaunchpadShortcutConfiguratorSheet: View {
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundColor(.secondary)
                             .padding(.leading, 4)
-                        ForEach(pureFiltered, id: \.id) { spec in
+                        ViewForEach(pureFiltered, id: \.id) { spec in
                             let item = LaunchpadShortcutItem(
                                 kind: "prompt",
                                 ref: spec.id,
@@ -819,7 +819,7 @@ struct LaunchpadShortcutConfiguratorSheet: View {
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundColor(.secondary)
                             .padding(.leading, 4)
-                        ForEach(wsFiltered, id: \.id) { spec in
+                        ViewForEach(wsFiltered, id: \.id) { spec in
                             let item = LaunchpadShortcutItem(
                                 kind: "prompt",
                                 ref: spec.id,

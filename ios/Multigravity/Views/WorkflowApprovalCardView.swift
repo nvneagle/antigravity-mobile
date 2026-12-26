@@ -138,7 +138,7 @@ public struct WorkflowApprovalCardView: View {
                     
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 6) {
-                            ForEach(Array(phases.enumerated()), id: \.offset) { idx, p in
+                            ViewForEach(Array(phases.enumerated()), id: \.offset) { idx, p in
                                 HStack(spacing: 4) {
                                     Text("\(idx + 1)")
                                         .font(.system(size: 10, weight: .bold, design: .monospaced))
@@ -168,7 +168,7 @@ public struct WorkflowApprovalCardView: View {
                     if !scriptCapabilityTags.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 6) {
-                                ForEach(Array(scriptCapabilityTags.enumerated()), id: \.offset) { _, tag in
+                                ViewForEach(Array(scriptCapabilityTags.enumerated()), id: \.offset) { _, tag in
                                     HStack(spacing: 4) {
                                         Image(systemName: tag.icon)
                                             .font(.system(size: 10, weight: .semibold))

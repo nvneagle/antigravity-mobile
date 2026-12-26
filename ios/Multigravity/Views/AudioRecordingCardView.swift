@@ -36,7 +36,7 @@ public struct AudioRecordingCardView: View {
             
             // Audio dynamic waveform bars
             HStack(spacing: 2) {
-                ForEach(0..<recorder.soundLevels.count, id: \.self) { index in
+                ViewForEach(0..<recorder.soundLevels.count, id: \.self) { index in
                     let level = recorder.soundLevels[index]
                     RoundedRectangle(cornerRadius: 1.5)
                         .fill(recorder.isPaused ? Color.secondary.opacity(0.4) : Color.indigo)

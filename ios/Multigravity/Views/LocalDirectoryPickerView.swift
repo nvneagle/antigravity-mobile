@@ -129,7 +129,7 @@ struct LocalDirectoryBrowserSection: View {
             if !viewModel.recommendedDirs.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
-                        ForEach(viewModel.recommendedDirs) { item in
+                        ViewForEach(viewModel.recommendedDirs) { item in
                             let isSelected = viewModel.currentPath == item.path
                             Button {
                                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -248,7 +248,7 @@ struct LocalDirectoryBrowserSection: View {
                     .padding(.vertical, 22)
                 } else {
                     LazyVStack(spacing: 0) {
-                        ForEach(Array(viewModel.entries.enumerated()), id: \.element.id) { idx, entry in
+                        ViewForEach(Array(viewModel.entries.enumerated()), id: \.element.id) { idx, entry in
                             Button {
                                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                                 Task { await viewModel.load(path: entry.path) }

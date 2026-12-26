@@ -222,7 +222,7 @@ struct MessageShareCardView: View {
                 questionBubble(question)
             }
 
-            ForEach(Array(images.enumerated()), id: \.offset) { _, image in
+            ViewForEach(Array(images.enumerated()), id: \.offset) { _, image in
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
@@ -341,7 +341,7 @@ struct MessageShareCardView: View {
                     .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color.primary.opacity(0.12), lineWidth: 0.8))
             } else if question.images.count > 1 {
                 HStack(spacing: 6) {
-                    ForEach(Array(question.images.enumerated()), id: \.offset) { _, image in
+                    ViewForEach(Array(question.images.enumerated()), id: \.offset) { _, image in
                         Image(uiImage: image)
                             .resizable()
                             .scaledToFill()
@@ -352,7 +352,7 @@ struct MessageShareCardView: View {
                     }
                 }
             }
-            ForEach(question.files) { file in
+            ViewForEach(question.files) { file in
                 MessageFileCardView(file: file, onTap: {})
             }
             if question.isVoiceMessage {

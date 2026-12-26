@@ -273,7 +273,7 @@ public struct AnsweredQuestionCardView: View {
                 .overlay(Color.primary.opacity(0.08))
 
             VStack(alignment: .leading, spacing: 10) {
-                ForEach(Array(card.items.enumerated()), id: \.offset) { idx, entry in
+                ViewForEach(Array(card.items.enumerated()), id: \.offset) { idx, entry in
                     if idx > 0 {
                         Divider()
                             .overlay(Color.primary.opacity(0.06))
@@ -286,7 +286,7 @@ public struct AnsweredQuestionCardView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                                 .textSelection(.enabled)
                         }
-                        ForEach(Array(entry.answers.enumerated()), id: \.offset) { _, ans in
+                        ViewForEach(Array(entry.answers.enumerated()), id: \.offset) { _, ans in
                             Text(ans)
                                 .font(.system(size: 13, weight: .regular))
                                 .foregroundStyle(.secondary)
@@ -569,7 +569,7 @@ public struct StepPlanCardView: View {
 
     private func checklistCard(isRunning: Bool) -> some View {
         VStack(alignment: .leading, spacing: 9) {
-            ForEach(plan.items) { item in
+            ViewForEach(plan.items) { item in
                 HStack(alignment: .top, spacing: 10) {
                     statusIcon(for: item.status, isRunning: isRunning)
                         .frame(width: 16, height: 18, alignment: .center)

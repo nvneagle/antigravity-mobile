@@ -149,7 +149,7 @@ private struct VerticalBarHostNetworkQuickButton: View {
         Menu {
             if !isDemoMode && gatewayStore.hasMultipleGateways {
                 Section(String(localized: "已配对主机")) {
-                    ForEach(gatewayStore.profiles) { profile in
+                    ViewForEach(gatewayStore.profiles) { profile in
                         let isActive = gatewayStore.activeProfileId == profile.id
                         Button {
                             guard !isActive else { return }
@@ -901,7 +901,7 @@ struct ArchivedConversationsModalSheet: View {
                             )
                         } else {
                             List {
-                                ForEach(filteredProjects) { proj in
+                                ViewForEach(filteredProjects) { proj in
                                     HStack(alignment: .center, spacing: 10) {
                                         VStack(alignment: .leading, spacing: 3) {
                                             Text(proj.displayName)
@@ -982,7 +982,7 @@ struct ArchivedConversationsModalSheet: View {
                                 .font(.caption.weight(.semibold))
                             }
                         }
-                        ForEach(filteredItems) { item in
+                        ViewForEach(filteredItems) { item in
                             Button {
                                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                                 onOpenConversation(item)
@@ -1431,7 +1431,7 @@ struct WorkspaceDrawerPanelContent: View {
 
             ScrollView(.vertical, showsIndicators: false) {
                 LazyVStack(spacing: 7) {
-                    ForEach(sections) { section in
+                    ViewForEach(sections) { section in
                         let agg = aggregateStatus(section.groups)
                         HStack(spacing: 8) {
                             Button {
@@ -1858,7 +1858,7 @@ struct MoveConversationToProjectSheet: View {
                             .frame(maxWidth: .infinity, alignment: .center)
                             .padding(.vertical, 16)
                     } else {
-                        ForEach(selectableProjects) { project in
+                        ViewForEach(selectableProjects) { project in
                             let pid = (project.rawId ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
                             let isCurrent = !currentProjectId.isEmpty && currentProjectId == pid
                             Button {
@@ -2163,7 +2163,7 @@ struct QuickNewChatSlidePickerOverlay: View {
     @ViewBuilder
     private func menuCard(size: CGSize) -> some View {
         VStack(alignment: .leading, spacing: QuickNewChatSlidePickerState.Layout.rowSpacing) {
-            ForEach(Array(state.options.enumerated()), id: \.element.id) { index, option in
+            ViewForEach(Array(state.options.enumerated()), id: \.element.id) { index, option in
                 let isHovered = state.hoveredIndex == index
                 let rowColor = option.accentColor
 

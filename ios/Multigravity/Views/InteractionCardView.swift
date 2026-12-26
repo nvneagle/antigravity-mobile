@@ -1124,7 +1124,7 @@ public struct InteractionCardView: View {
                     let boxHeight = min(CGFloat(lines.count) * rowHeight + (truncated ? 28 : 14), 180)
                     ScrollView([.vertical, .horizontal], showsIndicators: true) {
                         VStack(alignment: .leading, spacing: 1) {
-                            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                            ViewForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                                 diffLineView(line)
                             }
                             if truncated {
@@ -1236,7 +1236,7 @@ public struct InteractionCardView: View {
             }
             
             VStack(spacing: 6) {
-                ForEach(Array(opts.enumerated()), id: \.element.id) { optIdx, option in
+                ViewForEach(Array(opts.enumerated()), id: \.element.id) { optIdx, option in
                     let isWriteIn = isOptionWriteIn(option, hasWriteIn: q.hasWriteIn == true)
                     let isSelected: Bool = {
                         if isMulti {
@@ -1411,7 +1411,7 @@ public struct InteractionCardView: View {
         let opts = singleDisplayOptions
         let isMulti = isSingleMultiSelect
         VStack(spacing: 6) {
-            ForEach(Array(opts.enumerated()), id: \.element.id) { optIdx, option in
+            ViewForEach(Array(opts.enumerated()), id: \.element.id) { optIdx, option in
                 let isWriteIn = isOptionWriteIn(option, hasWriteIn: singleEffectiveHasWriteIn)
                 let isSelected: Bool = {
                     if isMulti {
@@ -1678,7 +1678,7 @@ public struct InteractionCardView: View {
 
                             if hasMultipleQuestions, let questions = interaction.questions {
                                 VStack(alignment: .leading, spacing: 14) {
-                                    ForEach(Array(questions.enumerated()), id: \.offset) { qIdx, q in
+                                    ViewForEach(Array(questions.enumerated()), id: \.offset) { qIdx, q in
                                         multiQuestionSection(qIdx: qIdx, q: q)
                                     }
                                 }

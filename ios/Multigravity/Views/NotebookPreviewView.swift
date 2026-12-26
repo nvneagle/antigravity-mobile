@@ -61,7 +61,7 @@ public struct NotebookPreviewView: View {
             } else if let doc = document {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 14) {
-                        ForEach(Array(doc.cells.enumerated()), id: \.element.id) { index, cell in
+                        ViewForEach(Array(doc.cells.enumerated()), id: \.element.id) { index, cell in
                             cellCard(cell: cell, index: index)
                         }
                     }
@@ -134,7 +134,7 @@ public struct NotebookPreviewView: View {
                         Divider()
                             .padding(.vertical, 2)
 
-                        ForEach(cell.outputs) { out in
+                        ViewForEach(cell.outputs) { out in
                             outputView(out)
                         }
                     }

@@ -112,7 +112,7 @@ public struct BrowserViewerSheet: View {
                 if tabs.count > 1 {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 6) {
-                            ForEach(tabs) { tab in
+                            ViewForEach(tabs) { tab in
                                 let active = tab.tabId == selectedTabId
                                 Button {
                                     Task { await switchToTab(tab.tabId) }

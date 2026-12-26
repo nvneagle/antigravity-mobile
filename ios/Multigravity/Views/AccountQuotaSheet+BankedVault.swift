@@ -180,7 +180,7 @@ struct BankedResetsVaultSectionView: View {
                 Divider().opacity(0.6)
 
                 VStack(spacing: 0) {
-                    ForEach(Array(resets.enumerated()), id: \.offset) { idx, card in
+                    ViewForEach(Array(resets.enumerated()), id: \.offset) { idx, card in
                         let isNext = card.resetId == highlightId
                         let descParts: [String] = [card.formattedBuckets, card.formattedLongExpireLabel].compactMap { $0 }
                         if idx > 0 {
@@ -396,7 +396,7 @@ struct BankedResetsVaultSectionView: View {
                     .frame(width: 96, height: 96)
 
                 // 8 perimeter locking bolts
-                ForEach(0..<8, id: \.self) { idx in
+                ViewForEach(0..<8, id: \.self) { idx in
                     Circle()
                         .fill(Color.primary.opacity(0.30))
                         .frame(width: 4.5, height: 4.5)
@@ -418,7 +418,7 @@ struct BankedResetsVaultSectionView: View {
 
                 // 3-spoke rotating handle wheel
                 ZStack {
-                    ForEach(0..<3, id: \.self) { idx in
+                    ViewForEach(0..<3, id: \.self) { idx in
                         Capsule()
                             .fill(Color.primary.opacity(0.82))
                             .frame(width: 3, height: 15)

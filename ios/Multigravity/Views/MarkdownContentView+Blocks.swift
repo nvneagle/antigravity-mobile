@@ -123,7 +123,7 @@ extension MarkdownContentView {
             MarkdownAutoTable(columnCount: columnCount, hasHeader: !headers.isEmpty, isStreaming: isStreaming) {
                 // Header row
                 if !headers.isEmpty {
-                    SwiftUI.ForEach(0..<columnCount, id: \.self) { colIdx in
+                    ViewForEach(0..<columnCount, id: \.self) { colIdx in
                         let colAlignment = colIdx < alignments.count ? alignments[colIdx] : .leading
                         MathAwareInlineTextView(text: colIdx < headers.count ? headers[colIdx] : "", size: cellFontSize, weight: .bold, colorScheme: colorScheme, isStreaming: isStreaming && rows.isEmpty)
                             .font(.system(size: cellFontSize, weight: .bold))
@@ -145,9 +145,9 @@ extension MarkdownContentView {
                 }
                 
                 // Data rows
-                SwiftUI.ForEach(Array(rows.enumerated()), id: \.offset) { rowIdx, row in
+                ViewForEach(Array(rows.enumerated()), id: \.offset) { rowIdx, row in
                     let isTailRow = isStreaming && rowIdx == rows.count - 1
-                    SwiftUI.ForEach(0..<columnCount, id: \.self) { colIdx in
+                    ViewForEach(0..<columnCount, id: \.self) { colIdx in
                         let colAlignment = colIdx < alignments.count ? alignments[colIdx] : .leading
                         MathAwareInlineTextView(text: colIdx < row.count ? row[colIdx] : "", size: cellFontSize, colorScheme: colorScheme, isStreaming: isTailRow)
                             .font(.system(size: cellFontSize))
@@ -393,7 +393,7 @@ extension MarkdownContentView {
         if inlineSelectionEnabled && !isStreaming && !isShareExport && !items.isEmpty {
             let runs = Self.buildCoalescedBulletRuns(items: items, indents: indents, bodyScale: bodyScale)
             VStack(alignment: .leading, spacing: 4) {
-                ForEach(Array(runs.enumerated()), id: \.offset) { _, run in
+                ViewForEach(Array(runs.enumerated()), id: \.offset) { _, run in
                     switch run {
                     case .merged(let mergedItems):
                         MathAwareSelectableListView(
@@ -422,7 +422,7 @@ extension MarkdownContentView {
             }
         } else {
             VStack(alignment: .leading, spacing: 4) {
-                ForEach(Array(items.enumerated()), id: \.offset) { idx, item in
+                ViewForEach(Array(items.enumerated()), id: \.offset) { idx, item in
                     let level = idx < indents.count ? max(0, min(indents[idx], 4)) : 0
                     let parsed = Self.parseTaskListItem(item)
                     let bulletGlyph: String = {
@@ -459,7 +459,7 @@ extension MarkdownContentView {
         if inlineSelectionEnabled && !isStreaming && !isShareExport && !items.isEmpty {
             let runs = Self.buildCoalescedOrderedRuns(startIndex: startIndex, items: items, bodyScale: bodyScale)
             VStack(alignment: .leading, spacing: 4) {
-                ForEach(Array(runs.enumerated()), id: \.offset) { _, run in
+                ViewForEach(Array(runs.enumerated()), id: \.offset) { _, run in
                     switch run {
                     case .merged(let mergedItems):
                         MathAwareSelectableListView(
@@ -487,7 +487,7 @@ extension MarkdownContentView {
             }
         } else {
             VStack(alignment: .leading, spacing: 4) {
-                ForEach(Array(items.enumerated()), id: \.offset) { idx, item in
+                ViewForEach(Array(items.enumerated()), id: \.offset) { idx, item in
                     let parsed = Self.parseTaskListItem(item)
                     let displayContent = parsed.marker != nil ? "\(parsed.marker!) \(parsed.content)" : item
                     HStack(alignment: .top, spacing: 6) {
@@ -1130,7 +1130,7 @@ private struct AsyncHighlightedCodeBodyView: View {
                     .padding(10)
             } else {
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Array(chunks.enumerated()), id: \.offset) { _, chunk in
+                    ViewForEach(Array(chunks.enumerated()), id: \.offset) { _, chunk in
                         Text(chunk)
                             .font(.system(size: 12.5 * codeScale, design: .monospaced))
                             .foregroundColor(codeFg)

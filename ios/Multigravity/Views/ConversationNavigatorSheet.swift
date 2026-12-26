@@ -122,7 +122,7 @@ public struct ConversationNavigatorSheet: View {
                             LazyVStack(alignment: .leading, spacing: 18) {
                                 if chapters.count > 1 {
                                     // 多章节呈现
-                                    ForEach(chapters) { chapter in
+                                    ViewForEach(chapters) { chapter in
                                         chapterSection(chapter: chapter)
                                             .id(chapter.id)
                                     }
@@ -310,7 +310,7 @@ public struct ConversationNavigatorSheet: View {
                 let turnsById = Dictionary(uniqueKeysWithValues: turns.map { ($0.id, $0) })
                 ScrollView(.vertical, showsIndicators: true) {
                     LazyVStack(alignment: .leading, spacing: 10) {
-                        ForEach(summary.hits) { hit in
+                        ViewForEach(summary.hits) { hit in
                             if let matchedTurn = turnsById[hit.turnId] {
                                 searchResultCard(hit: hit, turn: matchedTurn)
                             }
@@ -532,7 +532,7 @@ public struct ConversationNavigatorSheet: View {
         ScrollViewReader { tabScrollProxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(Array(chapters.enumerated()), id: \.element.id) { idx, chapter in
+                    ViewForEach(Array(chapters.enumerated()), id: \.element.id) { idx, chapter in
                         let isSelected = (chapter.id == activeChapterId)
                         Button {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -707,7 +707,7 @@ public struct ConversationNavigatorSheet: View {
     @ViewBuilder
     private func turnsTimelineList(turns: [ConversationTurn]) -> some View {
         VStack(spacing: 0) {
-            ForEach(Array(turns.enumerated()), id: \.element.id) { index, turn in
+            ViewForEach(Array(turns.enumerated()), id: \.element.id) { index, turn in
                 let isCurrent = (turn.turnIndex == currentTurnIndex)
                 let isFirst = (index == 0)
                 let isLast = (index == turns.count - 1)

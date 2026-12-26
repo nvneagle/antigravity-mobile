@@ -24,7 +24,7 @@ struct AIAssistTranslationLogsSheet: View {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 6) {
                                 moduleChip(label: String(localized: "全部 (\(manager.translationLogsTotal))", locale: AppUILanguage.westernDigitLocale), module: "")
-                                ForEach(sortedModules, id: \.0) { mod, cnt in
+                                ViewForEach(sortedModules, id: \.0) { mod, cnt in
                                     moduleChip(label: "\(mod) (\(cnt))", module: mod)
                                 }
                             }
@@ -49,7 +49,7 @@ struct AIAssistTranslationLogsSheet: View {
                             .foregroundColor(.secondary)
                             .font(.footnote)
                     } else {
-                        ForEach(manager.translationLogs) { entry in
+                        ViewForEach(manager.translationLogs) { entry in
                             VStack(alignment: .leading, spacing: 5) {
                                 HStack(spacing: 6) {
                                     Text(entry.module)
@@ -107,7 +107,7 @@ struct AIAssistTranslationLogsSheet: View {
 
                                 if let samples = entry.samples, !samples.isEmpty {
                                     VStack(alignment: .leading, spacing: 3) {
-                                        ForEach(Array(samples.enumerated()), id: \.offset) { _, s in
+                                        ViewForEach(Array(samples.enumerated()), id: \.offset) { _, s in
                                             Group {
                                                 if let tr = s.translated, !tr.isEmpty {
                                                     Text("\(s.source) → \(tr)")
@@ -297,10 +297,10 @@ struct RehydrateScopeSettingsView: View {
                             .font(.subheadline)
                             .foregroundColor(.secondary)
                     } else {
-                        ForEach(projects) { item in
+                        ViewForEach(projects) { item in
                             projectToggleRow(title: item.displayName, path: item.path)
                         }
-                        ForEach(orphanSelectedPaths, id: \.self) { path in
+                        ViewForEach(orphanSelectedPaths, id: \.self) { path in
                             projectToggleRow(title: Self.orphanDisplayTitle(for: path), path: path)
                         }
                     }
@@ -493,7 +493,7 @@ struct LifecycleHooksViewerView: View {
             ) {
                 Picker(String(localized: "工作区筛选"), selection: $selectedProjectId) {
                     Text(String(localized: "仅全局")).tag("")
-                    ForEach(projects) { item in
+                    ViewForEach(projects) { item in
                         Text(item.displayName).tag(item.id)
                     }
                 }
@@ -512,7 +512,7 @@ struct LifecycleHooksViewerView: View {
 
             if !warnings.isEmpty {
                 Section(header: Text(String(localized: "扫描告警"))) {
-                    ForEach(warnings) { warn in
+                    ViewForEach(warnings) { warn in
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 6) {
                                 Image(systemName: "exclamationmark.triangle.fill")
@@ -549,7 +549,7 @@ struct LifecycleHooksViewerView: View {
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                 } else {
-                    ForEach(globalHooks) { hook in
+                    ViewForEach(globalHooks) { hook in
                         hookRow(hook)
                     }
                 }
@@ -562,7 +562,7 @@ struct LifecycleHooksViewerView: View {
                             .font(.subheadline)
                             .foregroundColor(.secondary)
                     } else {
-                        ForEach(workspaceHooks) { hook in
+                        ViewForEach(workspaceHooks) { hook in
                             hookRow(hook)
                         }
                     }
@@ -571,7 +571,7 @@ struct LifecycleHooksViewerView: View {
 
             if !pluginHooks.isEmpty {
                 Section(header: Text(String(localized: "插件 Hooks (只读)"))) {
-                    ForEach(pluginHooks) { hook in
+                    ViewForEach(pluginHooks) { hook in
                         hookRow(hook)
                     }
                 }
@@ -687,7 +687,7 @@ struct LifecycleHooksViewerView: View {
 
             if isExpanded {
                 VStack(alignment: .leading, spacing: 6) {
-                    ForEach(Array(hook.handlers.enumerated()), id: \.offset) { _, h in
+                    ViewForEach(Array(hook.handlers.enumerated()), id: \.offset) { _, h in
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 6) {
                                 Text(h.event)

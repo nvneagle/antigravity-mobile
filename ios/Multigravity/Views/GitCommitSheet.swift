@@ -251,7 +251,7 @@ public struct GitCommitSheet: View {
             }
             if let prs = status.pullRequests, !prs.isEmpty {
                 Section("GitHub Pull Requests") {
-                    ForEach(prs) { pr in
+                    ViewForEach(prs) { pr in
                         pullRequestRow(pr)
                     }
                     if status.isWorktree == true {
@@ -296,7 +296,7 @@ public struct GitCommitSheet: View {
                 }
             } else {
                 Section("变更文件") {
-                    ForEach(status.files) { file in
+                    ViewForEach(status.files) { file in
                         fileRow(file)
                     }
                 }
@@ -381,7 +381,7 @@ public struct GitCommitSheet: View {
                 if availableBranches.isEmpty {
                     Text("暂无可选分支")
                 } else {
-                    ForEach(availableBranches, id: \.self) { b in
+                    ViewForEach(availableBranches, id: \.self) { b in
                         Button {
                             checkoutBranch(b, create: false)
                         } label: {

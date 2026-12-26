@@ -329,7 +329,7 @@ public struct PermissionSlidePickerOverlay: View {
     @ViewBuilder
     private func menuCard(size: CGSize) -> some View {
         VStack(alignment: .leading, spacing: PermissionSlidePickerState.Layout.rowSpacing) {
-            ForEach(Array(state.options.enumerated()), id: \.element.id) { index, option in
+            ViewForEach(Array(state.options.enumerated()), id: \.element.id) { index, option in
                 let isHovered = state.hoveredIndex == index
                 let isSelected = state.isSelectedOption(option.id)
                 let rowColor = option.accentColor

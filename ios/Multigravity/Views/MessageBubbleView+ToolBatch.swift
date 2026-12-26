@@ -1095,7 +1095,7 @@ public struct DesktopToolTimelineListView: View {
                 .padding(.vertical, 4)
             }
 
-            ForEach(visibleEntries) { entry in
+            ViewForEach(visibleEntries) { entry in
                 let isLiveNewEntry = (initialEntryIds != nil) && !(initialEntryIds?.contains(entry.id) ?? true)
                 Group {
                     switch entry {

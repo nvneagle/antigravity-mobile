@@ -1353,7 +1353,7 @@ struct ChatExpandedAttachmentStrip: View {
                 if !viewModel.selectedImageData.isEmpty || !videoFiles.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
-                            ForEach(Array(viewModel.selectedImageData.enumerated()), id: \.offset) { index, data in
+                            ViewForEach(Array(viewModel.selectedImageData.enumerated()), id: \.offset) { index, data in
                                 if let uiImage = DraftImageThumbnailCache.shared.thumbnail(for: data, maxPixelSize: 162) {
                                     ZStack(alignment: .topTrailing) {
                                         Button {
@@ -1391,7 +1391,7 @@ struct ChatExpandedAttachmentStrip: View {
                                 }
                             }
 
-                            ForEach(videoFiles) { videoFile in
+                            ViewForEach(videoFiles) { videoFile in
                                 DraftVideoThumbnailTile(
                                     file: videoFile,
                                     draftKey: viewModel.draftKey,
@@ -1410,7 +1410,7 @@ struct ChatExpandedAttachmentStrip: View {
                 if !docFiles.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 6) {
-                            ForEach(docFiles) { file in
+                            ViewForEach(docFiles) { file in
                                 DraftFileChipView(
                                     file: file,
                                     onRemove: { viewModel.removeFile(file.id) },
@@ -1842,7 +1842,7 @@ struct ChatExpandedComposerOverlay: View {
             HStack(spacing: 8) {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
-                        ForEach(filterTabs, id: \.id) { tab in
+                        ViewForEach(filterTabs, id: \.id) { tab in
                             let selected = selectedModelProviderFilter == tab.id
                             Button {
                                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -1890,10 +1890,10 @@ struct ChatExpandedComposerOverlay: View {
 
             ScrollView(.vertical, showsIndicators: true) {
                 VStack(spacing: 6) {
-                    ForEach(filteredFamilies) { family in
+                    ViewForEach(filteredFamilies) { family in
                         let isActiveFamily = family.variants.contains(where: { $0.id == viewModel.activeModel })
                         let effortPills = HStack(spacing: 5) {
-                            ForEach(family.variantsTopToBottom) { variant in
+                            ViewForEach(family.variantsTopToBottom) { variant in
                                 let isSelected = variant.id == viewModel.activeModel
                                 let pillLabel = Self.localizedVariantShortLabel(variant)
                                 Button {

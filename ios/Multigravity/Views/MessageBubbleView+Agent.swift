@@ -9,7 +9,7 @@ extension MessageBubbleView {
     var agentMultiImageRow: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
-                ForEach(Array(fallbackAgentGalleryItems.enumerated()), id: \.element.id) { index, item in
+                ViewForEach(Array(fallbackAgentGalleryItems.enumerated()), id: \.element.id) { index, item in
                     Button(action: {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         onPreviewGallery?(ImageGalleryData(items: fallbackAgentGalleryItems, initialIndex: index))
@@ -254,7 +254,7 @@ extension MessageBubbleView {
             
             if !message.artifacts.isEmpty {
                 VStack(spacing: 8) {
-                    ForEach(message.artifacts, id: \.uri) { artifact in
+                    ViewForEach(message.artifacts, id: \.uri) { artifact in
                         ArtifactPreviewCardView(artifact: artifact)
                     }
                 }
@@ -427,7 +427,7 @@ extension MessageBubbleView {
 
             if !message.artifacts.isEmpty {
                 VStack(spacing: 8) {
-                    ForEach(message.artifacts, id: \.uri) { artifact in
+                    ViewForEach(message.artifacts, id: \.uri) { artifact in
                         ArtifactPreviewCardView(artifact: artifact)
                     }
                 }

@@ -1023,7 +1023,7 @@ public struct ConversationListView: View {
             .listRowBackground(Color.clear)
             
             // Skeleton placeholder cards
-            ForEach(0..<4, id: \.self) { idx in
+            ViewForEach(0..<4, id: \.self) { idx in
                 skeletonConversationCard(opacity: 1.0 - Double(idx) * 0.18)
                     .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                     .listRowSeparator(.hidden)

@@ -379,7 +379,7 @@ struct AIAssistEngineSettingsView: View {
                     Section(header: Text(String(localized: "网关下发的服务商预设"))) {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 6) {
-                                ForEach(gatewayEndpointPresets) { preset in
+                                ViewForEach(gatewayEndpointPresets) { preset in
                                     let isSelected = draftBaseURL.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
                                         == preset.baseUrl.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
                                     Button {
@@ -743,7 +743,7 @@ struct AIAssistEngineSettingsView: View {
                                 if !modelQuickPresets.isEmpty {
                                     ScrollView(.horizontal, showsIndicators: false) {
                                         HStack(spacing: 6) {
-                                            ForEach(modelQuickPresets, id: \.self) { m in
+                                            ViewForEach(modelQuickPresets, id: \.self) { m in
                                                 Button {
                                                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                                                     draftModel = m
@@ -1338,7 +1338,7 @@ struct VoiceDictationEngineSettingsView: View {
                     Section(header: Text(String(localized: "网关下发的服务商预设"))) {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 6) {
-                                ForEach(manager.dictationPresets) { preset in
+                                ViewForEach(manager.dictationPresets) { preset in
                                     let isSelected = draftBaseURL.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
                                         == preset.baseUrl.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
                                     Button {
@@ -1663,7 +1663,7 @@ struct VoiceDictationEngineSettingsView: View {
                             : manager.dictationRefinePresets
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 6) {
-                                ForEach(refinePresets) { preset in
+                                ViewForEach(refinePresets) { preset in
                                     let isSelected = draftRefineBaseURL.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
                                         == preset.baseUrl.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
                                     Button {

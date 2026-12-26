@@ -626,7 +626,7 @@ public struct ModelSlidePickerOverlay: View {
     @ViewBuilder
     private func leftColumnCard(size: CGSize) -> some View {
         let content = VStack(alignment: .leading, spacing: state.leftRowSpacing) {
-            ForEach(Array(state.rows.enumerated()), id: \.element.id) { index, row in
+            ViewForEach(Array(state.rows.enumerated()), id: \.element.id) { index, row in
                 let rowColor = accentColor(for: row.providerKind)
                 let isHovered = state.hoveredRowIndex == index
                 let isCurrentActive = row.variantsTopToBottom.contains(where: {
@@ -730,7 +730,7 @@ public struct ModelSlidePickerOverlay: View {
         let rowColor = accentColor(for: row.providerKind)
         let needsScroll = state.rightContentNeedsScroll(for: rowIndex)
         let content = VStack(alignment: .leading, spacing: state.rightRowSpacing) {
-            ForEach(Array(row.variantsTopToBottom.enumerated()), id: \.element.id) { vIdx, variant in
+            ViewForEach(Array(row.variantsTopToBottom.enumerated()), id: \.element.id) { vIdx, variant in
                 let isHovered = state.hoveredRowIndex == rowIndex && state.hoveredVariantIndex == vIdx
                 let isCurrentActive = variant.id.caseInsensitiveCompare(state.activeModelID) == .orderedSame
                 let label = row.usesEffortLabels ? variant.effortDisplayLabel : variant.label

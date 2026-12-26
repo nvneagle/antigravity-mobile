@@ -713,7 +713,7 @@ struct ContextAuditSheetView: View {
                                     let gap: CGFloat = 2
                                     let usable = max(1, geo.size.width - gap * CGFloat(max(0, cats.count - 1)))
                                     HStack(spacing: gap) {
-                                        ForEach(cats) { cat in
+                                        ViewForEach(cats) { cat in
                                             RoundedRectangle(cornerRadius: 3, style: .continuous)
                                                 .fill(Self.breakdownColor(for: cat.key))
                                                 .frame(width: max(4, usable * CGFloat(cat.percent / 100.0)), height: 8)
@@ -724,7 +724,7 @@ struct ContextAuditSheetView: View {
                                 .clipShape(Capsule())
 
                                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
-                                    ForEach(cats) { cat in
+                                    ViewForEach(cats) { cat in
                                         HStack(spacing: 5) {
                                             Circle()
                                                 .fill(Self.breakdownColor(for: cat.key))
@@ -747,7 +747,7 @@ struct ContextAuditSheetView: View {
                                 Text("占用最高步骤（前 \(top.count) 项）")
                                     .font(.system(size: 11, weight: .semibold))
                                     .foregroundColor(.secondary)
-                                ForEach(top) { item in
+                                ViewForEach(top) { item in
                                     Button(action: {
                                         guard let msgId = item.messageId, !msgId.isEmpty else { return }
                                         dismiss()

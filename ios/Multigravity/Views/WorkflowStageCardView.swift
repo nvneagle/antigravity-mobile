@@ -161,7 +161,7 @@ public struct WorkflowStageCardView: View {
                     if !workflow.phases.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 8) {
-                                ForEach(Array(workflow.phases.enumerated()), id: \.offset) { idx, phase in
+                                ViewForEach(Array(workflow.phases.enumerated()), id: \.offset) { idx, phase in
                                     Button(action: {
                                         withAnimation {
                                             selectedPhaseIndex = idx
@@ -228,7 +228,7 @@ public struct WorkflowStageCardView: View {
                             }
 
                             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
-                                ForEach(Array(allSubagents.enumerated()), id: \.offset) { _, sa in
+                                ViewForEach(Array(allSubagents.enumerated()), id: \.offset) { _, sa in
                                     Button(action: {
                                         onSelectSubagent?(sa)
                                     }) {

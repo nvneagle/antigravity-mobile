@@ -24,7 +24,7 @@ public struct ArtifactSnapshotsSheet: View {
             VStack(spacing: 0) {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
-                        ForEach(Array(snapshots.enumerated()), id: \.element.id) { idx, snap in
+                        ViewForEach(Array(snapshots.enumerated()), id: \.element.id) { idx, snap in
                             let isSelected = idx == selectedIndex
                             Button {
                                 selectedIndex = idx
@@ -185,7 +185,7 @@ public struct RemoteSSHSectionView: View {
                     .foregroundColor(.secondary)
                     .padding(.vertical, 4)
             } else {
-                ForEach(remotes) { remote in
+                ViewForEach(remotes) { remote in
                     let isConn = isRemoteConnected(remote)
                     HStack(spacing: 10) {
                         Image(systemName: isConn ? "checkmark.circle.fill" : "terminal")
@@ -233,7 +233,7 @@ public struct RemoteSSHSectionView: View {
                         .font(.system(size: 12.5, weight: .semibold))
                         .foregroundColor(.secondary)
                         .padding(.top, 6)
-                    ForEach(remoteSkills.prefix(8)) { sk in
+                    ViewForEach(remoteSkills.prefix(8)) { sk in
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(sk.name)
@@ -263,7 +263,7 @@ public struct RemoteSSHSectionView: View {
                         .font(.system(size: 12.5, weight: .semibold))
                         .foregroundColor(.secondary)
                         .padding(.top, 6)
-                    ForEach(remotePlugins) { pl in
+                    ViewForEach(remotePlugins) { pl in
                         let isDef = pl.isDefault == true
                         HStack {
                             Text(pl.resolvedTitle)

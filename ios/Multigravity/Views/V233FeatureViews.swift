@@ -169,7 +169,7 @@ public struct InlineGitHubPRPillsSection: View {
         if !refs.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
-                    ForEach(refs) { ref in
+                    ViewForEach(refs) { ref in
                         let item = resolved[ref.url.absoluteString] ?? GitPullRequestItem(
                             host: ref.url.host,
                             owner: ref.owner,
@@ -603,7 +603,7 @@ public struct SideQuestionInlineCardsSection: View {
         WithPerceptionTracking {
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                ForEach(items) { item in
+                ViewForEach(items) { item in
                     Button {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         onOpen(item.cascadeId)
@@ -1157,7 +1157,7 @@ public struct BtwSideQuestionSheet: View {
                                     .font(.system(size: 12, weight: .semibold))
                                     .foregroundColor(.secondary)
 
-                                ForEach(effectiveBranches) { branch in
+                                ViewForEach(effectiveBranches) { branch in
                                     Button {
                                         dismiss()
                                         onOpenBranch(branch.cascadeId)
@@ -1215,7 +1215,7 @@ public struct BtwSideQuestionSheet: View {
                                         }
                                     }
                                     Divider()
-                                    ForEach(sortedModelOptions) { opt in
+                                    ViewForEach(sortedModelOptions) { opt in
                                         let isPicked = isModelOverridden
                                             && selectedModelId?.caseInsensitiveCompare(opt.id) == .orderedSame
                                         let fullName = ModelDefaultsLogic.displayName(forID: opt.id, options: sortedModelOptions)
@@ -1264,7 +1264,7 @@ public struct BtwSideQuestionSheet: View {
                                     )
                                 }
 
-                                ForEach(quickLightModels) { opt in
+                                ViewForEach(quickLightModels) { opt in
                                     let isSelected = isModelOverridden
                                         && selectedModelId?.caseInsensitiveCompare(opt.id) == .orderedSame
                                     let shortName = ModelDefaultsLogic.compactDisplayName(forID: opt.id, options: sortedModelOptions)

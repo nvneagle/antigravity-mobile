@@ -102,7 +102,7 @@ public struct WatchPairingSheetView: View {
                         .tag("follow_iphone")
                     Text("跟随手表系统")
                         .tag("system")
-                    ForEach(Self.watchLanguageChoices, id: \.code) { item in
+                    ViewForEach(Self.watchLanguageChoices, id: \.code) { item in
                         Text(item.nativeName).tag(item.code)
                     }
                 } label: {

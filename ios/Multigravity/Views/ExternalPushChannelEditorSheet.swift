@@ -176,7 +176,7 @@ public struct ExternalPushChannelEditorSheet: View {
     private var providerTypeSection: some View {
         Section {
             Picker(String(localized: "渠道类型"), selection: channelTypeBinding) {
-                ForEach(selectableProviders) { provider in
+                ViewForEach(selectableProviders) { provider in
                     Text(provider.segmentedLabel).tag(provider)
                 }
             }
@@ -248,7 +248,7 @@ public struct ExternalPushChannelEditorSheet: View {
             }
 
             Picker(String(localized: "通知语言"), selection: $draft.lang) {
-                ForEach(ExternalPushLanguageOption.allOptions) { option in
+                ViewForEach(ExternalPushLanguageOption.allOptions) { option in
                     Text(option.nativeName).tag(option.code)
                 }
             }
@@ -430,7 +430,7 @@ public struct ExternalPushChannelEditorSheet: View {
                 .disabled(fieldsDisabled)
 
                 Picker(String(localized: "点击跳转"), selection: $draft.clickMode) {
-                    ForEach(ExternalPushClickMode.allCases) { mode in
+                    ViewForEach(ExternalPushClickMode.allCases) { mode in
                         Text(mode.displayName).tag(mode)
                     }
                 }
@@ -468,7 +468,7 @@ public struct ExternalPushChannelEditorSheet: View {
     private var eventFilterSection: some View {
         Section {
             FlowLayout(horizontalSpacing: 8, verticalSpacing: 8) {
-                ForEach(ExternalPushEventKey.allCases) { event in
+                ViewForEach(ExternalPushEventKey.allCases) { event in
                     let isSelected = draft.selectedEvents.contains(event)
                     Button {
                         guard !fieldsDisabled else { return }

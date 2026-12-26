@@ -350,7 +350,7 @@ struct SwarmGraphTabView: View {
 
                 // Hive | Mentions Segmented Pill
                 HStack(spacing: 2) {
-                    ForEach(GraphMode.allCases, id: \.rawValue) { mode in
+                    ViewForEach(GraphMode.allCases, id: \.rawValue) { mode in
                         let selected = (graphMode == mode)
                         Button(action: {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -380,7 +380,7 @@ struct SwarmGraphTabView: View {
 
                 // Pacing Menu
                 Menu {
-                    ForEach(ReplayPacing.allCases, id: \.rawValue) { p in
+                    ViewForEach(ReplayPacing.allCases, id: \.rawValue) { p in
                         Button(action: { replayPacing = p }) {
                             HStack {
                                 Text(p.localizedTitle)
@@ -406,7 +406,7 @@ struct SwarmGraphTabView: View {
 
                 // Speed Menu
                 Menu {
-                    ForEach(Self.speedOptions, id: \.self) { sp in
+                    ViewForEach(Self.speedOptions, id: \.self) { sp in
                         Button(action: { replaySpeed = sp }) {
                             HStack {
                                 Text(formatSpeed(sp))
@@ -624,7 +624,7 @@ struct SwarmGraphTabView: View {
                         }
 
                         // 2. Cell Tappable Hit Areas + Cell Titles & Counts
-                        ForEach(layout.cells) { cp in
+                        ViewForEach(layout.cells) { cp in
                             let r = layout.radius
                             let k = CGFloat(sqrt(3.0) / 2.0)
                             if let cell = cp.cell {
@@ -678,7 +678,7 @@ struct SwarmGraphTabView: View {
                         }
 
                         // 3. Animated Pixel Bees inside their Honeycomb Cells
-                        ForEach(layout.bees) { bp in
+                        ViewForEach(layout.bees) { bp in
                             let st = hiveModel.beeStates[bp.name] ?? .idle
                             if st != .unborn {
                                 let pose: PixelBeePose = (st == .working) ? .working : .landed
@@ -1036,7 +1036,7 @@ struct SwarmGraphTabView: View {
                     .foregroundColor(SwarmTheme.muted)
             } else {
                 VStack(spacing: 6) {
-                    ForEach(cell.bees, id: \.self) { name in
+                    ViewForEach(cell.bees, id: \.self) { name in
                         let sm = synth.members[name]
                         let st = hiveModel.beeStates[name] ?? .idle
                         let statusText: String = {
@@ -1268,7 +1268,7 @@ struct SwarmGraphTabView: View {
                 }
 
                 // Tappable node pills with Pixel Bee sprites
-                ForEach(positions, id: \.id) { node in
+                ViewForEach(positions, id: \.id) { node in
                     let member = node.member
                     let status = member?.status ?? ""
                     let isHot = currentReplayMessage.map { $0.agent == node.id || currentTargets.contains(node.id) } ?? false

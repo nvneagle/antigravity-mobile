@@ -1144,7 +1144,7 @@ struct AutoCompactSettingsView: View {
                                 Task { await manager.updateAutoCompactPrefs(thresholdPercent: newVal) }
                             }
                         )) {
-                            ForEach([50, 55, 60, 65, 70, 75, 80, 85, 90], id: \.self) { pct in
+                            ViewForEach([50, 55, 60, 65, 70, 75, 80, 85, 90], id: \.self) { pct in
                                 Text("\(pct)%").tag(pct)
                             }
                         }
@@ -1157,7 +1157,7 @@ struct AutoCompactSettingsView: View {
                             }
                         )) {
                             Text(String(localized: "不限")).tag(Int64(0))
-                            ForEach([Int64(120000), 150000, 200000, 300000, 350000, 400000, 500000], id: \.self) { tok in
+                            ViewForEach([Int64(120000), 150000, 200000, 300000, 350000, 400000, 500000], id: \.self) { tok in
                                 Text("\(tok / 1000)K").tag(tok)
                             }
                         }

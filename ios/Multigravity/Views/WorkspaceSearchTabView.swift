@@ -309,7 +309,7 @@ private struct WorkspaceFilePreviewSheet: View {
                                 ? content.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
                                 : content
                             let lines = normalized.components(separatedBy: "\n")
-                            ForEach(Array(lines.enumerated()), id: \.offset) { idx, line in
+                            ViewForEach(Array(lines.enumerated()), id: \.offset) { idx, line in
                                 let lineNo = idx + 1
                                 let isTarget = highlightLine == lineNo
                                 HStack(alignment: .top, spacing: 10) {

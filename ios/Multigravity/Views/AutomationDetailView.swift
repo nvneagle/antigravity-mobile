@@ -370,7 +370,7 @@ struct AutomationDetailView: View {
                         .foregroundColor(.secondary)
                         .padding(.vertical, 4)
                 } else {
-                    ForEach(visibleEvents) { ev in
+                    ViewForEach(visibleEvents) { ev in
                         Button {
                             guard let cid = ev.conversationId, !cid.isEmpty else { return }
                             if ev.conversationExists == false {
@@ -768,7 +768,7 @@ struct AutomationDetailView: View {
 
             Picker("执行模型", selection: $draftModel) {
                 Text("默认模型").tag("")
-                ForEach(modelOptions) { opt in
+                ViewForEach(modelOptions) { opt in
                     Text(opt.name).tag(opt.id)
                 }
                 if !draftModel.isEmpty && !modelOptions.contains(where: { $0.id == draftModel }) {
@@ -779,7 +779,7 @@ struct AutomationDetailView: View {
             if !selectableProjects.isEmpty {
                 Picker("绑定项目", selection: $draftProjectId) {
                     Text("默认 / 不指定").tag("")
-                    ForEach(selectableProjects) { proj in
+                    ViewForEach(selectableProjects) { proj in
                         if let pid = proj.rawId {
                             Text(proj.displayName).tag(pid)
                         }
@@ -826,7 +826,7 @@ struct AutomationDetailView: View {
                 if logFiles.count > 1 {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
-                            ForEach(logFiles, id: \.self) { file in
+                            ViewForEach(logFiles, id: \.self) { file in
                                 let active = file == selectedLogFile
                                 Button {
                                     selectedLogFile = file
@@ -1315,14 +1315,14 @@ struct CreateAutomationSheet: View {
                 Section {
                     Picker("执行模型", selection: $selectedModel) {
                         Text("默认模型").tag("")
-                        ForEach(modelOptions) { opt in
+                        ViewForEach(modelOptions) { opt in
                             Text(opt.name).tag(opt.id)
                         }
                     }
                     if !selectableProjects.isEmpty {
                         Picker("绑定项目", selection: $selectedProjectId) {
                             Text("默认 / 不指定").tag("")
-                            ForEach(selectableProjects) { proj in
+                            ViewForEach(selectableProjects) { proj in
                                 if let pid = proj.rawId {
                                     Text(proj.displayName).tag(pid)
                                 }
@@ -1574,7 +1574,7 @@ struct AutomationScheduleEditorView: View {
         WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 12) {
             Picker("执行频率", selection: $draft.frequency) {
-                ForEach(AutomationScheduleDraft.Frequency.allCases) { f in
+                ViewForEach(AutomationScheduleDraft.Frequency.allCases) { f in
                     Text(LocalizedStringKey(f.rawValue)).tag(f)
                 }
             }
@@ -1596,7 +1596,7 @@ struct AutomationScheduleEditorView: View {
                 }
             } else if draft.frequency == .custom {
                 Picker("重复方式", selection: $draft.customUnit) {
-                    ForEach(AutomationScheduleDraft.CustomUnit.allCases) { u in
+                    ViewForEach(AutomationScheduleDraft.CustomUnit.allCases) { u in
                         Text(LocalizedStringKey(u.rawValue)).tag(u)
                     }
                 }
@@ -1605,13 +1605,13 @@ struct AutomationScheduleEditorView: View {
                 switch draft.customUnit {
                 case .everyHours:
                     Picker("间隔小时", selection: $draft.everyHours) {
-                        ForEach(AutomationScheduleDraft.everyHourChoices, id: \.self) { n in
+                        ViewForEach(AutomationScheduleDraft.everyHourChoices, id: \.self) { n in
                             Text("每 \(n) 小时").tag(n)
                         }
                     }
                 case .multiWeekday:
                     HStack(spacing: 6) {
-                        ForEach(AutomationScheduleDraft.orderedWeekdays, id: \.self) { day in
+                        ViewForEach(AutomationScheduleDraft.orderedWeekdays, id: \.self) { day in
                             let selected = draft.multiWeekdays.contains(day)
                             Button {
                                 if selected && draft.multiWeekdays.count > 1 {
@@ -1633,7 +1633,7 @@ struct AutomationScheduleEditorView: View {
                     }
                 case .monthly:
                     Picker("每月日期", selection: $draft.dayOfMonth) {
-                        ForEach(1...28, id: \.self) { day in
+                        ViewForEach(1...28, id: \.self) { day in
                             Text("每月 \(day) 日").tag(day)
                         }
                     }

@@ -199,7 +199,7 @@ struct SlashCommandPickerView: View {
             } else {
                 ScrollView(.vertical, showsIndicators: true) {
                     VStack(spacing: 0) {
-                        ForEach(Array(commands.enumerated()), id: \.element.id) { index, command in
+                        ViewForEach(Array(commands.enumerated()), id: \.element.id) { index, command in
                             Button {
                                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                                 onSelect(command)

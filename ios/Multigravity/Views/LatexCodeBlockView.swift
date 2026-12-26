@@ -108,7 +108,7 @@ public struct LatexCodeBlockView: View {
                             ? [(.rendered, String(localized: "公式")), (.code, String(localized: "代码"))]
                             : [(.code, String(localized: "代码")), (.rendered, String(localized: "预览"))]
                         HStack(spacing: 2) {
-                            ForEach(tabs, id: \.mode) { tab in
+                            ViewForEach(tabs, id: \.mode) { tab in
                                 Button(action: {
                                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                                     withAnimation(.easeInOut(duration: 0.16)) {

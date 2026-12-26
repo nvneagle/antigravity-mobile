@@ -20,6 +20,13 @@ public func ViewForEach<Data: RandomAccessCollection, Content: View>(
     SwiftUI.ForEach(data, content: content)
 }
 
+public func ViewForEach<Content: View>(
+    _ data: Range<Int>,
+    @ViewBuilder content: @escaping (Int) -> Content
+) -> SwiftUI.ForEach<Range<Int>, Int, Content> {
+    SwiftUI.ForEach(data, content: content)
+}
+
 public extension View {
     /// Drop-in iOS 16 replacement for iOS 17's two-argument `.onChange(of:initial:_:)`.
     @ViewBuilder

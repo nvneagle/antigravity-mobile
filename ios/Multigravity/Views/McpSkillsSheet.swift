@@ -167,7 +167,7 @@ public struct McpSkillsSheet: View {
     private var adaptiveTabBar: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 2) {
-                ForEach(Tab.allCases) { tab in
+                ViewForEach(Tab.allCases) { tab in
                     tabBarButton(tab, expandEqualWidth: true)
                 }
             }
@@ -180,7 +180,7 @@ public struct McpSkillsSheet: View {
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 2) {
-                        ForEach(Tab.allCases) { tab in
+                        ViewForEach(Tab.allCases) { tab in
                             tabBarButton(tab, expandEqualWidth: false)
                         }
                     }

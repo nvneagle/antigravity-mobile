@@ -1818,7 +1818,7 @@ public struct NewChatLaunchpadView: View {
                 ],
                 spacing: 12
             ) {
-                ForEach(quickFocusCards) { card in
+                ViewForEach(quickFocusCards) { card in
                     quickCardView(card, allowLongPressPin: false)
                 }
             }
@@ -1913,7 +1913,7 @@ public struct NewChatLaunchpadView: View {
                     ],
                     spacing: 12
                 ) {
-                    ForEach(exploreSlashCards) { card in
+                    ViewForEach(exploreSlashCards) { card in
                         quickCardView(card, allowLongPressPin: true)
                     }
                 }
@@ -1935,7 +1935,7 @@ public struct NewChatLaunchpadView: View {
                     ],
                     spacing: 12
                 ) {
-                    ForEach(explorePromptCards) { card in
+                    ViewForEach(explorePromptCards) { card in
                         quickCardView(card, allowLongPressPin: true)
                     }
                 }

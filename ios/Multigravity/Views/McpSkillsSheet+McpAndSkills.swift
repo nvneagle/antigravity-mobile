@@ -44,7 +44,7 @@ extension McpSkillsSheet {
                 .padding(.vertical, 24)
             }
         } else {
-            ForEach(filteredMcpServers) { server in
+            ViewForEach(filteredMcpServers) { server in
                 let badgeColor = mcpBadgeColor(for: server.healthKind)
                 let isErrExpanded = expandedErrorServerNames.contains(server.spec.serverName)
                 Section {
@@ -173,7 +173,7 @@ extension McpSkillsSheet {
                                 }
                             )
                         ) {
-                            ForEach(tools) { tool in
+                            ViewForEach(tools) { tool in
                                 toolItemView(tool)
                             }
                         } label: {
@@ -321,7 +321,7 @@ extension McpSkillsSheet {
                             .font(.system(size: 11.5, weight: .semibold))
                             .foregroundColor(.secondary)
                         
-                        ForEach(params, id: \.name) { param in
+                        ViewForEach(params, id: \.name) { param in
                             HStack(alignment: .top, spacing: 6) {
                                 Text(param.name)
                                     .font(.system(size: 12, weight: .medium, design: .monospaced))
@@ -405,7 +405,7 @@ extension McpSkillsSheet {
                     .font(.system(size: 12.5))
                     .foregroundColor(.secondary)
             } else {
-                ForEach(memories) { item in
+                ViewForEach(memories) { item in
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 6) {
                             Text(item.scope)
@@ -462,7 +462,7 @@ extension McpSkillsSheet {
                 .padding(.vertical, 24)
             }
         } else {
-            ForEach(filteredSkills) { skill in
+            ViewForEach(filteredSkills) { skill in
                 Section {
                     Button(action: {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()

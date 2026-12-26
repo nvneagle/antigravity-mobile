@@ -17,7 +17,7 @@ extension McpSkillsSheet {
     var pluginsSection: some View {
         if !pluginUpdates.isEmpty {
             Section(header: Text("可用插件更新 (\(pluginUpdates.count))")) {
-                ForEach(pluginUpdates) { item in
+                ViewForEach(pluginUpdates) { item in
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(alignment: .center, spacing: 8) {
                             VStack(alignment: .leading, spacing: 2) {
@@ -77,7 +77,7 @@ extension McpSkillsSheet {
 
         if !pluginProviders.isEmpty {
             Section(header: Text("已授权服务账号")) {
-                ForEach(pluginProviders) { provider in
+                ViewForEach(pluginProviders) { provider in
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
                             Image(systemName: (provider.signedIn && !provider.needsAuth) ? "checkmark.seal.fill" : "exclamationmark.circle")
@@ -106,7 +106,7 @@ extension McpSkillsSheet {
                         }
 
                         if !provider.accounts.isEmpty {
-                            ForEach(provider.accounts) { acc in
+                            ViewForEach(provider.accounts) { acc in
                                 HStack(spacing: 6) {
                                     Image(systemName: acc.isDefault == true ? "checkmark.circle.fill" : "person.circle")
                                         .font(.system(size: 12))
@@ -154,7 +154,7 @@ extension McpSkillsSheet {
 
         if !pluginPermissionGrants.isEmpty {
             Section(header: Text("已授权插件权限 (\(pluginPermissionGrants.count))")) {
-                ForEach(pluginPermissionGrants) { item in
+                ViewForEach(pluginPermissionGrants) { item in
                     HStack(alignment: .center, spacing: 10) {
                         VStack(alignment: .leading, spacing: 3) {
                             HStack(spacing: 6) {
@@ -214,7 +214,7 @@ extension McpSkillsSheet {
             }
         } else {
             Section(header: Text("已装载插件 (\(filteredPlugins.count))")) {
-                ForEach(filteredPlugins) { plugin in
+                ViewForEach(filteredPlugins) { plugin in
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(alignment: .center, spacing: 8) {
                             Text(plugin.name)
@@ -395,7 +395,7 @@ extension McpSkillsSheet {
                     .foregroundColor(.indigo)
                 }
             } else {
-                ForEach(marketplaceItems) { item in
+                ViewForEach(marketplaceItems) { item in
                     VStack(alignment: .leading, spacing: 5) {
                         HStack(spacing: 8) {
                             Text(item.name)
@@ -797,7 +797,7 @@ extension McpSkillsSheet {
         } else {
             if !scheduledAutomations.isEmpty {
                 Section(header: Text("计划运行 (\(scheduledAutomations.count))")) {
-                    ForEach(scheduledAutomations) { sidecar in
+                    ViewForEach(scheduledAutomations) { sidecar in
                         automationRow(sidecar)
                     }
                 }
@@ -805,7 +805,7 @@ extension McpSkillsSheet {
 
             if !pausedAutomations.isEmpty {
                 Section(header: Text("已暂停 (\(pausedAutomations.count))")) {
-                    ForEach(pausedAutomations) { sidecar in
+                    ViewForEach(pausedAutomations) { sidecar in
                         automationRow(sidecar)
                     }
                 }
@@ -813,7 +813,7 @@ extension McpSkillsSheet {
 
             if !automationEvents.isEmpty {
                 Section(header: Text("最近触发记录")) {
-                    ForEach(automationEvents) { ev in
+                    ViewForEach(automationEvents) { ev in
                         Button(action: {
                             handleAutomationEventTap(ev)
                         }) {
@@ -1121,7 +1121,7 @@ extension McpSkillsSheet {
                 .font(.system(size: 11.5))
         ) {
             // 1. Auto-detected live dev ports
-            ForEach(devPreviewPorts) { item in
+            ViewForEach(devPreviewPorts) { item in
                 HStack(spacing: 11) {
                     ZStack {
                         RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -1272,7 +1272,7 @@ extension McpSkillsSheet {
 
             if !currentTasks.isEmpty {
                 Section(header: Text("当前会话任务 (\(currentTasks.count))")) {
-                    ForEach(currentTasks) { task in
+                    ViewForEach(currentTasks) { task in
                         backgroundTaskRow(task, isCurrentSession: true)
                     }
                 }
@@ -1280,7 +1280,7 @@ extension McpSkillsSheet {
 
             if !otherTasks.isEmpty {
                 Section(header: Text(currentConversationId != nil ? String(localized: "其他会话任务 (\(otherTasks.count))", locale: AppUILanguage.westernDigitLocale) : String(localized: "正在运行的后台任务 (\(otherTasks.count))", locale: AppUILanguage.westernDigitLocale))) {
-                    ForEach(otherTasks) { task in
+                    ViewForEach(otherTasks) { task in
                         backgroundTaskRow(task, isCurrentSession: false)
                     }
                 }

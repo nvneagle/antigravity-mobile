@@ -212,7 +212,7 @@ struct NotificationAlertsSettingsView: View {
                                 }
                             )
                         ) {
-                            ForEach(desktopIdleOptions, id: \.self) { seconds in
+                            ViewForEach(desktopIdleOptions, id: \.self) { seconds in
                                 Text(desktopIdleLabel(for: seconds)).tag(seconds)
                             }
                         }
@@ -490,7 +490,7 @@ struct DesktopApprovalStrategySettingsView: View {
                         ?? String(localized: "仅在 Antigravity 位于桌面最前台时暂缓推送；若在电脑端完成审批则静默取消，若切离窗口、锁屏或离开电脑则立即补推，绝不漏批。")
                 )
             ) {
-                ForEach(options) { opt in
+                ViewForEach(options) { opt in
                     Button {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         Task {
@@ -669,7 +669,7 @@ struct LiveActivitySettingsView: View {
                         }
 
                         Picker("标题与摘要显示", selection: $settings.liveActivitySummaryVisibility) {
-                            ForEach(LiveActivitySummaryVisibility.allCases) { mode in
+                            ViewForEach(LiveActivitySummaryVisibility.allCases) { mode in
                                 Text(mode.displayName).tag(mode)
                             }
                         }
@@ -741,7 +741,7 @@ struct NotificationSoundSettingsView: View {
                 header: Text("任务完成"),
                 footer: Text("AI 完成全部步骤时播放。点击任意选项可立即试听并自动同步至网关。")
             ) {
-                ForEach(NotificationSoundOption.completeOptions) { option in
+                ViewForEach(NotificationSoundOption.completeOptions) { option in
                     soundRow(
                         option: option,
                         isSelected: settings.notificationCompleteSound == option.id
@@ -755,7 +755,7 @@ struct NotificationSoundSettingsView: View {
                 header: Text("需要确认"),
                 footer: Text("命令审批、文件权限或计划待确认时播放，建议使用辨识度较高的提醒音。")
             ) {
-                ForEach(NotificationSoundOption.actionOptions) { option in
+                ViewForEach(NotificationSoundOption.actionOptions) { option in
                     soundRow(
                         option: option,
                         isSelected: settings.notificationActionSound == option.id
@@ -769,7 +769,7 @@ struct NotificationSoundSettingsView: View {
                 header: Text("失败与异常"),
                 footer: Text("任务执行失败、长时间卡顿或服务离线异常时播放。")
             ) {
-                ForEach(NotificationSoundOption.errorOptions) { option in
+                ViewForEach(NotificationSoundOption.errorOptions) { option in
                     soundRow(
                         option: option,
                         isSelected: settings.notificationErrorSound == option.id
@@ -1041,7 +1041,7 @@ struct HomeListSettingsView: View {
             ) {
                 VStack(alignment: .leading, spacing: 4) {
                     Picker(String(localized: "列表分组"), selection: $settings.conversationGroupBy) {
-                        ForEach(AppSettings.ConversationGroupBy.allCases) { mode in
+                        ViewForEach(AppSettings.ConversationGroupBy.allCases) { mode in
                             Label(mode.displayName, systemImage: mode.iconName)
                                 .tag(mode)
                         }
@@ -1164,7 +1164,7 @@ struct QuickNewChatTargetSettingsView: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(workspaceProjects) { project in
+                    ViewForEach(workspaceProjects) { project in
                         let isSelected = settings.quickNewChatTargetMode == .workspace && resolvedWorkspaceID == project.id
                         Button {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -1324,7 +1324,7 @@ struct ChatInterfaceSettingsView: View {
                     Spacer(minLength: 8)
                     Menu {
                         Picker("消息气泡配色", selection: $settings.userBubbleStyle) {
-                            ForEach(UserBubbleStyle.allCases) { style in
+                            ViewForEach(UserBubbleStyle.allCases) { style in
                                 Label {
                                     Text(style.displayName)
                                 } icon: {
@@ -1573,7 +1573,7 @@ struct InputInteractionSettingsView: View {
                             }
                             Spacer()
                             Menu {
-                                ForEach(settings.availableVoices, id: \.self) { option in
+                                ViewForEach(settings.availableVoices, id: \.self) { option in
                                     Button {
                                         selectVoiceName(option)
                                     } label: {

@@ -674,7 +674,7 @@ public struct SettingsSheet: View {
                     }
 
                     Picker("字号缩放", selection: $settings.fontSizeScale) {
-                        ForEach(AppSettings.FontSizeScale.allCases) { scale in
+                        ViewForEach(AppSettings.FontSizeScale.allCases) { scale in
                             Text(scale.displayName).tag(scale)
                         }
                     }
@@ -1696,7 +1696,7 @@ extension SettingsSheet {
                     .font(.subheadline)
                     .foregroundColor(.secondary)
             } else {
-                ForEach(entries, id: \.id) { item in
+                ViewForEach(entries, id: \.id) { item in
                     switch item.id {
                     case "desktopWorkbench":
                         Toggle(isOn: $settings.tabletDesktopWorkbenchEnabled) {

@@ -257,7 +257,7 @@ public struct WorkflowSlidePickerOverlay: View {
                 }
                 .buttonStyle(.plain)
             } else {
-                ForEach(Array(state.quickTemplates.enumerated()), id: \.element.id) { index, item in
+                ViewForEach(Array(state.quickTemplates.enumerated()), id: \.element.id) { index, item in
                     let isHovered = state.hoveredIndex == index
                     let iconColor = WorkflowTemplateStyle.color(for: item.color)
                     let badgeSize: CGFloat = state.rowHeight < 29 ? 18 : 22

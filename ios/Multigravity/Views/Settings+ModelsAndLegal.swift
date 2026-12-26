@@ -338,7 +338,7 @@ struct OpenSourceLicensesSheet: View {
         WithPerceptionTracking {
         NavigationStack {
             List {
-                ForEach(items, id: \.name) { item in
+                ViewForEach(items, id: \.name) { item in
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
                             Text(item.name)
@@ -414,7 +414,7 @@ struct AgentPermissionSettingsView: View {
                 header: Text("全局默认权限"),
                 footer: Text("同步作用于电脑端所有未单独覆盖权限的会话。进入单个对话后，长按右上角工具按钮可按需单独调整该对话权限。")
             ) {
-                ForEach(presetOptions) { opt in
+                ViewForEach(presetOptions) { opt in
                     let normalizedConfirmed = (confirmedPermissionPreset == "default" || confirmedPermissionPreset == "sandbox") ? "strict" : confirmedPermissionPreset
                     let isSelected = normalizedConfirmed == opt.id
                     Button {

@@ -694,7 +694,7 @@ struct NetworkDiagnosticsSettingsView: View {
                         header: Text("候选路由"),
                         footer: Text("优先级顺序：局域网（Wi-Fi / VPN）→ 自定义 → 云端中继。命中局域网时会跳过公网测速以节省耗时。")
                     ) {
-                        ForEach(candidates) { item in
+                        ViewForEach(candidates) { item in
                             let badge = candidateStatusBadge(
                                 for: item,
                                 strictlyAvoidLan: strictlyAvoidLanNow,
@@ -1078,7 +1078,7 @@ struct PairedHostsSettingsView: View {
                 if profiles.isEmpty && settings.isPaired {
                     legacySingleHostRow
                 } else {
-                    ForEach(profiles) { profile in
+                    ViewForEach(profiles) { profile in
                         hostRow(profile: profile)
                     }
                 }

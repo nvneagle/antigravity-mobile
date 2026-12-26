@@ -333,7 +333,7 @@ public struct TokenHistoryShareCardView: View {
             if !allDayModels.isEmpty {
                 Divider().overlay(cardBorderColor)
                 VStack(spacing: 4) {
-                    ForEach(allDayModels, id: \.key) { pair in
+                    ViewForEach(allDayModels, id: \.key) { pair in
                         HStack {
                             Text(pair.key)
                                 .font(.system(size: 11))

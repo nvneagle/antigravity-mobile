@@ -469,7 +469,7 @@ extension ChatView {
                     }
 
                     // 2a. 已选中的斜杠命令胶囊（按选择顺序排在模型与 Workflow 之间，样式同高对齐，右上角带小叉，轻点移除单个）
-                    ForEach(viewModel.selectedSlashCommands) { command in
+                    ViewForEach(viewModel.selectedSlashCommands) { command in
                         SlashCommandChipView(command: command) {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
                             withAnimation(.easeInOut(duration: 0.15)) {
@@ -580,7 +580,7 @@ extension ChatView {
             if hasUnifiedMedia {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
-                        ForEach(Array(viewModel.selectedImageData.enumerated()), id: \.offset) { index, data in
+                        ViewForEach(Array(viewModel.selectedImageData.enumerated()), id: \.offset) { index, data in
                             if let uiImage = DraftImageThumbnailCache.shared.thumbnail(for: data, maxPixelSize: 156) {
                                 ZStack(alignment: .topTrailing) {
                                     Button {
@@ -619,7 +619,7 @@ extension ChatView {
                             }
                         }
 
-                        ForEach(draftVideoFiles) { videoFile in
+                        ViewForEach(draftVideoFiles) { videoFile in
                             DraftVideoThumbnailTile(
                                 file: videoFile,
                                 draftKey: viewModel.draftKey,
@@ -646,7 +646,7 @@ extension ChatView {
             if !draftDocumentFiles.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
-                        ForEach(draftDocumentFiles) { file in
+                        ViewForEach(draftDocumentFiles) { file in
                             DraftFileChipView(
                                 file: file,
                                 onRemove: { viewModel.removeFile(file.id) },
@@ -738,7 +738,7 @@ extension ChatView {
                 if hasUnifiedMedia {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
-                            ForEach(Array(viewModel.selectedImageData.enumerated()), id: \.offset) { index, data in
+                            ViewForEach(Array(viewModel.selectedImageData.enumerated()), id: \.offset) { index, data in
                                 if let uiImage = DraftImageThumbnailCache.shared.thumbnail(for: data, maxPixelSize: 204) {
                                     ZStack(alignment: .topTrailing) {
                                         Button {
@@ -779,7 +779,7 @@ extension ChatView {
                                 }
                             }
 
-                            ForEach(draftVideoFiles) { videoFile in
+                            ViewForEach(draftVideoFiles) { videoFile in
                                 DraftVideoThumbnailTile(
                                     file: videoFile,
                                     draftKey: viewModel.draftKey,
@@ -808,7 +808,7 @@ extension ChatView {
                 if !draftDocumentFiles.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 6) {
-                            ForEach(draftDocumentFiles) { file in
+                            ViewForEach(draftDocumentFiles) { file in
                                 DraftFileChipView(
                                     file: file,
                                     onRemove: { viewModel.removeFile(file.id) },
@@ -959,7 +959,7 @@ extension ChatView {
                                 )
                             }
 
-                            ForEach(viewModel.selectedSlashCommands) { command in
+                            ViewForEach(viewModel.selectedSlashCommands) { command in
                                 SlashCommandChipView(command: command) {
                                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                                     withAnimation(.easeInOut(duration: 0.15)) {

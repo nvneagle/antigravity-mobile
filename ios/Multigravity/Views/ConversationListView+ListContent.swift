@@ -187,7 +187,7 @@ extension ConversationListView {
 
                 if !options.isEmpty {
                     Divider()
-                    ForEach(options) { opt in
+                    ViewForEach(options) { opt in
                         Button {
                             selectWorkspaceFilter(opt.filter)
                         } label: {
@@ -743,7 +743,7 @@ extension ConversationListView {
                     .listRowBackground(Color.clear)
                 }
 
-                ForEach(displayRows) { row in
+                ViewForEach(displayRows) { row in
                     switch row {
                     case .workspaceHeader(let section, let isFirstSection):
                         let canMoveFolder = viewModel.canDragReorderFolders
@@ -959,7 +959,7 @@ extension ConversationListView {
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
 
-                    ForEach(unmatchedContentHits) { hit in
+                    ViewForEach(unmatchedContentHits) { hit in
                         contentHitRow(hit)
                             .contentShape(Rectangle())
                             .onTapGesture { openConversation(hit.item, includeSideQuestionParent: true) }
@@ -1418,7 +1418,7 @@ extension ConversationListView {
 
         return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
-                ForEach(visibleFilters, id: \.rawValue) { filter in
+                ViewForEach(visibleFilters, id: \.rawValue) { filter in
                     let isSelected = viewModel.selectedStatusFilter == filter
                     let count = counts.count(for: filter)
                     Button {
@@ -1481,7 +1481,7 @@ extension ConversationListView {
         let isArchivedOnly = viewModel.selectedWorkspaceFilter == .archived
 
         Menu {
-            ForEach(AppSettings.ConversationGroupBy.allCases) { mode in
+            ViewForEach(AppSettings.ConversationGroupBy.allCases) { mode in
                 Button {
                     guard settings.conversationGroupBy != mode else { return }
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()

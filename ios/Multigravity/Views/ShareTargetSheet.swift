@@ -155,7 +155,7 @@ struct ShareTargetSheet: View {
 
     private var fileRows: some View {
         VStack(spacing: 10) {
-            ForEach(inbox.files) { f in
+            ViewForEach(inbox.files) { f in
                 HStack(spacing: 14) {
                     FileTypeBadge(fileName: f.name, size: 56)
                     VStack(alignment: .leading, spacing: 4) {
@@ -189,7 +189,7 @@ struct ShareTargetSheet: View {
                 targetRow(icon: "bubble.left", title: String(localized: "新对话"), subtitle: String(localized: "不关联任何工作区"), tint: .indigo) {
                     onSelectProject(ProjectItem.pureChat)
                 }
-                ForEach(projects.filter { !$0.isPureChat }) { p in
+                ViewForEach(projects.filter { !$0.isPureChat }) { p in
                     targetRow(icon: "folder", title: p.alias?.isEmpty == false ? p.alias! : p.name, subtitle: p.path, tint: .blue) {
                         onSelectProject(p)
                     }
@@ -218,7 +218,7 @@ struct ShareTargetSheet: View {
                             onSelectConversation(current)
                         }
                     }
-                    ForEach(filteredConversations) { c in
+                    ViewForEach(filteredConversations) { c in
                         targetRow(
                             icon: "bubble.left",
                             title: c.title,

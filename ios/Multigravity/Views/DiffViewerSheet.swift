@@ -89,7 +89,7 @@ public struct DiffViewerSheet: View {
                 } else {
                     ScrollView([.horizontal, .vertical], showsIndicators: true) {
                         LazyVStack(alignment: .leading, spacing: 0) {
-                            ForEach(processedLines) { item in
+                            ViewForEach(processedLines) { item in
                                 diffLineRow(item: item)
                             }
                         }

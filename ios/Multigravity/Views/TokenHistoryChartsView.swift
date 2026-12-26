@@ -391,7 +391,7 @@ public struct TokenDailyBarsChartView: View {
                         let avgRatio = CGFloat(Double(series.activeAverage) / Double(series.maxTotal))
                         let yOffset = max(4, min(plotHeight - 4, plotHeight * avgRatio))
                         HStack(spacing: 3) {
-                            ForEach(0..<24, id: \.self) { _ in
+                            ViewForEach(0..<24, id: \.self) { _ in
                                 Capsule()
                                     .fill(palette.secondaryText.opacity(0.24))
                                     .frame(height: 1)
@@ -402,7 +402,7 @@ public struct TokenDailyBarsChartView: View {
 
                     // 14 vertical bars
                     HStack(alignment: .bottom, spacing: 5) {
-                        ForEach(series.slots) { slot in
+                        ViewForEach(series.slots) { slot in
                             let isSelected = (slot.date == selectedDate) && (slot.total > 0)
                             let barHeight: CGFloat = {
                                 guard series.maxTotal > 0, slot.total > 0 else { return 3 }
@@ -555,7 +555,7 @@ public struct TokenModelBreakdownChartView: View {
                         let usableWidth = max(1, geo.size.width - totalGap)
 
                         HStack(spacing: gap) {
-                            ForEach(series.slices) { slice in
+                            ViewForEach(series.slices) { slice in
                                 let width = max(4, usableWidth * CGFloat(slice.percent / 100.0))
                                 RoundedRectangle(cornerRadius: 3, style: .continuous)
                                     .fill(palette.modelColor(index: slice.colorIndex, isOther: slice.isOther))
@@ -569,7 +569,7 @@ public struct TokenModelBreakdownChartView: View {
                     // Top 4 model rows (full width for long model names)
                     let speeds = speedByModel
                     VStack(spacing: 7) {
-                        ForEach(series.slices) { slice in
+                        ViewForEach(series.slices) { slice in
                             HStack(spacing: 6) {
                                 Circle()
                                     .fill(palette.modelColor(index: slice.colorIndex, isOther: slice.isOther))
@@ -657,7 +657,7 @@ public struct TokenHeatmapGridChartView: View {
                 Spacer()
                 HStack(spacing: 3) {
                     Text("少").font(.system(size: 10)).foregroundColor(palette.secondaryText)
-                    ForEach(0..<5, id: \.self) { lvl in
+                    ViewForEach(0..<5, id: \.self) { lvl in
                         RoundedRectangle(cornerRadius: 2)
                             .fill(palette.heatColor(level: lvl))
                             .frame(width: 8.5, height: 8.5)
@@ -689,9 +689,9 @@ public struct TokenHeatmapGridChartView: View {
         let weeks = TokenHistoryChartData.buildFixedHeatmapWeeks(matrix: matrix, weekCount: weekCount)
 
         HStack(spacing: cellSpacing) {
-            ForEach(Array(weeks.enumerated()), id: \.offset) { _, week in
+            ViewForEach(Array(weeks.enumerated()), id: \.offset) { _, week in
                 VStack(spacing: cellSpacing) {
-                    ForEach(week) { cell in
+                    ViewForEach(week) { cell in
                         if cell.isFuture {
                             Color.clear.frame(width: cellSize, height: cellSize)
                         } else {
@@ -788,7 +788,7 @@ public struct TokenHistoryChartCarouselCard: View {
 
             // 极简 3 圆点指示器（支持点击切换，也可直观提示可左右滑动）
             HStack(spacing: 6) {
-                ForEach(TokenHistoryChartType.allCases) { chart in
+                ViewForEach(TokenHistoryChartType.allCases) { chart in
                     let isActive = (chart == selectedChart)
                     Capsule()
                         .fill(isActive ? Color.primary.opacity(0.65) : Color.secondary.opacity(0.28))

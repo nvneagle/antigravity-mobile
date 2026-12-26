@@ -49,7 +49,7 @@ extension MessageBubbleView {
 
                 if !userVideoFiles.isEmpty {
                     HStack(spacing: 6) {
-                        ForEach(userVideoFiles) { videoFile in
+                        ViewForEach(userVideoFiles) { videoFile in
                             MessageVideoThumbnailCard(
                                 file: videoFile,
                                 size: userVideoFiles.count == 1 ? 136 : 96,
@@ -63,7 +63,7 @@ extension MessageBubbleView {
 
                 if !userDocFiles.isEmpty {
                     VStack(alignment: .trailing, spacing: 6) {
-                        ForEach(userDocFiles) { file in
+                        ViewForEach(userDocFiles) { file in
                             MessageFileCardView(file: file) {
                                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                                 openURL(URL(fileURLWithPath: file.path))
@@ -95,7 +95,7 @@ extension MessageBubbleView {
                         VStack(alignment: .leading, spacing: 8) {
                             if !messageQuotes.isEmpty {
                                 VStack(alignment: .leading, spacing: 6) {
-                                    ForEach(messageQuotes) { q in
+                                    ViewForEach(messageQuotes) { q in
                                         UserBubbleQuotedTextCard(quote: q, scale: scale, palette: bp)
                                     }
                                 }
@@ -209,7 +209,7 @@ extension MessageBubbleView {
                     VStack(alignment: .leading, spacing: 8) {
                         if !messageQuotes.isEmpty {
                             VStack(alignment: .leading, spacing: 6) {
-                                ForEach(messageQuotes) { q in
+                                ViewForEach(messageQuotes) { q in
                                     UserBubbleQuotedTextCard(quote: q, scale: scale, palette: bp)
                                 }
                             }
@@ -375,7 +375,7 @@ extension MessageBubbleView {
         ViewThatFits(in: .horizontal) {
             // Priority 1: Fits horizontally on screen -> Natural intrinsic width HStack, flush right-aligned with bubble
             HStack(spacing: 6) {
-                ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                ViewForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                     Button(action: {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         onPreviewGallery?(ImageGalleryData(items: items, initialIndex: index))
@@ -394,7 +394,7 @@ extension MessageBubbleView {
             // Priority 2: Overflows screen width -> Horizontal ScrollView anchored to trailing edge
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
-                    ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                    ViewForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                         Button(action: {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
                             onPreviewGallery?(ImageGalleryData(items: items, initialIndex: index))
@@ -1337,7 +1337,7 @@ struct VoiceInteractionUserBubble: View {
                                         .font(.system(size: 12.5 * scale))
                                         .foregroundColor(bp.foreground.opacity(0.82))
                                 }
-                                ForEach(Array(displayedSummaryPoints.enumerated()), id: \.offset) { _, point in
+                                ViewForEach(Array(displayedSummaryPoints.enumerated()), id: \.offset) { _, point in
                                     HStack(alignment: .top, spacing: 6) {
                                         Circle()
                                             .fill(bp.foreground.opacity(0.72))
@@ -1360,7 +1360,7 @@ struct VoiceInteractionUserBubble: View {
 
                         if !structuredLines.isEmpty {
                             VStack(alignment: .leading, spacing: 9) {
-                                ForEach(Array(structuredLines.enumerated()), id: \.offset) { _, line in
+                                ViewForEach(Array(structuredLines.enumerated()), id: \.offset) { _, line in
                                     if line.role == "work" {
                                         HStack(spacing: 6) {
                                             Rectangle()

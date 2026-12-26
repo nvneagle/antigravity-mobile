@@ -98,7 +98,7 @@ public struct NewConversationSheet: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 28)
                         } else {
-                            ForEach(workspaceProjects) { project in
+                            ViewForEach(workspaceProjects) { project in
                                 projectCard(for: project)
                             }
                         }

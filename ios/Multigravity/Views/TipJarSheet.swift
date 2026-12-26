@@ -136,7 +136,7 @@ struct TipJarSheet: View {
             .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         } else {
             VStack(spacing: 10) {
-                ForEach(tipJar.products, id: \.id) { product in
+                ViewForEach(tipJar.products, id: \.id) { product in
                     let tier = TipJarManager.TipTier.from(productID: product.id) ?? .coffee
                     let isPurchasing = tipJar.purchasingProductID == product.id
                     Button {

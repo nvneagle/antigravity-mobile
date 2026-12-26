@@ -88,7 +88,7 @@ public struct CascadeChangesSheet: View {
                         }
                         .environment(\.layoutDirection, .leftToRight)
                     }
-                    ForEach(data.files) { file in
+                    ViewForEach(data.files) { file in
                         fileCard(file)
                     }
                     if data.effectiveHasMore {

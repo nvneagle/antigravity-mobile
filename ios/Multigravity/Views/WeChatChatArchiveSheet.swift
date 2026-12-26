@@ -186,7 +186,7 @@ public struct WeChatChatArchiveSheet: View {
                         } else {
                             ScrollView {
                                 LazyVStack(spacing: 0) {
-                                    ForEach(filteredMessages) { msg in
+                                    ViewForEach(filteredMessages) { msg in
                                         messageRow(msg)
                                     }
                                 }

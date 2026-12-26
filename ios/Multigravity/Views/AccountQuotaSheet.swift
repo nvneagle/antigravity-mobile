@@ -362,7 +362,7 @@ public struct AccountQuotaSheet: View {
                                         .textCase(.uppercase)
                                         .padding(.horizontal, 4)
                                     
-                                    ForEach(otherAccounts) { acc in
+                                    ViewForEach(otherAccounts) { acc in
                                         accountCard(for: acc, isCurrent: false)
                                     }
 
@@ -882,7 +882,7 @@ public struct AccountQuotaSheet: View {
         )
 
         VStack(alignment: .leading, spacing: 6) {
-            ForEach(Array(resets.enumerated()), id: \.offset) { _, card in
+            ViewForEach(Array(resets.enumerated()), id: \.offset) { _, card in
                 let isReady = card.effectiveClaimable
                 let isReadySoon = isReady && card.isExpiringSoon
                 let stubAccent: Color = isReadySoon ? amberWarn : (isReady ? tealAccent : .secondary)
@@ -926,7 +926,7 @@ public struct AccountQuotaSheet: View {
 
                         if !pills.isEmpty {
                             HStack(spacing: 4) {
-                                ForEach(Array(pills.enumerated()), id: \.offset) { idx, pill in
+                                ViewForEach(Array(pills.enumerated()), id: \.offset) { idx, pill in
                                     Text(pill)
                                         .font(.system(size: 10, weight: idx == 0 ? .semibold : .medium))
                                         .foregroundColor(idx == 0 ? Color.primary.opacity(0.86) : .secondary)

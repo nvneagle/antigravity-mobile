@@ -216,7 +216,7 @@ struct EquatableMarkdownParagraphView: View, Equatable {
                 .fixedSize(horizontal: false, vertical: true)
         } else {
             FlowLayout(horizontalSpacing: 4, verticalSpacing: 6) {
-                ForEach(segments) { segment in
+                ViewForEach(segments) { segment in
                     switch segment {
                     case .text(_, let content):
                         let trimmed = content.trimmingCharacters(in: .whitespacesAndNewlines)

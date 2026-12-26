@@ -52,7 +52,7 @@ public struct MermaidDiagramView: View {
                 
                 // Mode Switcher (Diagram / Code)
                 HStack(spacing: 2) {
-                    ForEach(ViewMode.allCases) { mode in
+                    ViewForEach(ViewMode.allCases) { mode in
                         Button(action: {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
                             withAnimation(.easeInOut(duration: 0.16)) {

@@ -92,7 +92,7 @@ public struct VoiceCallCardView: View {
 
                 // Wide dual-color dynamic waveform
                 HStack(spacing: 2.5) {
-                    ForEach(0..<voiceCall.soundLevels.count, id: \.self) { index in
+                    ViewForEach(0..<voiceCall.soundLevels.count, id: \.self) { index in
                         let level = voiceCall.soundLevels[index]
                         RoundedRectangle(cornerRadius: 1.5)
                             .fill(waveformBarColor)
@@ -122,7 +122,7 @@ public struct VoiceCallCardView: View {
                     .contextMenu {
                         if settings.isPaired && !settings.isDemoMode && voiceSettingsSupported != false {
                             Section("下次会话音色") {
-                                ForEach(settings.availableVoices, id: \.self) { option in
+                                ViewForEach(settings.availableVoices, id: \.self) { option in
                                     Button {
                                         selectNextSessionVoice(option)
                                     } label: {

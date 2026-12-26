@@ -237,7 +237,7 @@ public struct ExternalPushChannelsView: View {
 
     private var configuredChannelsSection: some View {
         Section {
-            ForEach(store.channels) { channel in
+            ViewForEach(store.channels) { channel in
                 channelRow(channel)
             }
         } header: {
@@ -341,7 +341,7 @@ public struct ExternalPushChannelsView: View {
                                 .foregroundStyle(.primary)
                                 .lineLimit(1)
 
-                            ForEach(channel.badges) { badge in
+                            ViewForEach(channel.badges) { badge in
                                 Text(badge.text)
                                     .font(.caption2.weight(.medium))
                                     .foregroundStyle(badge.tone.foregroundColor)

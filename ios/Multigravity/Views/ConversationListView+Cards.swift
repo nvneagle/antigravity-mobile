@@ -571,7 +571,7 @@ extension ConversationListView {
 
             VerticalRevealLayout(progress: isExpanded ? 1 : 0) {
                 VStack(spacing: 0) {
-                    ForEach(Array(branches.enumerated()), id: \.element.id) { idx, child in
+                    ViewForEach(Array(branches.enumerated()), id: \.element.id) { idx, child in
                         let isLast = idx == branches.count - 1
                         let bottomPad: CGFloat = isLast ? 8 : 6
                         let childHasDraft = child.isDraft || CacheManager.shared.hasDraft(for: child.id)

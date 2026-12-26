@@ -310,14 +310,14 @@ public struct OdometerText: View {
             } else {
                 let bodyItems = Self.makeBodyItems(from: tok.body)
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    ForEach(Array(tok.prefix.enumerated()), id: \.offset) { _, ch in
+                    ViewForEach(Array(tok.prefix.enumerated()), id: \.offset) { _, ch in
                         Text(verbatim: String(ch))
                             .font(font)
                             .monospacedDigit()
                             .foregroundColor(color)
                     }
 
-                    ForEach(bodyItems) { item in
+                    ViewForEach(bodyItems) { item in
                         if let d = item.digit {
                             let reel = reels[item.rightIndex] ?? ReelState(position: Double(d))
                             OdometerDigitReel(position: reel.position, font: font, color: color)

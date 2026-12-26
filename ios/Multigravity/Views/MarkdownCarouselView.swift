@@ -141,7 +141,7 @@ public struct MarkdownCarouselView: View {
                 // Bottom Pagination Dots (if multiple slides)
                 if slides.count > 1 {
                     HStack(spacing: 5) {
-                        ForEach(0..<slides.count, id: \.self) { idx in
+                        ViewForEach(0..<slides.count, id: \.self) { idx in
                             Capsule()
                                 .fill(idx == safeIndex ? Color.blue : Color.secondary.opacity(0.25))
                                 .frame(width: idx == safeIndex ? 18 : 6, height: 6)

@@ -173,7 +173,7 @@ public struct CommitSlidePickerOverlay: View {
 
                 let rect = state.cardRect
                 VStack(alignment: .leading, spacing: CommitSlidePickerState.Layout.rowSpacing) {
-                    ForEach(Array(state.options.enumerated()), id: \.offset) { index, title in
+                    ViewForEach(Array(state.options.enumerated()), id: \.offset) { index, title in
                         let isHovered = state.hoveredIndex == index
                         Button {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()

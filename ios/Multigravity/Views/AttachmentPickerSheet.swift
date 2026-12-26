@@ -547,7 +547,7 @@ struct AttachmentPickerSheet: View {
                                 if !photos.hasAccess {
                                     permissionTile
                                 } else {
-                                    ForEach(0..<photos.assetCount, id: \.self) { index in
+                                    ViewForEach(0..<photos.assetCount, id: \.self) { index in
                                         if let asset = photos.asset(at: index) {
                                             let order = selected.firstIndex(of: asset.localIdentifier)
                                             PhotoGridCell(
@@ -736,7 +736,7 @@ struct AttachmentPickerSheet: View {
     ) -> some View {
         ScrollView {
             LazyVStack(spacing: 0) {
-                ForEach(Array(photos.albums.enumerated()), id: \.element.id) { idx, album in
+                ViewForEach(Array(photos.albums.enumerated()), id: \.element.id) { idx, album in
                     Button {
                         onSelect(album)
                     } label: {

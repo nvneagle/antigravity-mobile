@@ -552,7 +552,7 @@ public struct WorkflowTemplateSheet: View {
                                 .zIndex(0)
                         } else {
                             VStack(spacing: cardSpacing) {
-                                ForEach(quickItems, id: \.item.id) { entry in
+                                ViewForEach(quickItems, id: \.item.id) { entry in
                                     templateRowView(
                                         index: entry.index,
                                         item: entry.item,
@@ -600,7 +600,7 @@ public struct WorkflowTemplateSheet: View {
                             }
                         } else {
                             VStack(spacing: cardSpacing) {
-                                ForEach(moreItems, id: \.item.id) { entry in
+                                ViewForEach(moreItems, id: \.item.id) { entry in
                                     templateRowView(
                                         index: entry.index,
                                         item: entry.item,
@@ -1854,7 +1854,7 @@ private struct WorkflowTemplateEditorSheet: View {
                 Section("图标与主题色") {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 12) {
-                            ForEach(WorkflowTemplateStyle.colors) { c in
+                            ViewForEach(WorkflowTemplateStyle.colors) { c in
                                 let selected = color == c.key
                                 Button {
                                     color = c.key
@@ -1882,7 +1882,7 @@ private struct WorkflowTemplateEditorSheet: View {
 
                     let selectedColor = WorkflowTemplateStyle.color(for: color)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 5), spacing: 10) {
-                        ForEach(displayedIcons) { ic in
+                        ViewForEach(displayedIcons) { ic in
                             let active = icon == ic.key
                             Button {
                                 icon = ic.key
@@ -1912,7 +1912,7 @@ private struct WorkflowTemplateEditorSheet: View {
                 Section {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 7) {
-                            ForEach(quickSlashItems) { cmd in
+                            ViewForEach(quickSlashItems) { cmd in
                                 Button {
                                     applyQuickSlash(cmd)
                                 } label: {
@@ -2060,14 +2060,14 @@ private struct WorkflowAllSlashPickerSheet: View {
                 } else {
                     if !systemItems.isEmpty {
                         Section("系统") {
-                            ForEach(systemItems) { cmd in
+                            ViewForEach(systemItems) { cmd in
                                 slashRow(cmd)
                             }
                         }
                     }
                     if !skillItems.isEmpty {
                         Section("技能") {
-                            ForEach(skillItems) { cmd in
+                            ViewForEach(skillItems) { cmd in
                                 slashRow(cmd)
                             }
                         }

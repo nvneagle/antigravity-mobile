@@ -586,7 +586,7 @@ public struct TokenPosterShareSheet: View {
                 let cardH = TokenPosterCardView.designHeight * scale
 
                 TabView(selection: $selectedStyle) {
-                    ForEach(TokenPosterStyle.allCases) { style in
+                    ViewForEach(TokenPosterStyle.allCases) { style in
                         VStack {
                             Spacer(minLength: 0)
                             TokenPosterCardView(snapshot: snap, style: style)
@@ -651,7 +651,7 @@ public struct TokenPosterShareSheet: View {
     private var styleSwitcherBar: some View {
         GlassEffectContainerCompat(spacing: 8) {
             HStack(spacing: 3) {
-                ForEach(TokenPosterStyle.allCases) { style in
+                ViewForEach(TokenPosterStyle.allCases) { style in
                     let isSelected = selectedStyle == style
                     Button {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()

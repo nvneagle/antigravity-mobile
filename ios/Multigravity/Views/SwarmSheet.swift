@@ -176,7 +176,7 @@ public struct SwarmSheet: View {
         let memberCount = snapshot?.members.filter { !$0.roleWorker && !SwarmHelpers.isRoleWorker(name: $0.name, role: $0.role) }.count ?? 0
 
         return HStack(spacing: 0) {
-            ForEach(Tab.allCases) { tab in
+            ViewForEach(Tab.allCases) { tab in
                 let isSelected = (selectedTab == tab)
                 let countText: String? = {
                     switch tab {
@@ -344,7 +344,7 @@ public struct SwarmSheet: View {
                                 .padding(.bottom, 8)
                         }
 
-                        ForEach(Array(visibleRun.enumerated()), id: \.element.id) { idx, task in
+                        ViewForEach(Array(visibleRun.enumerated()), id: \.element.id) { idx, task in
                             if idx > 0 {
                                 Divider()
                                     .overlay(SwarmTheme.border.opacity(0.65))
@@ -436,7 +436,7 @@ public struct SwarmSheet: View {
                                         .foregroundColor(SwarmTheme.muted)
                                         .padding(.vertical, 4)
                                 } else {
-                                    ForEach(doneItems) { item in
+                                    ViewForEach(doneItems) { item in
                                         HStack(spacing: 8) {
                                             OverviewTaskIndicator(state: .done)
                                             VStack(alignment: .leading, spacing: 1) {
@@ -466,7 +466,7 @@ public struct SwarmSheet: View {
                                         .font(.system(size: 10.5, weight: .semibold))
                                         .tracking(0.5)
                                         .foregroundColor(SwarmTheme.muted)
-                                    ForEach(queuedItems.prefix(6)) { item in
+                                    ViewForEach(queuedItems.prefix(6)) { item in
                                         HStack(spacing: 8) {
                                             OverviewTaskIndicator(state: .queued)
                                             Text(item.title)
@@ -497,7 +497,7 @@ public struct SwarmSheet: View {
                             .foregroundColor(SwarmTheme.ink)
                             .padding(.top, 2)
 
-                        ForEach(synth.threads) { thread in
+                        ViewForEach(synth.threads) { thread in
                             overviewThreadCard(thread, synth: synth, snap: snap)
                         }
                     }
@@ -514,7 +514,7 @@ public struct SwarmSheet: View {
                                 .font(.system(size: 13.5, weight: .semibold))
                                 .foregroundColor(SwarmTheme.ink)
                         }
-                        ForEach(attentions) { item in
+                        ViewForEach(attentions) { item in
                             VStack(alignment: .leading, spacing: 3) {
                                 HStack {
                                     Text(item.title)
@@ -760,7 +760,7 @@ public struct SwarmSheet: View {
                     .padding(.top, 9)
 
                 VStack(alignment: .leading, spacing: 7) {
-                    ForEach(thread.tasks) { task in
+                    ViewForEach(thread.tasks) { task in
                         HStack(spacing: 8) {
                             OverviewTaskIndicator(state: task.state)
                             Text(task.title)
@@ -882,7 +882,7 @@ public struct SwarmSheet: View {
                         }
                         .buttonStyle(.plain)
 
-                        ForEach(shownCrew) { member in
+                        ViewForEach(shownCrew) { member in
                             let isSelected = (overviewFilterMember == member.name)
                             let isWorking = !synth.finished && member.status == "working"
                             let dotColor: Color? = {
@@ -976,7 +976,7 @@ public struct SwarmSheet: View {
         let shown = Array(owners.prefix(2))
         let extra = max(0, owners.count - shown.count)
         return HStack(spacing: 4) {
-            ForEach(shown, id: \.self) { owner in
+            ViewForEach(shown, id: \.self) { owner in
                 let m = synth.members[owner]
                 let working = !synth.finished && !(m?.killed ?? false) && m?.status == "working"
                 Button(action: {
@@ -1057,7 +1057,7 @@ public struct SwarmSheet: View {
                     Button("未指定接收者") { boardAgentFilter = "@none" }
                     if !agents.isEmpty {
                         Divider()
-                        ForEach(agents, id: \.self) { ag in
+                        ViewForEach(agents, id: \.self) { ag in
                             Button("@\(ag)") { boardAgentFilter = ag }
                         }
                     }
@@ -1294,7 +1294,7 @@ public struct SwarmSheet: View {
                         if !activeWorkers.isEmpty {
                             LazyVStack(alignment: .leading, spacing: 8) {
                                 memberSectionHeader(title: String(localized: "ACTIVE"), count: activeWorkers.count)
-                                ForEach(activeWorkers) { m in
+                                ViewForEach(activeWorkers) { m in
                                     memberRow(m, snap: snap, highlightedCard: true)
                                 }
                             }
@@ -1305,7 +1305,7 @@ public struct SwarmSheet: View {
                         if !standbyWorkers.isEmpty {
                             LazyVStack(alignment: .leading, spacing: 6) {
                                 memberSectionHeader(title: String(localized: "STANDING BY"), count: standbyWorkers.count)
-                                ForEach(standbyWorkers) { m in
+                                ViewForEach(standbyWorkers) { m in
                                     memberRow(m, snap: snap, highlightedCard: false)
                                 }
                             }
@@ -1339,7 +1339,7 @@ public struct SwarmSheet: View {
                                 .buttonStyle(.plain)
 
                                 if showRetiredMembers {
-                                    ForEach(retiredWorkers) { m in
+                                    ViewForEach(retiredWorkers) { m in
                                         memberRow(m, snap: snap, highlightedCard: false)
                                     }
                                 }
@@ -1810,7 +1810,7 @@ private struct SwarmBoardScrollContent<RowContent: View>: View {
                                 }
                                 .padding(.vertical, 10)
                             }
-                            ForEach(filtered) { msg in
+                            ViewForEach(filtered) { msg in
                                 rowBuilder(msg)
                                 Divider()
                                     .overlay(SwarmTheme.border.opacity(0.6))

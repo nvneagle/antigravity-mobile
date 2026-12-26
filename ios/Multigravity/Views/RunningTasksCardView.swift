@@ -199,7 +199,7 @@ public struct RunningTasksCardView: View {
                 ScrollViewReader { scrollProxy in
                     ScrollView(.vertical, showsIndicators: needsScroll) {
                         VStack(spacing: 8) {
-                            ForEach(items) { item in
+                            ViewForEach(items) { item in
                                 taskRow(item: item)
                                 
                                 if item.id != items.last?.id {
@@ -613,7 +613,7 @@ struct InteractiveTerminalPanelView: View {
 
                 if !session.terminals.isEmpty {
                     Menu {
-                        ForEach(session.terminals) { t in
+                        ViewForEach(session.terminals) { t in
                             Button(t.displayTitle) {
                                 session.connect(terminalId: t.effectiveId)
                             }
@@ -1317,7 +1317,7 @@ public struct ChatActivityFloatingHubView: View {
                             )
                             if !isSidecarPanelsCollapsed {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    ForEach(sidecarLinks) { item in
+                                    ViewForEach(sidecarLinks) { item in
                                         hubSidecarLinkRow(item)
                                     }
                                 }
@@ -1339,7 +1339,7 @@ public struct ChatActivityFloatingHubView: View {
                             )
                             if !isDevPreviewCollapsed {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    ForEach(devPreviewLinks) { item in
+                                    ViewForEach(devPreviewLinks) { item in
                                         hubDevPreviewRow(item)
                                     }
                                 }
@@ -1362,7 +1362,7 @@ public struct ChatActivityFloatingHubView: View {
                             )
                             if !isSubagentsCollapsed {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    ForEach(orderedSubagents) { item in
+                                    ViewForEach(orderedSubagents) { item in
                                         hubSubagentRow(item)
                                         if item.id != orderedSubagents.last?.id {
                                             Divider().opacity(0.25)
@@ -1429,7 +1429,7 @@ public struct ChatActivityFloatingHubView: View {
 
                             if !sideQuestions.isEmpty && !isSideQuestionsCollapsed {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    ForEach(sideQuestions) { sq in
+                                    ViewForEach(sideQuestions) { sq in
                                         hubSideQuestionRow(sq)
                                         if sq.id != sideQuestions.last?.id {
                                             Divider().opacity(0.25)
@@ -1487,7 +1487,7 @@ public struct ChatActivityFloatingHubView: View {
                             if !isTasksCollapsed {
                                 if !runningTasks.isEmpty {
                                     VStack(alignment: .leading, spacing: 6) {
-                                        ForEach(runningTasks) { task in
+                                        ViewForEach(runningTasks) { task in
                                             hubTaskRow(task)
                                             if task.id != runningTasks.last?.id {
                                                 Divider().opacity(0.28)
@@ -1535,7 +1535,7 @@ public struct ChatActivityFloatingHubView: View {
                             )
                             if !isDeliverablesCollapsed {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    ForEach(deliverables, id: \.uri) { art in
+                                    ViewForEach(deliverables, id: \.uri) { art in
                                         hubDeliverableRow(art)
                                     }
                                 }

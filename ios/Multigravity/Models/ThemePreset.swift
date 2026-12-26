@@ -441,12 +441,12 @@ public struct ShareCardSkinPickerSheet: View {
         NavigationStack {
             List {
                 Section("基础风格") {
-                    ForEach(ThemePresetCatalog.curatedSkins.filter { $0.isDefaultStyle }) { preset in
+                    ViewForEach(ThemePresetCatalog.curatedSkins.filter { $0.isDefaultStyle }) { preset in
                         skinRow(preset)
                     }
                 }
                 Section("精选桌面端配色") {
-                    ForEach(ThemePresetCatalog.curatedSkins.filter { !$0.isDefaultStyle }) { preset in
+                    ViewForEach(ThemePresetCatalog.curatedSkins.filter { !$0.isDefaultStyle }) { preset in
                         skinRow(preset)
                     }
                 }

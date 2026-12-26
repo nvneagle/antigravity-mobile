@@ -246,7 +246,7 @@ public struct MarkdownContentView: View {
     private func renderAllBlocks(bodyScale: CGFloat, codeScale: CGFloat, lastBlockID: String?) -> some View {
         if inlineSelectionEnabled && !isStreaming && !isShareExport && !shouldUseLazyBlockStack {
             let units = Self.coalesceTextBlocks(blocks, bodyScale: bodyScale)
-            ForEach(units) { unit in
+            ViewForEach(units) { unit in
                 switch unit {
                 case .coalescedText(_, let segments):
                     MathAwareCoalescedTextView(
@@ -276,7 +276,7 @@ public struct MarkdownContentView: View {
                 }
             }
         } else {
-            ForEach(blocks) { block in
+            ViewForEach(blocks) { block in
                 let isTailStreaming = (lastBlockID != nil && block.id == lastBlockID)
                 EquatableMarkdownBlock(
                     block: block,

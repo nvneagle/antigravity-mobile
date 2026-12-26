@@ -270,7 +270,7 @@ public struct GatewaySlidePickerOverlay: View {
 
         let content = VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: GatewaySlidePickerState.Layout.rowSpacing) {
-                ForEach(Array(profiles.enumerated()), id: \.element.id) { index, profile in
+                ViewForEach(Array(profiles.enumerated()), id: \.element.id) { index, profile in
                     hostRow(profile: profile, index: index)
                 }
             }

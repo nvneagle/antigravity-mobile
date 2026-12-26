@@ -488,7 +488,7 @@ struct QuickImageEditorView: View {
             if mode == .markup {
                 HStack(spacing: 14) {
                     HStack(spacing: 11) {
-                        ForEach(Self.swatches) { swatch in
+                        ViewForEach(Self.swatches) { swatch in
                             let isSelected = swatch.id == selectedSwatchId
                             Button {
                                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -526,7 +526,7 @@ struct QuickImageEditorView: View {
                         .frame(width: 1, height: 20)
 
                     HStack(spacing: 8) {
-                        ForEach(Array(Self.strokeWidths.enumerated()), id: \.offset) { idx, _ in
+                        ViewForEach(Array(Self.strokeWidths.enumerated()), id: \.offset) { idx, _ in
                             let isSelected = idx == selectedWidthIndex
                             let dotDiameter: CGFloat = idx == 0 ? 6 : (idx == 1 ? 10 : 14)
                             let selectedWell = selectedSwatch.id == "white"
