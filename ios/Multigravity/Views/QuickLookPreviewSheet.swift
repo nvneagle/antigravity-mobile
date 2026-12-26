@@ -2242,7 +2242,7 @@ enum MGYWebViewClipboardBridge {
             text = nil
         }
         guard let payload = text, !payload.isEmpty, payload.count <= maxTextLength else { return }
-        weak let sourceWebView = message.webView
+        weak var sourceWebView = message.webView
         Task { @MainActor in
             guard hasRecentUserTouch(on: sourceWebView) else { return }
             copyTextToPasteboard(payload)

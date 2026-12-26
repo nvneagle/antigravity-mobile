@@ -203,7 +203,7 @@ struct AIAssistEngineSettingsView: View {
                             }
                             ForEach(categorizedTranslationProviders, id: \.category) { group in
                                 Section(categoryDisplayTitle(for: group.category)) {
-                                    ForEach(group.specs) { spec in
+                                    SwiftUI.ForEach(group.specs) { spec in
                                         let mode = AIAssistEngineMode.from(spec.id)
                                         let title = providerMenuTitle(for: spec)
                                         Button {

@@ -77,7 +77,10 @@ extension DemoGateway {
         if !trimmed.isEmpty && !trimmed.uppercased().hasPrefix("MODEL_") {
             resolvedId = trimmed
         } else {
-            resolvedId = ModelCatalogStore.shared.id(forEnum: trimmed)
+            let catalogId = Thread.isMainThread
+                ? MainActor.assumeIsolated { ModelCatalogStore.shared.id(forEnum: trimmed) }
+                : nil
+            resolvedId = catalogId
                 ?? ModelDefaultsLogic.staticIDByEnum[trimmed]
                 ?? activeGlobalModelId
         }

@@ -61,7 +61,6 @@ public struct WorkflowStageCardView: View {
     }
 
     public var body: some View {
-        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 10) {
             // Header Row
             HStack(spacing: 8) {
@@ -393,6 +392,5 @@ public struct WorkflowStageCardView: View {
             RoundedRectangle(cornerRadius: 16)
                 .stroke(isError ? Color.red.opacity(0.4) : (isRunning ? Color.indigo.opacity(0.35) : Color(uiColor: .separator).opacity(0.4)), lineWidth: 0.8)
         )
-            }
     }
 }

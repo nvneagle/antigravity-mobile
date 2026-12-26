@@ -145,7 +145,7 @@ extension MarkdownContentView {
                 }
                 
                 // Data rows
-                ForEach(Array(rows.enumerated()), id: \.offset) { rowIdx, row in
+                SwiftUI.ForEach(Array(rows.enumerated()), id: \.offset) { rowIdx, row in
                     let isTailRow = isStreaming && rowIdx == rows.count - 1
                     ForEach(0..<columnCount, id: \.self) { colIdx in
                         let colAlignment = colIdx < alignments.count ? alignments[colIdx] : .leading

@@ -41,6 +41,43 @@ public extension View {
             self
         }
     }
+
+    @ViewBuilder
+    func scrollTargetLayoutCompat(isEnabled: Bool = true) -> some View {
+        if #available(iOS 17.0, *) {
+            self.scrollTargetLayout(isEnabled: isEnabled)
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func listSectionSpacingCompat(_ spacing: CGFloat) -> some View {
+        if #available(iOS 17.0, *) {
+            self.listSectionSpacing(spacing)
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func navigationDestinationCompat<V: Hashable, D: View>(
+        item: Binding<V?>,
+        @ViewBuilder destination: @escaping (V) -> D
+    ) -> some View {
+        if #available(iOS 17.0, *) {
+            self.navigationDestination(item: item, destination: destination)
+        } else {
+            self.navigationDestination(isPresented: Binding(
+                get: { item.wrappedValue != nil },
+                set: { isPresented in if !isPresented { item.wrappedValue = nil } }
+            )) {
+                if let value = item.wrappedValue {
+                    destination(value)
+                }
+            }
+        }
+    }
 }
 
 private struct OnChangeTwoArgCompatModifier<V: Equatable>: ViewModifier {
@@ -195,11 +232,7 @@ public extension CompatContentUnavailableView where LabelView == Label<Text, Ima
         self.init(
             label: { Label(title, systemImage: systemImage) },
             description: {
-                if let description {
-                    AnyView(description)
-                } else {
-                    AnyView(EmptyView())
-                }
+                description.map { AnyView($0) } ?? AnyView(EmptyView())
             },
             actions: { EmptyView() }
         )

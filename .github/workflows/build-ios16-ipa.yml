@@ -46,6 +46,7 @@ jobs:
             -skipMacroValidation \
             -skipPackagePluginValidation \
             SYMROOT="$RUNNER_TEMP/build" \
+            SWIFT_COMPILATION_MODE=singlefile \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \

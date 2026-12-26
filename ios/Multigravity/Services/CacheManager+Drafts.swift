@@ -26,7 +26,9 @@ extension CacheManager {
         let hasText = !getDraft(for: key).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let hasImgs = hasDraftImages(for: key)
         let hasFiles = DraftFileStore.shared.hasFiles(for: key)
-        let isRecording = AudioRecorderManager.shared.isRecording && AudioRecorderManager.shared.currentCascadeId == key
+        let isRecording = Thread.isMainThread
+            ? MainActor.assumeIsolated { AudioRecorderManager.shared.isRecording && AudioRecorderManager.shared.currentCascadeId == key }
+            : false
         return hasText || hasImgs || hasFiles || isRecording
     }
 
@@ -63,8 +65,8 @@ extension CacheManager {
         for fileKey in DraftFileStore.shared.activeDraftKeys() {
             result.insert(fileKey)
         }
-        if AudioRecorderManager.shared.isRecording {
-            let recId = AudioRecorderManager.shared.currentCascadeId
+        if Thread.isMainThread {
+            let recId = MainActor.assumeIsolated { AudioRecorderManager.shared.isRecording ? AudioRecorderManager.shared.currentCascadeId : "" }
             if !recId.isEmpty {
                 result.insert(recId)
             }
@@ -476,7 +478,9 @@ extension CacheManager {
         let hasImages = !session.draftImages.isEmpty || hasDraftImages(for: session.id)
         let hasFiles = DraftFileStore.shared.hasFiles(for: session.id)
         let hasSlashCommands = !session.draftSlashCommands.isEmpty
-        let isRecording = AudioRecorderManager.shared.isRecording && AudioRecorderManager.shared.currentCascadeId == session.id
+        let isRecording = Thread.isMainThread
+            ? MainActor.assumeIsolated { AudioRecorderManager.shared.isRecording && AudioRecorderManager.shared.currentCascadeId == session.id }
+            : false
         if trimmed.isEmpty && !hasImages && !hasFiles && !hasSlashCommands && !isRecording {
             memLocalDraftSessions?.removeValue(forKey: session.id)
         } else {
@@ -514,7 +518,9 @@ extension CacheManager {
             let hasImages = !session.draftImages.isEmpty || hasDraftImages(for: session.id)
             let hasFiles = DraftFileStore.shared.hasFiles(for: session.id)
             let hasSlashCommands = !session.draftSlashCommands.isEmpty
-            let isRecording = AudioRecorderManager.shared.isRecording && AudioRecorderManager.shared.currentCascadeId == session.id
+            let isRecording = Thread.isMainThread
+            ? MainActor.assumeIsolated { AudioRecorderManager.shared.isRecording && AudioRecorderManager.shared.currentCascadeId == session.id }
+            : false
             return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || hasImages || hasFiles || hasSlashCommands || isRecording
         }.sorted { $0.updatedAt > $1.updatedAt }
     }

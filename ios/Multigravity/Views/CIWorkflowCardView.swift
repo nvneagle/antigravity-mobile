@@ -612,16 +612,16 @@ public struct CIWorkflowCardView: View, Equatable {
         let jobSummaryText = Group {
             if currentStepText.isEmpty {
                 Text("\(job.name) · ")
-                    .foregroundStyle(.secondary)
+                    .foregroundColor(.secondary)
                 + Text(statusInfo.text)
-                    .foregroundStyle(statusInfo.color)
+                    .foregroundColor(statusInfo.color)
             } else {
                 Text("\(job.name) · ")
-                    .foregroundStyle(.secondary)
+                    .foregroundColor(.secondary)
                 + Text(statusInfo.text)
-                    .foregroundStyle(statusInfo.color)
+                    .foregroundColor(statusInfo.color)
                 + Text(" · \(currentStepText)")
-                    .foregroundStyle(.secondary)
+                    .foregroundColor(.secondary)
             }
         }
         .font(.system(size: 13, weight: .regular))

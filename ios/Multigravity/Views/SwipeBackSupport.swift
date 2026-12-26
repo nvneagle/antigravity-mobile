@@ -207,11 +207,13 @@ enum NavigationPopWorkaround {
         if let edgePop = nav.interactivePopGestureRecognizer, edgePop.isEnabled {
             edgePop.isEnabled = false
         }
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *),
            let contentPop = nav.interactiveContentPopGestureRecognizer,
            contentPop.isEnabled {
             contentPop.isEnabled = false
         }
+        #endif
     }
 
     /// Immediately removes any in-flight snapshot overlay (e.g., on modal presentation or fold change).

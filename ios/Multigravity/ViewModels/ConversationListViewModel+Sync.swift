@@ -1352,12 +1352,15 @@ extension ConversationListViewModel {
             !groupHasAction(g) && (isActivelyWorking(g.root) || g.branches.contains(where: { isActivelyWorking($0) }))
         }
 
-        let orderedGroups =
-            (added.filter { $0.root.isPinned } + preserved.filter { $0.root.isPinned }) +
-            (added.filter { !$0.root.isPinned && groupHasAction($0) } + preserved.filter { !$0.root.isPinned && groupHasAction($0) }) +
-            (added.filter { !$0.root.isPinned && groupIsWorking($0) } + preserved.filter { !$0.root.isPinned && groupIsWorking($0) }) +
-            (added.filter { !$0.root.isPinned && !groupHasAction($0) && !groupIsWorking($0) } +
-                preserved.filter { !$0.root.isPinned && !groupHasAction($0) && !groupIsWorking($0) })
+        var orderedGroups: [BranchGroup] = []
+        orderedGroups.append(contentsOf: added.filter { $0.root.isPinned })
+        orderedGroups.append(contentsOf: preserved.filter { $0.root.isPinned })
+        orderedGroups.append(contentsOf: added.filter { !$0.root.isPinned && groupHasAction($0) })
+        orderedGroups.append(contentsOf: preserved.filter { !$0.root.isPinned && groupHasAction($0) })
+        orderedGroups.append(contentsOf: added.filter { !$0.root.isPinned && groupIsWorking($0) })
+        orderedGroups.append(contentsOf: preserved.filter { !$0.root.isPinned && groupIsWorking($0) })
+        orderedGroups.append(contentsOf: added.filter { !$0.root.isPinned && !groupHasAction($0) && !groupIsWorking($0) })
+        orderedGroups.append(contentsOf: preserved.filter { !$0.root.isPinned && !groupHasAction($0) && !groupIsWorking($0) })
 
         var result: [ConversationItem] = []
         result.reserveCapacity(sorted.count)

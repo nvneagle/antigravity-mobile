@@ -158,7 +158,11 @@ public final class AudioRecorderManager: NSObject, AVAudioRecorderDelegate {
                 AVEncoderBitRateKey: 64000
             ]
             do {
+                #if compiler(>=6.2)
                 try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP])
+                #else
+                try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetooth])
+                #endif
                 try session.setActive(true)
                 let recorder = try AVAudioRecorder(url: fileURL, settings: settings)
                 recorder.isMeteringEnabled = true

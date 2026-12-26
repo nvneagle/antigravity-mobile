@@ -1579,10 +1579,12 @@ public final class AppSettings {
     public var defaultNewSessionModel: String { favoriteModel1 }
 
     public var activeModelEnum: String {
-        if let known = ModelCatalogStore.shared.modelEnum(forID: activeModel) { return known }
-        if let plannerID = ModelDefaultsLogic.resolvedPlannerModelID(forOrchestratorID: activeModel),
-           let knownPlanner = ModelCatalogStore.shared.modelEnum(forID: plannerID) {
-            return knownPlanner
+        if Thread.isMainThread {
+            if let known = MainActor.assumeIsolated({ ModelCatalogStore.shared.modelEnum(forID: activeModel) }) { return known }
+            if let plannerID = ModelDefaultsLogic.resolvedPlannerModelID(forOrchestratorID: activeModel),
+               let knownPlanner = MainActor.assumeIsolated({ ModelCatalogStore.shared.modelEnum(forID: plannerID) }) {
+                return knownPlanner
+            }
         }
         if let staticPlanner = ModelDefaultsLogic.resolvedPlannerEnum(forID: activeModel) {
             return staticPlanner
@@ -1968,7 +1970,9 @@ public final class AppSettings {
         self.isPaired = true
         hydrateQuickNewChatWorkspaceForActiveScope()
         syncWidgetConfiguration()
-        WatchPairingBridge.shared.syncCompanionContext()
+        Task { @MainActor in
+            WatchPairingBridge.shared.syncCompanionContext()
+        }
     }
     
     public func refreshPairedState() {
@@ -2180,7 +2184,6 @@ public final class AppSettings {
         MarkdownContentView.InlineMarkdownCache.shared.clearAll()
         MarkdownContentView.RichTextPreparedCache.shared.clearAll()
         CodeSyntaxHighlighter.clearCache()
-        MarkdownImageCache.shared.clearAll()
         VideoThumbnailCache.shared.clearAll()
         DraftVideoThumbnailCache.shared.clearAll()
         AgentEmbedCache.shared.removeAll()
@@ -2190,6 +2193,7 @@ public final class AppSettings {
             WeChatArchiveCacheManager.shared.handleMemoryWarning()
         }
         let mainCleanup: @MainActor () -> Void = {
+            MarkdownImageCache.shared.clearAll()
             if includeSessions {
                 ChatSessionStore.shared.clearAll()
             }

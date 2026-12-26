@@ -482,8 +482,10 @@ struct ConversationSearch<LeadingAccessory: View>: ViewModifier {
                         }
                     }
                 }
-        } else {
+        } else if #available(iOS 17.0, *) {
             content.searchable(text: $text, isPresented: $isSearchPresented, prompt: prompt)
+        } else {
+            content.searchable(text: $text, prompt: prompt)
         }
     }
 }

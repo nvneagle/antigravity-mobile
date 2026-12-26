@@ -688,12 +688,14 @@ public final class KaTeXRenderEngine: NSObject, WKNavigationDelegate {
         wv.scrollView.contentInsetAdjustmentBehavior = .never
         wv.scrollView.automaticallyAdjustsScrollIndicatorInsets = false
         wv.scrollView.contentInset = .zero
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             wv.scrollView.topEdgeEffect.isHidden = true
             wv.scrollView.bottomEdgeEffect.isHidden = true
             wv.scrollView.leftEdgeEffect.isHidden = true
             wv.scrollView.rightEdgeEffect.isHidden = true
         }
+        #endif
         wv.isUserInteractionEnabled = false
         wv.accessibilityElementsHidden = true
         wv.alpha = 1.0

@@ -1619,7 +1619,9 @@ public struct LocalDraftSession: Codable, Sendable, Identifiable, Hashable {
         let firstLine = Self.sanitizedDraftTitleLine(from: draftText)
         let hasImages = !draftImages.isEmpty || CacheManager.shared.hasDraftImages(for: id)
         let hasFiles = DraftFileStore.shared.hasFiles(for: id)
-        let isRecording = AudioRecorderManager.shared.isRecording && AudioRecorderManager.shared.currentCascadeId == id
+        let isRecording = Thread.isMainThread
+            ? MainActor.assumeIsolated { AudioRecorderManager.shared.isRecording && AudioRecorderManager.shared.currentCascadeId == id }
+            : false
         let isPure = project.isPureChat
         let displayTitle: String
         if !firstLine.isEmpty {

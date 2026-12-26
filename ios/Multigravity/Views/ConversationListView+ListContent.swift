@@ -973,7 +973,7 @@ extension ConversationListView {
         }
         .listStyle(.plain)
         .listRowSpacing(0)
-        .listSectionSpacing(0)
+        .listSectionSpacingCompat(0)
         .environment(\.defaultMinListRowHeight, 0)
         .overlay(alignment: .top) {
             if showPinnedWorkbenchChrome {

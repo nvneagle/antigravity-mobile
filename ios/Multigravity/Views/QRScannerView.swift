@@ -422,7 +422,7 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
     
     private var sessionRunner: CaptureSessionRunner?
     private var previewLayer: AVCaptureVideoPreviewLayer?
-    private var rotationCoordinator: AVCaptureDevice.RotationCoordinator?
+    private var rotationCoordinatorBox: AnyObject?
     private var rotationObservation: NSKeyValueObservation?
     private var hasDetectedCode = false
     private var isScanningPaused = false
@@ -448,8 +448,11 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         previewLayer?.frame = view.bounds
-        if let angle = rotationCoordinator?.videoRotationAngleForHorizonLevelPreview {
-            applyPreviewRotation(angle)
+        if #available(iOS 17.0, *),
+           let coordinator = rotationCoordinatorBox as? AVCaptureDevice.RotationCoordinator {
+            applyPreviewRotation(coordinator.videoRotationAngleForHorizonLevelPreview)
+        } else if let connection = previewLayer?.connection, connection.isVideoOrientationSupported {
+            connection.videoOrientation = .portrait
         }
     }
     
@@ -487,19 +490,24 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
         view.layer.addSublayer(preview)
         previewLayer = preview
 
-        let coordinator = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: preview)
-        rotationCoordinator = coordinator
-        applyPreviewRotation(coordinator.videoRotationAngleForHorizonLevelPreview)
-        rotationObservation = coordinator.observe(\.videoRotationAngleForHorizonLevelPreview, options: [.new]) { [weak self] _, change in
-            guard let angle = change.newValue else { return }
-            DispatchQueue.main.async { [weak self] in
-                self?.applyPreviewRotation(angle)
+        if #available(iOS 17.0, *) {
+            let coordinator = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: preview)
+            rotationCoordinatorBox = coordinator
+            applyPreviewRotation(coordinator.videoRotationAngleForHorizonLevelPreview)
+            rotationObservation = coordinator.observe(\.videoRotationAngleForHorizonLevelPreview, options: [.new]) { [weak self] _, change in
+                guard let angle = change.newValue else { return }
+                DispatchQueue.main.async { [weak self] in
+                    self?.applyPreviewRotation(angle)
+                }
             }
+        } else if let connection = preview.connection, connection.isVideoOrientationSupported {
+            connection.videoOrientation = .portrait
         }
         
         runner.setRunning(true)
     }
 
+    @available(iOS 17.0, *)
     private func applyPreviewRotation(_ angle: CGFloat) {
         guard let connection = previewLayer?.connection,
               connection.isVideoRotationAngleSupported(angle) else {

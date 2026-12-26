@@ -71,7 +71,7 @@ public final class TipJarManager {
         }
     }
 
-    public static var bundleIDBase: String {
+    public nonisolated static var bundleIDBase: String {
         let raw = Bundle.main.bundleIdentifier?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if raw.isEmpty {
             return "com.ghsaimo.antigravity"

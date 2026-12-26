@@ -132,10 +132,10 @@ extension CacheManager {
         for u in msg.imageUrls { total += u.utf8.count + 4 }
         if let details = msg.toolDetails {
             for td in details {
-                total += 160 + td.name.utf8.count + td.summary.utf8.count +
-                    (td.title?.utf8.count ?? 0) + (td.command?.utf8.count ?? 0) +
-                    (td.output?.utf8.count ?? 0) + (td.markdown?.utf8.count ?? 0) +
-                    (td.errorText?.utf8.count ?? 0)
+                total += 160 + td.name.utf8.count + td.summary.utf8.count
+                total += (td.title?.utf8.count ?? 0) + (td.command?.utf8.count ?? 0)
+                total += (td.output?.utf8.count ?? 0) + (td.markdown?.utf8.count ?? 0)
+                total += (td.errorText?.utf8.count ?? 0)
             }
         }
         if let blocks = msg.thinkingBlocks {
@@ -144,7 +144,10 @@ extension CacheManager {
             }
         }
         if let wf = msg.workflow {
-            total += 256 + (wf.script?.utf8.count ?? 0) + (wf.output?.utf8.count ?? 0) + (wf.resultJson?.utf8.count ?? 0)
+            total += 256
+            total += wf.script?.utf8.count ?? 0
+            total += wf.output?.utf8.count ?? 0
+            total += wf.resultJson?.utf8.count ?? 0
         }
         return total
     }

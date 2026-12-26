@@ -1441,8 +1441,10 @@ public struct ContextMeterItem: Codable, Sendable, Equatable {
     }
 
     public var hasSessionTotals: Bool {
-        (sessionSteps ?? 0) > 0 ||
-            (sessionInputTokens ?? 0) + (sessionOutputTokens ?? 0) + (sessionCacheReadTokens ?? 0) + (sessionThinkingTokens ?? 0) > 0
+        if (sessionSteps ?? 0) > 0 { return true }
+        let inOut = (sessionInputTokens ?? 0) + (sessionOutputTokens ?? 0)
+        let cacheThink = (sessionCacheReadTokens ?? 0) + (sessionThinkingTokens ?? 0)
+        return (inOut + cacheThink) > 0
     }
 
     /// Formats the actual runtime model (and `configured → actual` routing path when routed/downgraded).

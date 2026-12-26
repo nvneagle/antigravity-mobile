@@ -268,7 +268,7 @@ public struct McpSkillsSheet: View {
             .navigationTitle("工具与任务看板")
             .navigationBarTitleDisplayMode(.inline)
             .presentationDragIndicator(.visible)
-            .navigationDestination(item: $selectedAutomation) { nav in
+            .navigationDestinationCompat(item: $selectedAutomation) { nav in
                 if let sidecar = automations.first(where: { $0.id == nav.sidecarId }) {
                     AutomationDetailView(
                         sidecar: sidecar,

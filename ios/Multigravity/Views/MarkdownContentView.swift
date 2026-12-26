@@ -310,7 +310,7 @@ public struct MarkdownContentView: View {
                 LazyVStack(alignment: .leading, spacing: markdownBlockSpacing) {
                     renderAllBlocks(bodyScale: bodyScale, codeScale: codeScale, lastBlockID: lastBlockID)
                 }
-                .scrollTargetLayout()
+                .scrollTargetLayoutCompat()
             } else {
                 VStack(alignment: .leading, spacing: markdownBlockSpacing) {
                     renderAllBlocks(bodyScale: bodyScale, codeScale: codeScale, lastBlockID: lastBlockID)

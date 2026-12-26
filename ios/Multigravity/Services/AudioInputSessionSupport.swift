@@ -49,7 +49,11 @@ nonisolated extension AudioInputSessionProfile {
             opts.insert(.defaultToSpeaker)
         }
         if allowBluetoothHFP {
+            #if compiler(>=6.2)
             opts.insert(.allowBluetoothHFP)
+            #else
+            opts.insert(.allowBluetooth)
+            #endif
         }
         if category == .playAndRecord && allowBluetoothA2DP {
             opts.insert(.allowBluetoothA2DP)

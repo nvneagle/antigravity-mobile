@@ -716,6 +716,7 @@ final class InlineSelectableTextViewCoordinator: NSObject, UITextViewDelegate {
         return UIMenu(children: actions)
     }
 
+    @available(iOS 17.0, *)
     func textView(
         _ textView: UITextView,
         primaryActionFor textItem: UITextItem,
@@ -738,6 +739,7 @@ final class InlineSelectableTextViewCoordinator: NSObject, UITextViewDelegate {
         return defaultAction
     }
 
+    @available(iOS 17.0, *)
     func textView(
         _ textView: UITextView,
         menuConfigurationFor textItem: UITextItem,
@@ -748,6 +750,23 @@ final class InlineSelectableTextViewCoordinator: NSObject, UITextViewDelegate {
             return nil
         }
         return UITextItem.MenuConfiguration(menu: defaultMenu)
+    }
+
+    func textView(
+        _ textView: UITextView,
+        shouldInteractWith url: URL,
+        in characterRange: NSRange,
+        interaction: UITextItemInteraction
+    ) -> Bool {
+        if let entry = InlineCopyActionRegistry.shared.resolve(url) {
+            performInlineCopy(entry)
+            return false
+        }
+        if InlineCopyActionRegistry.isInternalCopyURL(url) {
+            return false
+        }
+        openURL(url)
+        return false
     }
 }
 

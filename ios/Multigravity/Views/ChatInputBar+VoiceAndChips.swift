@@ -536,10 +536,19 @@ private final class WeChatVoiceToggleControlView: UIControl {
 
         addTarget(self, action: #selector(handleTouchUpInside), for: .touchUpInside)
 
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: WeChatVoiceToggleControlView, _) in
-            self.applyAppearance()
+        if #available(iOS 17.0, *) {
+            registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: WeChatVoiceToggleControlView, _) in
+                self.applyAppearance()
+            }
         }
         applyAppearance()
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if #unavailable(iOS 17.0), traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
+            applyAppearance()
+        }
     }
 
     override func layoutSubviews() {
@@ -814,10 +823,19 @@ private final class WeChatHoldToTalkControlView: UIView {
             contentStack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -12)
         ])
 
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: WeChatHoldToTalkControlView, _) in
-            self.applyAppearance()
+        if #available(iOS 17.0, *) {
+            registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: WeChatHoldToTalkControlView, _) in
+                self.applyAppearance()
+            }
         }
         applyAppearance()
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if #unavailable(iOS 17.0), traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
+            applyAppearance()
+        }
     }
 
     override func didMoveToWindow() {
@@ -1343,7 +1361,7 @@ struct ChatSuggestedReplyChipsHost: View {
     var body: some View {
         WithPerceptionTracking {
         let tapToSend = AppSettings.shared.suggestedReplyTapToSend && AIAssistManager.shared.prefs.nextPromptEnabled
-        ForEach(visibleSuggestions, id: \.self) { text in
+        SwiftUI.ForEach(visibleSuggestions, id: \.self) { text in
             ConstrainedMaxWidthLayout(maxWidth: maxChipWidth) {
                 SuggestedReplyChipView(
                     text: text,

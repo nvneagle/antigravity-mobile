@@ -949,8 +949,17 @@ private final class BigBangTokenCell: UICollectionViewCell {
             label.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -4)
         ])
 
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: BigBangTokenCell, _) in
-            self.applyVisualStyle()
+        if #available(iOS 17.0, *) {
+            registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: BigBangTokenCell, _) in
+                self.applyVisualStyle()
+            }
+        }
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if #unavailable(iOS 17.0), traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
+            applyVisualStyle()
         }
     }
 
