@@ -141,6 +141,21 @@ struct AIAssistEngineSettingsView: View {
         return "\(base) · \(tag)"
     }
 
+    @ViewBuilder
+    private func providerMenuButton(for spec: AIAssistProviderSpec) -> some View {
+        let mode = AIAssistEngineMode.from(spec.id)
+        let title = providerMenuTitle(for: spec)
+        Button {
+            selectEngineMode(mode)
+        } label: {
+            if !followPrimaryChannel && selectedEngineMode == mode {
+                Label(title, systemImage: "checkmark")
+            } else {
+                Text(title)
+            }
+        }
+    }
+
     private var providerNoticeBanner: (text: String, color: Color)? {
         guard !followPrimaryChannel else { return nil }
         let serverNotice = (activeProviderSpec?.notice ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -201,36 +216,16 @@ struct AIAssistEngineSettingsView: View {
                                     Text(inheritTitle)
                                 }
                             }
-                            ForEach(categorizedTranslationProviders, id: \.category) { group in
+                            SwiftUI.ForEach(categorizedTranslationProviders, id: \.category) { group in
                                 Section(categoryDisplayTitle(for: group.category)) {
-                                    SwiftUI.ForEach(group.specs) { spec in
-                                        let mode = AIAssistEngineMode.from(spec.id)
-                                        let title = providerMenuTitle(for: spec)
-                                        Button {
-                                            selectEngineMode(mode)
-                                        } label: {
-                                            if !followPrimaryChannel && selectedEngineMode == mode {
-                                                Label(title, systemImage: "checkmark")
-                                            } else {
-                                                Text(title)
-                                            }
-                                        }
+                                    SwiftUI.ForEach(group.specs, id: \.id) { spec in
+                                        providerMenuButton(for: spec)
                                     }
                                 }
                             }
                         } else {
-                            ForEach(manager.availableProviders(for: target)) { spec in
-                                let mode = AIAssistEngineMode.from(spec.id)
-                                let title = providerMenuTitle(for: spec)
-                                Button {
-                                    selectEngineMode(mode)
-                                } label: {
-                                    if !followPrimaryChannel && selectedEngineMode == mode {
-                                        Label(title, systemImage: "checkmark")
-                                    } else {
-                                        Text(title)
-                                    }
-                                }
+                            SwiftUI.ForEach(manager.availableProviders(for: target), id: \.id) { spec in
+                                providerMenuButton(for: spec)
                             }
                         }
                     } label: {
