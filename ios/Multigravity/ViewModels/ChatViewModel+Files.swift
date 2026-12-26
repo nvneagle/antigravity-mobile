@@ -100,6 +100,12 @@ extension ChatViewModel {
                     NSFileCoordinator().coordinate(readingItemAt: item.sourceURL, options: [], error: &coordinationError) { readURL in
                         didCopy = (try? FileManager.default.copyItem(at: readURL, to: item.targetURL)) != nil
                     }
+                    if !didCopy {
+                        didCopy = (try? FileManager.default.copyItem(at: item.sourceURL, to: item.targetURL)) != nil
+                    }
+                    if !didCopy, let data = try? Data(contentsOf: item.sourceURL) {
+                        didCopy = (try? data.write(to: item.targetURL, options: .atomic)) != nil
+                    }
                     let size: Int64 = didCopy
                         ? (((try? FileManager.default.attributesOfItem(atPath: item.targetURL.path))?[.size] as? NSNumber)?.int64Value ?? 0)
                         : 0

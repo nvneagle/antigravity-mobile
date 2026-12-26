@@ -239,7 +239,10 @@ public final class SystemDocumentPickerBridge: NSObject, UIDocumentPickerDelegat
 
         presentWhenReady { [weak self] topVC in
             guard let self else { return }
-            let picker = UIDocumentPickerViewController(forOpeningContentTypes: effectiveTypes, asCopy: true)
+            // Use `asCopy: false` on iOS 16 / TrollStore so tapping "Open" returns security-scoped URLs
+            // directly instead of stalling inside DocumentManager's Inbox copy XPC; ChatViewModel.addFiles
+            // already calls startAccessingSecurityScopedResource() and copies files into DraftFileStore.
+            let picker = UIDocumentPickerViewController(forOpeningContentTypes: effectiveTypes, asCopy: false)
             picker.allowsMultipleSelection = allowsMultipleSelection
             picker.delegate = self
             topVC.present(picker, animated: true)
@@ -248,6 +251,9 @@ public final class SystemDocumentPickerBridge: NSObject, UIDocumentPickerDelegat
 
     nonisolated public func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         Task { @MainActor in
+            if controller.presentingViewController != nil && !controller.isBeingDismissed {
+                controller.dismiss(animated: true)
+            }
             let callback = self.onFilesPicked
             self.onFilesPicked = nil
             guard !urls.isEmpty else { return }
@@ -257,6 +263,9 @@ public final class SystemDocumentPickerBridge: NSObject, UIDocumentPickerDelegat
 
     nonisolated public func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
         Task { @MainActor in
+            if controller.presentingViewController != nil && !controller.isBeingDismissed {
+                controller.dismiss(animated: true)
+            }
             self.onFilesPicked = nil
         }
     }

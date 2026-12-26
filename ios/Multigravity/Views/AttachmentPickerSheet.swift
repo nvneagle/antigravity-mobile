@@ -823,7 +823,13 @@ struct AttachmentPickerSheet: View {
     private var fileTile: some View {
         Button {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            showFileImporter = true
+            let callback = onFilesPicked
+            dismiss()
+            SystemDocumentPickerBridge.shared.present(
+                contentTypes: [.item],
+                allowsMultipleSelection: true,
+                onFilesPicked: callback
+            )
         } label: {
             VStack(spacing: 4) {
                 Image(systemName: "paperclip")
