@@ -2,6 +2,14 @@ name: Build iOS 16.6 TrollStore IPA
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'GitHub Actions macOS runner'
+        default: 'macos-15-intel'
+        type: choice
+        options:
+          - macos-15-intel
+          - macos-latest
   push:
     paths:
       - 'ios/**'
@@ -12,7 +20,7 @@ permissions:
 
 jobs:
   build-ipa:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
