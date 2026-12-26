@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 // MARK: - 二级子页：推理通道与自有 API Key 配置
@@ -176,6 +177,7 @@ struct AIAssistEngineSettingsView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Form {
             Section(
                 header: Text(String(localized: "引擎来源")),
@@ -501,7 +503,7 @@ struct AIAssistEngineSettingsView: View {
                                     .textInputAutocapitalization(.never)
                                     .autocorrectionDisabled()
                                     .environment(\.layoutDirection, .leftToRight)
-                                    .onChange(of: draftAppId) { _, _ in
+                                    .onChangeCompat(of: draftAppId) { _, _ in
                                         manager.clearTestFeedback()
                                     }
 
@@ -536,7 +538,7 @@ struct AIAssistEngineSettingsView: View {
                                     .textInputAutocapitalization(.never)
                                     .autocorrectionDisabled()
                                     .environment(\.layoutDirection, .leftToRight)
-                                    .onChange(of: draftApiKey) { _, _ in
+                                    .onChangeCompat(of: draftApiKey) { _, _ in
                                         manager.clearTestFeedback()
                                     }
 
@@ -621,7 +623,7 @@ struct AIAssistEngineSettingsView: View {
                                     .textInputAutocapitalization(.never)
                                     .autocorrectionDisabled()
                                     .environment(\.layoutDirection, .leftToRight)
-                                    .onChange(of: draftApiKey) { _, _ in
+                                    .onChangeCompat(of: draftApiKey) { _, _ in
                                         manager.clearTestFeedback()
                                     }
 
@@ -659,7 +661,7 @@ struct AIAssistEngineSettingsView: View {
                                     .textInputAutocapitalization(.never)
                                     .autocorrectionDisabled()
                                     .environment(\.layoutDirection, .leftToRight)
-                                    .onChange(of: draftBaseURL) { _, _ in
+                                    .onChangeCompat(of: draftBaseURL) { _, _ in
                                         manager.clearTestFeedback()
                                         if manager.remoteModelsSlotKey != currentSlotKey {
                                             manager.clearRemoteModels()
@@ -732,7 +734,7 @@ struct AIAssistEngineSettingsView: View {
                                     .textInputAutocapitalization(.never)
                                     .autocorrectionDisabled()
                                     .environment(\.layoutDirection, .leftToRight)
-                                    .onChange(of: draftModel) { _, _ in
+                                    .onChangeCompat(of: draftModel) { _, _ in
                                         manager.clearTestFeedback()
                                     }
 
@@ -779,7 +781,7 @@ struct AIAssistEngineSettingsView: View {
                                 }
                                 .pickerStyle(.menu)
                                 .tint(.indigo)
-                                .onChange(of: draftProtocol) { _, _ in
+                                .onChangeCompat(of: draftProtocol) { _, _ in
                                     manager.clearTestFeedback()
                                 }
 
@@ -830,6 +832,7 @@ struct AIAssistEngineSettingsView: View {
         .onDisappear {
             manager.clearTestFeedback()
         }
+            }
     }
 
     @ViewBuilder
@@ -1109,6 +1112,7 @@ struct AIAssistRemoteModelPickerSheet: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             List(filtered) { item in
                 Button {
@@ -1162,6 +1166,7 @@ struct AIAssistRemoteModelPickerSheet: View {
                 }
             }
         }
+            }
     }
 }
 
@@ -1226,6 +1231,7 @@ struct VoiceDictationEngineSettingsView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Form {
             Section(
                 header: Text(String(localized: "识别通道")),
@@ -1379,7 +1385,7 @@ struct VoiceDictationEngineSettingsView: View {
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .environment(\.layoutDirection, .leftToRight)
-                            .onChange(of: draftBaseURL) { _, _ in
+                            .onChangeCompat(of: draftBaseURL) { _, _ in
                                 manager.clearTestFeedback()
                             }
                     }
@@ -1394,7 +1400,7 @@ struct VoiceDictationEngineSettingsView: View {
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .environment(\.layoutDirection, .leftToRight)
-                            .onChange(of: draftModel) { _, _ in
+                            .onChangeCompat(of: draftModel) { _, _ in
                                 manager.clearTestFeedback()
                             }
                     }
@@ -1408,7 +1414,7 @@ struct VoiceDictationEngineSettingsView: View {
                             .font(.system(size: 13.5, design: .monospaced))
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
-                            .onChange(of: draftLanguage) { _, _ in
+                            .onChangeCompat(of: draftLanguage) { _, _ in
                                 manager.clearTestFeedback()
                             }
                     }
@@ -1482,7 +1488,7 @@ struct VoiceDictationEngineSettingsView: View {
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .environment(\.layoutDirection, .leftToRight)
-                            .onChange(of: draftApiKey) { _, _ in
+                            .onChangeCompat(of: draftApiKey) { _, _ in
                                 manager.clearTestFeedback()
                             }
 
@@ -1572,7 +1578,7 @@ struct VoiceDictationEngineSettingsView: View {
                 Toggle(String(localized: "启用极速口语精修"), isOn: $draftRefineEnabled)
                     .tint(.indigo)
                     .disabled(settings.isDemoMode)
-                    .onChange(of: draftRefineEnabled) { _, newValue in
+                    .onChangeCompat(of: draftRefineEnabled) { _, newValue in
                         guard hasSyncedInitialDraft, !settings.isDemoMode else { return }
                         if !newValue {
                             // Turning off immediately persists so collapsing the section never drops the toggle state.
@@ -1866,6 +1872,7 @@ struct VoiceDictationEngineSettingsView: View {
         .onDisappear {
             manager.clearTestFeedback()
         }
+            }
     }
 
     private var channelFooterText: String {

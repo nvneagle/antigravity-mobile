@@ -1,6 +1,6 @@
 import Darwin
 import Foundation
-import Observation
+import Perception
 
 /// A file received from another app (WeChat "用其他应用打开", Files, Share Extension, ...) that is waiting for a destination.
 public struct SharedFile: Identifiable, Equatable, Sendable {
@@ -22,7 +22,7 @@ public struct SharedFile: Identifiable, Equatable, Sendable {
 /// into app caches right away. After the user picks a destination, the staged items are handed to
 /// that chat (`ChatView` consumes them), which inserts shared text into the input bar and runs the
 /// normal attach pipeline for files/images without auto-sending anything.
-@Observable
+@Perceptible
 @MainActor
 public final class ShareInbox {
     public static let shared = ShareInbox()
@@ -36,9 +36,9 @@ public final class ShareInbox {
     private var deliveries: [String: [SharedFile]] = [:]
     private var textDeliveries: [String: [String]] = [:]
     private var hasCleanedSystemInboxAtLaunch = false
-    @ObservationIgnored private var inFlightAppGroupBatchNames: Set<String> = []
-    @ObservationIgnored private var inFlightStagingCount: Int = 0
-    @ObservationIgnored private var stagingGeneration: UInt64 = 0
+    @PerceptionIgnored private var inFlightAppGroupBatchNames: Set<String> = []
+    @PerceptionIgnored private var inFlightStagingCount: Int = 0
+    @PerceptionIgnored private var stagingGeneration: UInt64 = 0
 
     public var hasStagedContent: Bool {
         !files.isEmpty || !(sharedText?.isEmpty ?? true)

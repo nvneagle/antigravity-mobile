@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 // MARK: - Syntax & Share Card Skin Models
@@ -381,6 +382,7 @@ public struct ThemeSwatchDotsView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         HStack(spacing: 3) {
             Circle().fill(preset.bg).frame(width: 9, height: 9)
                 .overlay(Circle().stroke(Color.gray.opacity(0.35), lineWidth: 0.5))
@@ -392,6 +394,7 @@ public struct ThemeSwatchDotsView: View {
         .padding(.horizontal, 6)
         .padding(.vertical, 3)
         .background(Color.secondary.opacity(0.12), in: Capsule())
+            }
     }
 }
 
@@ -403,6 +406,7 @@ public struct ThemeSwatchPillView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         HStack(spacing: 0) {
             RoundedRectangle(cornerRadius: 2, style: .continuous)
                 .fill(preset.accent)
@@ -419,6 +423,7 @@ public struct ThemeSwatchPillView: View {
             RoundedRectangle(cornerRadius: 7, style: .continuous)
                 .stroke(Color.secondary.opacity(0.28), lineWidth: 0.8)
         )
+            }
     }
 }
 
@@ -432,6 +437,7 @@ public struct ShareCardSkinPickerSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             List {
                 Section("基础风格") {
@@ -449,6 +455,7 @@ public struct ShareCardSkinPickerSheet: View {
             .navigationBarTitleDisplayMode(.inline)
         }
         .presentationDragIndicator(.visible)
+            }
     }
 
     private func skinRow(_ preset: ThemePreset) -> some View {
@@ -649,6 +656,7 @@ public struct UserBubbleSwatchBadge: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let p = style.palette(for: colorScheme)
         let fallbackBorder = colorScheme == .dark ? Color.white.opacity(0.18) : Color.black.opacity(0.10)
         ZStack {
@@ -662,5 +670,6 @@ public struct UserBubbleSwatchBadge: View {
         }
         .frame(width: 26, height: 17)
         .accessibilityHidden(true)
+            }
     }
 }

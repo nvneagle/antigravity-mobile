@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// 工作流子智能体原位详情半屏抽屉 (SubagentDetailSheet)。
 /// 用户在工作流拓扑看板中轻触 Sub-Agent 胶囊时呼出，不跳出主会话即可翻阅子智能体状态、Prompt 与产物。
@@ -41,6 +42,7 @@ public struct SubagentDetailSheet: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
@@ -398,6 +400,7 @@ public struct SubagentDetailSheet: View {
             guard !Task.isCancelled else { return }
             decodedBrowserSnapshot = decoded
         }
+            }
     }
 
     private func copySubagentSessionId(_ id: String) {

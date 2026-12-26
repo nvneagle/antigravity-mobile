@@ -33,7 +33,7 @@ extension ChatView {
                     }
                 )
             )
-            .onChange(of: ShareInbox.shared.deliveryTick) { _, _ in
+            .onChangeCompat(of: ShareInbox.shared.deliveryTick) { _, _ in
                 consumeSharedFiles()
             }
             .onAppear {
@@ -72,7 +72,7 @@ extension ChatView {
                 viewModel.inputText = merged
                 viewModel.focusInputTrigger &+= 1
             }
-            .onChange(of: viewModel.cascadeId) { oldId, _ in
+            .onChangeCompat(of: viewModel.cascadeId) { oldId, _ in
                 showSharedBranchContext = false
                 showPromoteSideQuestionDialog = false
                 pendingExternalLink = nil
@@ -84,36 +84,36 @@ extension ChatView {
                     RoamingDraftSyncManager.shared.setFocused(localKey: viewModel.draftKey)
                 }
             }
-            .onChange(of: isInputFocused) { _, focused in
+            .onChangeCompat(of: isInputFocused) { _, focused in
                 if focused {
                     RoamingDraftSyncManager.shared.setFocused(localKey: viewModel.draftKey)
                 } else {
                     RoamingDraftSyncManager.shared.clearFocus(localKey: viewModel.draftKey)
                 }
             }
-            .onChange(of: viewModel.pendingInteraction != nil) { _, hasPending in
+            .onChangeCompat(of: viewModel.pendingInteraction != nil) { _, hasPending in
                 if hasPending {
                     expandedComposerState.dismiss(animated: false)
                     isInputFocused = false
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 }
             }
-            .onChange(of: showVoiceTroubleshootBubble) { _, showing in
+            .onChangeCompat(of: showVoiceTroubleshootBubble) { _, showing in
                 if showing {
                     expandedComposerState.dismiss(animated: false)
                     isInputFocused = false
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 }
             }
-            .onChange(of: audioRecorder.isRecording) { _, recording in
+            .onChangeCompat(of: audioRecorder.isRecording) { _, recording in
                 if recording {
                     expandedComposerState.dismiss(animated: false)
                 }
             }
-            .onChange(of: scenePhase) { _, newPhase in
+            .onChangeCompat(of: scenePhase) { _, newPhase in
                 handleScenePhaseChange(newPhase)
             }
-            .onChange(of: viewModel.isActivelyRunning) { wasRunning, isRunning in
+            .onChangeCompat(of: viewModel.isActivelyRunning) { wasRunning, isRunning in
                 if wasRunning && !isRunning && isViewAppeared && scenePhase == .active {
                     syncConversationReadStateUpstream()
                 }
@@ -127,10 +127,10 @@ extension ChatView {
             .onDisappear {
                 handleViewDisappear()
             }
-            .onChange(of: voiceCall.callState) { _, newState in
+            .onChangeCompat(of: voiceCall.callState) { _, newState in
                 handleVoiceCallStateChange(newState)
             }
-            .onChange(of: voiceCall.isInCall) { wasInCall, inCall in
+            .onChangeCompat(of: voiceCall.isInCall) { wasInCall, inCall in
                 if inCall {
                     showVoiceTroubleshootBubble = false
                     expandedComposerState.dismiss(animated: false)
@@ -138,7 +138,7 @@ extension ChatView {
                     Task { await viewModel.refreshAfterVoiceCall() }
                 }
             }
-            .onChange(of: viewModel.activeModel) { _, _ in
+            .onChangeCompat(of: viewModel.activeModel) { _, _ in
                 if voiceCall.isInCall {
                     voiceCall.updatePlanModel(viewModel.activeModel)
                 }
@@ -265,21 +265,21 @@ extension ChatView {
     @ViewBuilder
     func applyDiscoveryTooltipModifiers<Content: View>(_ content: Content) -> some View {
         content
-            .onChange(of: modelPickerState.isPresented) { _, presented in
+            .onChangeCompat(of: modelPickerState.isPresented) { _, presented in
                 if presented {
                     markModelLongPressTipSeen()
                     dismissFavoriteModelsTip()
                 }
             }
-            .onChange(of: ModelCatalogStore.shared.catalog?.isLive ?? false) { _, isLive in
+            .onChangeCompat(of: ModelCatalogStore.shared.catalog?.isLive ?? false) { _, isLive in
                 if isLive {
                     scheduleFavoriteModelsTipIfNeeded()
                 }
             }
-            .onChange(of: ModelCatalogStore.shared.catalog) { _, _ in
+            .onChangeCompat(of: ModelCatalogStore.shared.catalog) { _, _ in
                 viewModel.revalidateActiveModelAgainstCatalog()
             }
-            .onChange(of: viewModel.suggestedResponses) { _, _ in
+            .onChangeCompat(of: viewModel.suggestedResponses) { _, _ in
                 if hasVisibleSuggestedResponsesNow {
                     dismissModelLongPressTip()
                     dismissFavoriteModelsTip()
@@ -288,13 +288,13 @@ extension ChatView {
                     scheduleFavoriteModelsTipIfNeeded()
                 }
             }
-            .onChange(of: viewModel.dismissedPredictedSuggestion) { _, _ in
+            .onChangeCompat(of: viewModel.dismissedPredictedSuggestion) { _, _ in
                 if !hasVisibleSuggestedResponsesNow {
                     scheduleModelLongPressTipIfNeeded()
                     scheduleFavoriteModelsTipIfNeeded()
                 }
             }
-            .onChange(of: viewModel.pendingInteraction == nil) { _, noPending in
+            .onChangeCompat(of: viewModel.pendingInteraction == nil) { _, noPending in
                 if noPending {
                     if isEditingInteractionWriteIn {
                         isEditingInteractionWriteIn = false
@@ -308,13 +308,13 @@ extension ChatView {
                     dismissToolsPermissionTip()
                 }
             }
-            .onChange(of: showAttachmentSheet) { _, showing in
+            .onChangeCompat(of: showAttachmentSheet) { _, showing in
                 if showing { dismissFavoriteModelsTip() }
             }
-            .onChange(of: isOverviewHubExpanded) { _, expanded in
+            .onChangeCompat(of: isOverviewHubExpanded) { _, expanded in
                 if expanded { dismissFavoriteModelsTip() }
             }
-            .onChange(of: showSettingsSheet) { _, showing in
+            .onChangeCompat(of: showSettingsSheet) { _, showing in
                 if showing { dismissFavoriteModelsTip() }
             }
     }

@@ -116,7 +116,7 @@ public struct AgentStatusWidget: Widget {
         }
         .configurationDisplayName(String(localized: "活跃对话"))
         .description(String(localized: "在主屏幕与 CarPlay 随时查看待确认、运行中的 Agent 任务，轻点直达对话。"))
-        .contentMarginsDisabled()
+        .contentMarginsDisabledCompat()
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
@@ -159,7 +159,7 @@ private struct AgentStatusWidgetEntryView: View {
         .padding(.horizontal, cardInsets.horizontal)
         .environment(\.layoutDirection, isWidgetRTLLocale() ? .rightToLeft : .leftToRight)
         .applyWidgetWesternDigits()
-        .containerBackground(for: .widget) {
+        .widgetContainerBackgroundCompat {
             WidgetCardBackground()
         }
     }

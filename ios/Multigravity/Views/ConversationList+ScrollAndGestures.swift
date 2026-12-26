@@ -1,5 +1,5 @@
 import AVFoundation
-import Observation
+import Perception
 import QuartzCore
 import SwiftUI
 
@@ -225,7 +225,7 @@ struct BranchChildHorizontalSwipeModifier: ViewModifier {
 
 /// 隔离管理抽屉内旁路子卡片的单开互斥状态：
 /// 避免作为 `ConversationListView.@State` 在开合/切行瞬间触发整张首页会话列表重建。
-@Observable
+@Perceptible
 @MainActor
 final class BranchChildSwipeCoordinator {
     var openRowId: String? = nil
@@ -259,11 +259,11 @@ final class BranchChildSwipeCoordinator {
     }
 }
 
-@Observable
+@Perceptible
 @MainActor
 private final class BranchChildSwipeRowMotionState {
     var offsetX: CGFloat = 0
-    @ObservationIgnored var dragStartOffset: CGFloat = 0
+    @PerceptionIgnored var dragStartOffset: CGFloat = 0
 }
 
 private struct BranchChildSwipeForegroundOffsetView<Content: View>: View {
@@ -271,8 +271,10 @@ private struct BranchChildSwipeForegroundOffsetView<Content: View>: View {
     let content: Content
 
     var body: some View {
+        WithPerceptionTracking {
         content
             .offset(x: motion.offsetX)
+            }
     }
 }
 
@@ -283,6 +285,7 @@ private struct BranchChildSwipeTrailingActionView: View {
     let onDelete: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         let revealed = max(0, -motion.offsetX)
         let progress = min(1, revealed / maxTrailingReveal)
         HStack(spacing: 0) {
@@ -304,6 +307,7 @@ private struct BranchChildSwipeTrailingActionView: View {
             .allowsHitTesting(revealed > 12)
             .frame(width: maxTrailingReveal)
         }
+            }
     }
 }
 
@@ -313,15 +317,17 @@ private struct BranchChildSwipeExternalCloseObserver: View {
     let motion: BranchChildSwipeRowMotionState
 
     var body: some View {
+        WithPerceptionTracking {
         let isOpen = coordinator.openRowId == rowId
         Color.clear
             .allowsHitTesting(false)
-            .onChange(of: isOpen) { _, open in
+            .onChangeCompat(of: isOpen) { _, open in
                 if !open && motion.offsetX != 0 {
-                    withAnimation(.snappy(duration: 0.22, extraBounce: 0)) {
+                    withAnimation(.snappyCompat(duration: 0.22, extraBounce: 0)) {
                         motion.offsetX = 0
                     }
                 }
+            }
             }
     }
 }
@@ -347,6 +353,7 @@ struct BranchChildSwipeRow<StatusBadge: View>: View {
     private let maxTrailingReveal: CGFloat = 52
 
     var body: some View {
+        WithPerceptionTracking {
         let cardShape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         let cardBackground = colorScheme == .dark
             ? Color(uiColor: .tertiarySystemBackground)
@@ -440,7 +447,7 @@ struct BranchChildSwipeRow<StatusBadge: View>: View {
                     if target != 0 && motion.dragStartOffset == 0 {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     }
-                    withAnimation(.snappy(duration: 0.24, extraBounce: 0)) {
+                    withAnimation(.snappyCompat(duration: 0.24, extraBounce: 0)) {
                         motion.offsetX = target
                     }
                     if target != 0 {
@@ -483,10 +490,11 @@ struct BranchChildSwipeRow<StatusBadge: View>: View {
                 motion: motion
             )
         )
+            }
     }
 
     private func closeSwipe() {
-        withAnimation(.snappy(duration: 0.22, extraBounce: 0)) {
+        withAnimation(.snappyCompat(duration: 0.22, extraBounce: 0)) {
             motion.offsetX = 0
         }
         swipeCoordinator.closeIfMatching(item.id)
@@ -607,7 +615,7 @@ func workspaceDisplayFontDesign(for text: String, preferDefault: Bool) -> Font.D
 }
 
 
-@Observable
+@Perceptible
 @MainActor
 final class FirstCardPeekState {
     var offset: CGFloat = 0
@@ -629,11 +637,11 @@ struct FirstCardPeekOffsetModifier: ViewModifier {
 }
 
 /// 隔离追踪「展开较早会话」行可见性：仅由底部悬浮条观察，绝不触发 `ConversationListView.body` 重绘，保持 120Hz 满帧滚动。
-@Observable
+@Perceptible
 @MainActor
 final class OverflowCollapseBarState {
-    @ObservationIgnored private var visibleOverflowRows: [String: Set<String>] = [:]
-    @ObservationIgnored private let coalescer = NextFrameCoalescer()
+    @PerceptionIgnored private var visibleOverflowRows: [String: Set<String>] = [:]
+    @PerceptionIgnored private let coalescer = NextFrameCoalescer()
     private(set) var activeFolderID: String? = nil
 
     func rowAppeared(folderID: String, rowID: String) {
@@ -1331,12 +1339,12 @@ final class RootGeometryCoalescer {
 /// Isolated pin state for the home workbench chrome (workspace toolbar + optional status filter).
 /// Only observed by `InlineWorkbenchChromeRow` and `PinnedWorkbenchChromeOverlay` so scrolling
 /// never triggers `ConversationListView.body` recomputation.
-@Observable
+@Perceptible
 @MainActor
 final class WorkbenchChromePinState {
     private(set) var isPinned: Bool = false
-    @ObservationIgnored private var pendingPinned: Bool? = nil
-    @ObservationIgnored private let coalescer = NextFrameCoalescer(minInterval: 0.032)
+    @PerceptionIgnored private var pendingPinned: Bool? = nil
+    @PerceptionIgnored private let coalescer = NextFrameCoalescer(minInterval: 0.032)
 
     func update(isPinned next: Bool) {
         if pendingPinned == next { return }
@@ -1370,10 +1378,12 @@ struct InlineWorkbenchChromeRow<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
+        WithPerceptionTracking {
         content()
             .opacity(pinState.isPinned ? 0 : 1)
             .allowsHitTesting(!pinState.isPinned)
             .accessibilityHidden(pinState.isPinned)
+            }
     }
 }
 
@@ -1382,6 +1392,7 @@ struct PinnedWorkbenchChromeOverlay<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
+        WithPerceptionTracking {
         if pinState.isPinned {
             content()
                 // Safe to extend behind the collapsed navigation bar because this overlay only
@@ -1395,18 +1406,19 @@ struct PinnedWorkbenchChromeOverlay<Content: View>: View {
                         .frame(height: 0.5)
                 }
         }
+            }
     }
 }
 
 /// 隔离追踪首页列表滚动距离与方向：仅由右下角「回到顶部/直达底部」悬浮按钮观察，
 /// 绝不触发 `ConversationListView.body` 重绘，保持 120Hz 满帧滚动。
-@Observable
+@Perceptible
 @MainActor
 final class ListEdgeJumpState {
     private(set) var jumpToTopActive: Bool = false
     private(set) var opacity: Double = 0.0
-    @ObservationIgnored private var pendingPair: (old: ListScrollMetrics, new: ListScrollMetrics)? = nil
-    @ObservationIgnored private let coalescer = NextFrameCoalescer(minInterval: 0.05)
+    @PerceptionIgnored private var pendingPair: (old: ListScrollMetrics, new: ListScrollMetrics)? = nil
+    @PerceptionIgnored private let coalescer = NextFrameCoalescer(minInterval: 0.05)
 
     func update(oldMetrics: ListScrollMetrics, newMetrics: ListScrollMetrics) {
         if let existing = pendingPair {
@@ -1458,6 +1470,7 @@ struct ListEdgeJumpFloatingButtonView: View {
     let onJumpToBottom: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         let computedOpacity: Double = isSuppressed ? 0.0 : state.opacity
         let showingTop = state.jumpToTopActive
 
@@ -1491,6 +1504,7 @@ struct ListEdgeJumpFloatingButtonView: View {
             .accessibilityLabel(showingTop ? String(localized: "回到顶部") : String(localized: "直达底部"))
             .animation(.easeOut(duration: 0.14), value: showingTop)
         }
+            }
     }
 }
 
@@ -1504,6 +1518,7 @@ struct ListBottomFloatingOverlayView: View {
     let onCollapseOverflow: (String) -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         let showSync = viewModel.isSyncingLive && viewModel.syncWarningMessage == nil
         let showJustSynced = !showSync && viewModel.showJustSyncedPill && viewModel.syncWarningMessage == nil
         let activeOverflowID: String? = {
@@ -1574,9 +1589,10 @@ struct ListBottomFloatingOverlayView: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.snappy(duration: 0.24), value: showSync)
-        .animation(.snappy(duration: 0.24), value: showJustSynced)
-        .animation(.snappy(duration: 0.24), value: activeOverflowID)
+        .animation(.snappyCompat(duration: 0.24), value: showSync)
+        .animation(.snappyCompat(duration: 0.24), value: showJustSynced)
+        .animation(.snappyCompat(duration: 0.24), value: activeOverflowID)
+            }
     }
 }
 

@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import SafariServices
 
 /// 应用内 Safari 沉浸式安全浏览器（保留 Safari Cookie、钥匙串密码自动填充与 Reader 阅读模式）。
@@ -48,6 +49,7 @@ public struct SafariWebViewSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         ZStack(alignment: .bottomTrailing) {
             SafariViewControllerRepresentable(
                 url: url,
@@ -68,10 +70,11 @@ public struct SafariWebViewSheet: View {
                     .transition(.move(edge: .trailing).combined(with: .opacity))
             }
         }
-        .onChange(of: url) { _, newValue in
+        .onChangeCompat(of: url) { _, newValue in
             currentURL = newValue
             isDefaultBrowserPillVisible = true
         }
+            }
     }
 
     private var defaultBrowserFloatingPill: some View {
@@ -114,7 +117,7 @@ public struct SafariWebViewSheet: View {
 
             Button {
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                withAnimation(.snappy(duration: 0.24)) {
+                withAnimation(.snappyCompat(duration: 0.24)) {
                     isDefaultBrowserPillVisible = false
                 }
             } label: {

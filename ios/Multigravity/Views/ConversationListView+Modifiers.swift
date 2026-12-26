@@ -1,5 +1,5 @@
 import AVFoundation
-import Observation
+import Perception
 import QuartzCore
 import SwiftUI
 
@@ -342,7 +342,7 @@ extension ConversationListView {
                 }
             }
         }
-        .onChange(of: navigationPath) { oldPath, newPath in
+        .onChangeCompat(of: navigationPath) { oldPath, newPath in
             if newPath.count > oldPath.count {
                 NavigationPopWorkaround.cancelActivePopTransition()
             }
@@ -406,12 +406,12 @@ extension ConversationListView {
                 }
             }
         }
-        .onChange(of: viewModel.conversations.count) { _, newCount in
+        .onChangeCompat(of: viewModel.conversations.count) { _, newCount in
             if newCount > 0 {
                 scheduleHomeDiscoveryTooltipIfNeeded()
             }
         }
-        .onChange(of: hasBlockingModalPresented) { oldBlocked, isBlocked in
+        .onChangeCompat(of: hasBlockingModalPresented) { oldBlocked, isBlocked in
             PushNotificationManager.shared.hasBlockingModalPresented = isBlocked
             if isBlocked {
                 NavigationPopWorkaround.cancelActiveTransition()
@@ -427,7 +427,7 @@ extension ConversationListView {
         .onDisappear {
             viewModel.stopAutoRefresh()
         }
-        .onChange(of: scenePhase) { _, newPhase in
+        .onChangeCompat(of: scenePhase) { _, newPhase in
             if newPhase == .active {
                 lifecycleCoalescer.schedule {
                     // Skip immediate duplicate foreground churn right after cold-launch `handleListAppear`.
@@ -544,12 +544,12 @@ extension ConversationListView {
                 handleDeepLink(url)
             }
         }
-        .onChange(of: settings.conversationListOrder) { _, _ in
+        .onChangeCompat(of: settings.conversationListOrder) { _, _ in
             conversationDragState.reset()
             viewModel.refreshConversationOrder()
             viewModel.handleLocalOrderModeChanged()
         }
-        .onChange(of: settings.groupConversationsByWorkspace) { _, newValue in
+        .onChangeCompat(of: settings.groupConversationsByWorkspace) { _, newValue in
             conversationDragState.reset()
             if newValue {
                 lastReturnedConversationID = nil
@@ -558,7 +558,7 @@ extension ConversationListView {
                 workspaceDrawer.close(animated: false)
             }
         }
-        .onChange(of: usesSplitLayout) { _, isSplit in
+        .onChangeCompat(of: usesSplitLayout) { _, isSplit in
             NavigationPopWorkaround.cancelActiveTransition()
             if quickNewChatPickerState.isPresented {
                 quickNewChatPickerState.dismiss()
@@ -573,35 +573,35 @@ extension ConversationListView {
                 isSplitSearchFocused = false
             }
         }
-        .onChange(of: settings.showFloatingQuickNewChatButton) { _, isEnabled in
+        .onChangeCompat(of: settings.showFloatingQuickNewChatButton) { _, isEnabled in
             if !isEnabled && quickNewChatPickerState.isPresented {
                 quickNewChatPickerState.dismiss()
             }
         }
-        .onChange(of: isCompactSearchPresented) { _, presented in
+        .onChangeCompat(of: isCompactSearchPresented) { _, presented in
             if presented && quickNewChatPickerState.isPresented {
                 quickNewChatPickerState.dismiss()
             }
         }
-        .onChange(of: isSplitSearchFocused) { _, focused in
+        .onChangeCompat(of: isSplitSearchFocused) { _, focused in
             if focused && quickNewChatPickerState.isPresented {
                 quickNewChatPickerState.dismiss()
             }
         }
-        .onChange(of: scenePhase) { _, phase in
+        .onChangeCompat(of: scenePhase) { _, phase in
             if phase != .active && quickNewChatPickerState.isPresented {
                 quickNewChatPickerState.dismiss()
             }
         }
-        .onChange(of: settings.showHomeStatusFilterBar) { _, newValue in
+        .onChangeCompat(of: settings.showHomeStatusFilterBar) { _, newValue in
             if !newValue && viewModel.selectedStatusFilter != .all {
                 viewModel.selectedStatusFilter = .all
             }
         }
-        .onChange(of: settings.selectedQuotaBucket) { _, _ in
+        .onChangeCompat(of: settings.selectedQuotaBucket) { _, _ in
             viewModel.publishQuotaToWidget()
         }
-        .onChange(of: viewModel.syncRetryFailureFeedback) { _, feedback in
+        .onChangeCompat(of: viewModel.syncRetryFailureFeedback) { _, feedback in
             guard let feedback else { return }
             UINotificationFeedbackGenerator().notificationOccurred(.error)
             showCopyToast(

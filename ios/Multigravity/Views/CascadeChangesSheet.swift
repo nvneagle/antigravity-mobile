@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// 「本会话改动」：Agent 在当前会话里累计改动了哪些文件，点开可看正向 diff。
 public struct CascadeChangesSheet: View {
@@ -8,7 +9,7 @@ public struct CascadeChangesSheet: View {
         case files = "文件"
     }
 
-    @Bindable var viewModel: ChatViewModel
+    @Perception.Bindable var viewModel: ChatViewModel
     @State private var selectedTab: SheetTab
     @State private var viewingDiffFile: RevertPreviewFile? = nil
 
@@ -19,6 +20,7 @@ public struct CascadeChangesSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             VStack(spacing: 0) {
                 Picker("视图", selection: $selectedTab) {
@@ -54,6 +56,7 @@ public struct CascadeChangesSheet: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
+            }
     }
 
     @ViewBuilder

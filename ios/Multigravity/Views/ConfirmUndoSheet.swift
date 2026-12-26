@@ -1,7 +1,8 @@
 import SwiftUI
+import Perception
 
 public struct ConfirmUndoSheet: View {
-    @Bindable var viewModel: ChatViewModel
+    @Perception.Bindable var viewModel: ChatViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var viewingDiffFile: RevertPreviewFile? = nil
     @State private var editedPrompt: String = ""
@@ -25,6 +26,7 @@ public struct ConfirmUndoSheet: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             VStack(spacing: 0) {
                 ScrollView {
@@ -225,7 +227,7 @@ public struct ConfirmUndoSheet: View {
                 editedPrompt = viewModel.activeUndoMessage?.content ?? ""
                 conversationOnly = false
             }
-            .onChange(of: viewModel.activeUndoMessage?.id) { _, _ in
+            .onChangeCompat(of: viewModel.activeUndoMessage?.id) { _, _ in
                 editedPrompt = viewModel.activeUndoMessage?.content ?? ""
                 conversationOnly = false
             }
@@ -233,6 +235,7 @@ public struct ConfirmUndoSheet: View {
                 DiffViewerSheet(file: file)
             }
         }
+            }
     }
     
     @ViewBuilder

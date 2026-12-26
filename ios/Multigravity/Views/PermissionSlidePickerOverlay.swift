@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 public struct PermissionSlidePickerOption: Identifiable, Equatable {
@@ -24,12 +25,12 @@ public struct PermissionSlidePickerOption: Identifiable, Equatable {
 }
 
 @MainActor
-@Observable
+@Perceptible
 public final class PermissionSlidePickerState {
     public var isPresented: Bool = false
     public var isInteractiveTapMode: Bool = false
     public var anchorRect: CGRect = .zero
-    @ObservationIgnored public weak var rootCoordinateView: UIView?
+    @PerceptionIgnored public weak var rootCoordinateView: UIView?
     public var containerSize: CGSize = .zero
     public var options: [PermissionSlidePickerOption] = []
     public var activeMode: String = "strict"
@@ -240,7 +241,7 @@ public final class PermissionSlidePickerState {
 
 public struct PermissionSlidePickerOverlay: View {
     @Environment(\.layoutDirection) private var layoutDirection
-    @Bindable var state: PermissionSlidePickerState
+    @Perception.Bindable var state: PermissionSlidePickerState
     var isRunning: Bool = false
     let onSelectMode: (String) -> Void
 
@@ -255,6 +256,7 @@ public struct PermissionSlidePickerOverlay: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         if state.isPresented {
             ZStack(alignment: .topLeading) {
                 Color.clear
@@ -321,6 +323,7 @@ public struct PermissionSlidePickerOverlay: View {
             .environment(\.layoutDirection, .leftToRight)
             .zIndex(500)
         }
+            }
     }
 
     @ViewBuilder
@@ -429,7 +432,7 @@ public struct PermissionChipButton: View {
     let compactLabel: String
     let isOverridden: Bool
     let globalMode: String
-    @Bindable var pickerState: PermissionSlidePickerState
+    @Perception.Bindable var pickerState: PermissionSlidePickerState
     let onCycleMode: () -> Void
     let onSelectMode: (String) -> Void
     var onWillOpen: (() -> Void)? = nil
@@ -461,6 +464,7 @@ public struct PermissionChipButton: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         HStack(spacing: 5) {
             Image(systemName: PermissionStateResponse.systemIcon(forMode: effectiveMode))
                 .font(.system(size: 11.5, weight: .semibold))
@@ -547,5 +551,6 @@ public struct PermissionChipButton: View {
         }
         .accessibilityLabel(String(localized: "当前对话审核模式：\(compactLabel)"))
         .accessibilityHint(String(localized: "轻点循环切换三种权限，长按上滑快速选择"))
+            }
     }
 }

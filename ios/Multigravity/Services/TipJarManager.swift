@@ -1,6 +1,7 @@
 import Foundation
 import StoreKit
 import SwiftUI
+import Perception
 import UIKit
 
 /// 原生 StoreKit 2 消耗型咖啡打赏罐管理器（100% 遵守 App Store Guideline 3.1.1）。
@@ -10,7 +11,7 @@ import UIKit
 /// 2. App Store Connect 尚未配置上架商品时自动静默隐藏，不产生报错噪音；同时在 Demo Mode 下保持可访问，确保 App Store 审核员可按 Guideline 2.1(b) 实测内购。
 /// 3. 应用启动时即挂载 `Transaction.updates` 监听，确保异常中断或 Ask to Buy 交易完整 `finish()`。
 @MainActor
-@Observable
+@Perceptible
 public final class TipJarManager {
     public static let shared = TipJarManager()
 

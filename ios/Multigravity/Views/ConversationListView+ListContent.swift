@@ -1,5 +1,5 @@
 import AVFoundation
-import Observation
+import Perception
 import QuartzCore
 import SwiftUI
 
@@ -507,7 +507,7 @@ extension ConversationListView {
                                 .buttonStyle(.borderless)
                             }
                             Button {
-                                withAnimation(.snappy(duration: 0.2)) {
+                                withAnimation(.snappyCompat(duration: 0.2)) {
                                     viewModel.clearSyncWarning()
                                 }
                             } label: {
@@ -700,7 +700,7 @@ extension ConversationListView {
                                 .foregroundColor(.secondary)
                             Button(viewModel.selectedStatusFilter != .all ? String(localized: "清除状态筛选") : String(localized: "查看全部会话")) {
                                 if viewModel.selectedStatusFilter != .all {
-                                    withAnimation(.snappy(duration: 0.22, extraBounce: 0)) {
+                                    withAnimation(.snappyCompat(duration: 0.22, extraBounce: 0)) {
                                         viewModel.selectedStatusFilter = .all
                                     }
                                 } else {
@@ -728,7 +728,7 @@ extension ConversationListView {
                             .font(.system(size: 14, weight: .medium))
                             .foregroundColor(.secondary)
                         Button(String(localized: "查看全部会话")) {
-                            withAnimation(.snappy(duration: 0.22, extraBounce: 0)) {
+                            withAnimation(.snappyCompat(duration: 0.22, extraBounce: 0)) {
                                 viewModel.selectedStatusFilter = .all
                             }
                         }
@@ -1005,7 +1005,7 @@ extension ConversationListView {
                 validOverflowFolderIDs: overflowExpandedFolderIDs,
                 onCollapseOverflow: { folderID in
                     conversationDragState.reset()
-                    withAnimation(.snappy(duration: 0.25, extraBounce: 0)) {
+                    withAnimation(.snappyCompat(duration: 0.25, extraBounce: 0)) {
                         viewModel.toggleFolderOverflow(folderID)
                     }
                     overflowCollapseBarState.clear(folderID: folderID)
@@ -1027,15 +1027,15 @@ extension ConversationListView {
                 }
             )
         }
-        .onChange(of: viewModel.selectedStatusFilter) { _, _ in
+        .onChangeCompat(of: viewModel.selectedStatusFilter) { _, _ in
             overflowCollapseBarState.clearAll()
         }
-        .onChange(of: showPinnedWorkbenchChrome) { _, isShown in
+        .onChangeCompat(of: showPinnedWorkbenchChrome) { _, isShown in
             if !isShown {
                 workbenchChromePinState.reset()
             }
         }
-        .onChange(of: pendingFolderScrollTargetID) { _, targetID in
+        .onChangeCompat(of: pendingFolderScrollTargetID) { _, targetID in
             guard let targetID else { return }
             let anchor = pendingFolderScrollAnchor
             let shouldClearPinnedBar = (anchor == .top) && showPinnedWorkbenchChrome
@@ -1046,7 +1046,7 @@ extension ConversationListView {
                 ? UnitPoint(x: 0.5, y: min(0.24, max(0.06, pinnedBarHeight / availableH)))
                 : anchor
             DispatchQueue.main.async {
-                withAnimation(.snappy(duration: 0.32, extraBounce: 0)) {
+                withAnimation(.snappyCompat(duration: 0.32, extraBounce: 0)) {
                     if shouldClearPinnedBar && isFirstSection {
                         listScrollProxy.scrollTo("inline-workbench-chrome", anchor: .top)
                     } else {
@@ -1116,7 +1116,7 @@ extension ConversationListView {
                 if newValue, let active = viewModel.selectedWorkspaceFilter, !active.isArchived {
                     clearWorkspaceFilter()
                 }
-                withAnimation(.snappy(duration: 0.26, extraBounce: 0)) {
+                withAnimation(.snappyCompat(duration: 0.26, extraBounce: 0)) {
                     settings.setConversationGroupingEnabled(newValue)
                 }
             }
@@ -1132,7 +1132,7 @@ extension ConversationListView {
             set: { newValue in
                 dismissHomeDiscoveryTooltips()
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                withAnimation(.snappy(duration: 0.24, extraBounce: 0)) {
+                withAnimation(.snappyCompat(duration: 0.24, extraBounce: 0)) {
                     settings.showHomeStatusFilterBar = newValue
                 }
             }
@@ -1148,7 +1148,7 @@ extension ConversationListView {
             set: { newValue in
                 dismissHomeDiscoveryTooltips()
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                withAnimation(.snappy(duration: 0.22, extraBounce: 0)) {
+                withAnimation(.snappyCompat(duration: 0.22, extraBounce: 0)) {
                     settings.showConversationBranchBadge = newValue
                 }
             }
@@ -1164,7 +1164,7 @@ extension ConversationListView {
             set: { newValue in
                 dismissHomeDiscoveryTooltips()
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                withAnimation(.snappy(duration: 0.22, extraBounce: 0)) {
+                withAnimation(.snappyCompat(duration: 0.22, extraBounce: 0)) {
                     settings.cardIconWorkspaceFilterEnabled = newValue
                 }
             }
@@ -1215,7 +1215,7 @@ extension ConversationListView {
             set: { newValue in
                 dismissHomeDiscoveryTooltips()
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                withAnimation(.snappy(duration: 0.22, extraBounce: 0)) {
+                withAnimation(.snappyCompat(duration: 0.22, extraBounce: 0)) {
                     settings.showActiveHostAsHomeTitle = newValue
                 }
             }
@@ -1231,7 +1231,7 @@ extension ConversationListView {
             set: { newValue in
                 dismissHomeDiscoveryTooltips()
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                withAnimation(.snappy(duration: 0.22, extraBounce: 0)) {
+                withAnimation(.snappyCompat(duration: 0.22, extraBounce: 0)) {
                     settings.weeklyPaceCursorEnabled = newValue
                 }
             }
@@ -1424,7 +1424,7 @@ extension ConversationListView {
                     Button {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         conversationDragState.reset()
-                        withAnimation(.snappy(duration: 0.22, extraBounce: 0)) {
+                        withAnimation(.snappyCompat(duration: 0.22, extraBounce: 0)) {
                             viewModel.selectedStatusFilter = (isSelected && filter != .all) ? .all : filter
                         }
                     } label: {
@@ -1489,7 +1489,7 @@ extension ConversationListView {
                     if let active = viewModel.selectedWorkspaceFilter, !active.isArchived {
                         clearWorkspaceFilter()
                     }
-                    withAnimation(.snappy(duration: 0.26, extraBounce: 0)) {
+                    withAnimation(.snappyCompat(duration: 0.26, extraBounce: 0)) {
                         settings.conversationGroupBy = mode
                     }
                 } label: {
@@ -1510,7 +1510,7 @@ extension ConversationListView {
             Button {
                 guard settings.conversationListOrder != .creationTime else { return }
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                withAnimation(.snappy(duration: 0.26, extraBounce: 0)) {
+                withAnimation(.snappyCompat(duration: 0.26, extraBounce: 0)) {
                     settings.conversationListOrder = .creationTime
                 }
                 viewModel.handleLocalOrderModeChanged()
@@ -1524,7 +1524,7 @@ extension ConversationListView {
             Button {
                 guard settings.conversationListOrder != .recentActivity else { return }
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                withAnimation(.snappy(duration: 0.26, extraBounce: 0)) {
+                withAnimation(.snappyCompat(duration: 0.26, extraBounce: 0)) {
                     settings.conversationListOrder = .recentActivity
                 }
                 viewModel.handleLocalOrderModeChanged()
@@ -1548,7 +1548,7 @@ extension ConversationListView {
             Button {
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 conversationDragState.reset()
-                withAnimation(.snappy(duration: 0.26, extraBounce: 0)) {
+                withAnimation(.snappyCompat(duration: 0.26, extraBounce: 0)) {
                     settings.sortProjectFoldersByRecentActivity.toggle()
                 }
             } label: {
@@ -1687,7 +1687,7 @@ extension ConversationListView {
                 Button {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     conversationDragState.reset()
-                    withAnimation(.snappy(duration: 0.26, extraBounce: 0)) {
+                    withAnimation(.snappyCompat(duration: 0.26, extraBounce: 0)) {
                         viewModel.toggleAllFoldersCollapse(in: sections)
                     }
                 } label: {

@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 // MARK: - 3. DesktopUpdateSheet (Host Updates: Antigravity Desktop + mgy Gateway)
@@ -439,6 +440,7 @@ public struct DesktopUpdateSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         GeometryReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
@@ -555,6 +557,7 @@ public struct DesktopUpdateSheet: View {
             gatewayPollTask?.cancel()
             gatewayPollTask = nil
         }
+            }
     }
 
     private var statusHeroSection: some View {
@@ -773,7 +776,7 @@ public struct DesktopUpdateSheet: View {
                         }
                     }
                     .disabled(isLoading || isGatewayBusy)
-                    .onChange(of: selectedGatewayChannel) { _, _ in
+                    .onChangeCompat(of: selectedGatewayChannel) { _, _ in
                         guard !isGatewayBusy else { return }
                         isLoading = true
                         loadedGatewayChannel = nil

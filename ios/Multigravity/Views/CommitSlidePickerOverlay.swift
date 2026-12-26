@@ -1,13 +1,14 @@
 import SwiftUI
+import Perception
 import UIKit
 
 @MainActor
-@Observable
+@Perceptible
 public final class CommitSlidePickerState {
     public var isPresented: Bool = false
     public var isInteractiveTapMode: Bool = false
     public var anchorRect: CGRect = .zero
-    @ObservationIgnored public weak var rootCoordinateView: UIView?
+    @PerceptionIgnored public weak var rootCoordinateView: UIView?
     public var containerSize: CGSize = .zero
     public var hoveredIndex: Int? = nil
     public var hasEnteredMenu: Bool = false
@@ -147,7 +148,7 @@ public final class CommitSlidePickerState {
 
 public struct CommitSlidePickerOverlay: View {
     @Environment(\.layoutDirection) private var layoutDirection
-    @Bindable var state: CommitSlidePickerState
+    @Perception.Bindable var state: CommitSlidePickerState
     let onSelect: (String) -> Void
 
     public init(state: CommitSlidePickerState, onSelect: @escaping (String) -> Void) {
@@ -156,6 +157,7 @@ public struct CommitSlidePickerOverlay: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         if state.isPresented {
             ZStack(alignment: .topLeading) {
                 Color.clear
@@ -220,13 +222,14 @@ public struct CommitSlidePickerOverlay: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .zIndex(500)
         }
+            }
     }
 }
 
 public struct CommitChipButton: View {
     let label: String
     let canCommit: Bool
-    @Bindable var pickerState: CommitSlidePickerState
+    @Perception.Bindable var pickerState: CommitSlidePickerState
     let onTap: () -> Void
     let onSelectAction: (String) -> Void
     var onWillOpen: (() -> Void)? = nil
@@ -250,6 +253,7 @@ public struct CommitChipButton: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         Text(label)
             .font(.system(size: 13, weight: .medium))
             .foregroundColor(.primary)
@@ -302,6 +306,7 @@ public struct CommitChipButton: View {
                         pickerState.dismiss()
                     }
                 )
+            }
             }
     }
 }

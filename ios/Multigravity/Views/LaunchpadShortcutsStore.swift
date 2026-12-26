@@ -1,8 +1,9 @@
 import SwiftUI
+import Perception
 
 /// 新建对话 2×2 快捷指令仓库：本地 UserDefaults 毫秒级兜底 + Go 网关 `/gateway/launchpad-shortcuts` 跨端同步。
 @MainActor
-@Observable
+@Perceptible
 public final class LaunchpadShortcutsStore {
     public static let shared = LaunchpadShortcutsStore()
     public static let maxSlots = 4
@@ -322,6 +323,7 @@ struct LaunchpadShortcutConfiguratorSheet: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             ZStack(alignment: .bottom) {
                 ScrollView {
@@ -405,6 +407,7 @@ struct LaunchpadShortcutConfiguratorSheet: View {
             await shortcutStore.refresh()
             await workflowStore.refresh()
         }
+            }
     }
 
     private func pendingSwapBanner(_ pending: LaunchpadShortcutItem) -> some View {

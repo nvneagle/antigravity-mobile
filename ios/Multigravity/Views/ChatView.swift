@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import Perception
 import UIKit
 import PhotosUI
 import AVFoundation
@@ -393,9 +394,11 @@ public struct ChatView: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         applyPresentationModifiers(
             applyLifecycleModifiers(rootChatLayout)
         )
+            }
     }
 
     var chatBottomPadding: CGFloat {
@@ -549,7 +552,7 @@ public struct ChatView: View {
                         }
                     }
                     .clipped()
-                    .onChange(of: viewModel.swarmBrief?.active == true) { _, isActive in
+                    .onChangeCompat(of: viewModel.swarmBrief?.active == true) { _, isActive in
                         if !isActive && swarmBannerHeight != 0 {
                             swarmBannerHeight = 0
                         }
@@ -797,28 +800,28 @@ public struct ChatView: View {
                 }
             }
         }
-        .onChange(of: modelPickerState.isPresented) { _, presented in
+        .onChangeCompat(of: modelPickerState.isPresented) { _, presented in
             if presented {
                 if permissionPickerState.isPresented { permissionPickerState.dismiss() }
                 if workflowPickerState.isPresented { workflowPickerState.dismiss() }
                 if commitPickerState.isPresented { commitPickerState.dismiss() }
             }
         }
-        .onChange(of: permissionPickerState.isPresented) { _, presented in
+        .onChangeCompat(of: permissionPickerState.isPresented) { _, presented in
             if presented {
                 if modelPickerState.isPresented { modelPickerState.dismiss() }
                 if workflowPickerState.isPresented { workflowPickerState.dismiss() }
                 if commitPickerState.isPresented { commitPickerState.dismiss() }
             }
         }
-        .onChange(of: workflowPickerState.isPresented) { _, presented in
+        .onChangeCompat(of: workflowPickerState.isPresented) { _, presented in
             if presented {
                 if modelPickerState.isPresented { modelPickerState.dismiss() }
                 if permissionPickerState.isPresented { permissionPickerState.dismiss() }
                 if commitPickerState.isPresented { commitPickerState.dismiss() }
             }
         }
-        .onChange(of: commitPickerState.isPresented) { _, presented in
+        .onChangeCompat(of: commitPickerState.isPresented) { _, presented in
             if presented {
                 if modelPickerState.isPresented { modelPickerState.dismiss() }
                 if permissionPickerState.isPresented { permissionPickerState.dismiss() }

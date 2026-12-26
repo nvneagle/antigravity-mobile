@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 import Foundation
 import ImageIO
@@ -39,6 +40,7 @@ public struct NotebookPreviewView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         Group {
             if isLoading {
                 ProgressView("正在解析 Jupyter Notebook...")
@@ -71,6 +73,7 @@ public struct NotebookPreviewView: View {
         .task(id: url) {
             await loadNotebook()
         }
+            }
     }
 
     @ViewBuilder

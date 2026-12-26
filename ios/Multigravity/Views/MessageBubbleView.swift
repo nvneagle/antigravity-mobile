@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import Photos
 
 struct BubbleShareCardPresentation: Identifiable {
@@ -132,6 +133,7 @@ public struct MessageBubbleView: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         Group {
             switch message.sender {
             case .user:
@@ -213,6 +215,7 @@ public struct MessageBubbleView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 4)
+            }
     }
 }
 

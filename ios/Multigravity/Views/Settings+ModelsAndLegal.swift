@@ -1,6 +1,7 @@
 import ActivityKit
 import AVFoundation
 import SwiftUI
+import Perception
 import UIKit
 import UserNotifications
 
@@ -45,6 +46,7 @@ struct FavoriteModelPickerRow: View, Equatable {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         HStack(spacing: 6) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
@@ -69,6 +71,7 @@ struct FavoriteModelPickerRow: View, Equatable {
                 onSelect: onSelect
             )
         }
+            }
     }
 }
 
@@ -265,6 +268,7 @@ struct PrivacyPolicySheet: View {
     let onOpenWeb: (URL) -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             List {
                 Section(header: Text("数据收集与连接方式")) {
@@ -317,6 +321,7 @@ struct PrivacyPolicySheet: View {
             .navigationBarTitleDisplayMode(.inline)
         }
         .presentationDragIndicator(.visible)
+            }
     }
 }
 
@@ -330,6 +335,7 @@ struct OpenSourceLicensesSheet: View {
     ]
 
     var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             List {
                 ForEach(items, id: \.name) { item in
@@ -357,11 +363,12 @@ struct OpenSourceLicensesSheet: View {
             .navigationBarTitleDisplayMode(.inline)
         }
         .presentationDragIndicator(.visible)
+            }
     }
 }
 
 struct AgentPermissionSettingsView: View {
-    @Bindable var settings = AppSettings.shared
+    @Perception.Bindable var settings = AppSettings.shared
     @Binding var confirmedPermissionPreset: String
     @State private var showTurboConfirm = false
     let onApplyPreset: (String) -> Void
@@ -401,6 +408,7 @@ struct AgentPermissionSettingsView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Form {
             Section(
                 header: Text("全局默认权限"),
@@ -466,6 +474,7 @@ struct AgentPermissionSettingsView: View {
         } message: {
             Text("开启后 Agent 将关闭终端沙箱并自动执行命令与工作区外写入（同步作用于桌面端全部会话）。日常离席推荐改用「智能自动 (沙箱)」。")
         }
+            }
     }
 }
 

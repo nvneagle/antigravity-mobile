@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 public struct QuotaStatusBarView: View {
     public let account: CockpitAccountQuota?
@@ -135,9 +136,8 @@ public struct QuotaStatusBarView: View {
     }
     
     public var body: some View {
-        guard let _ = bucket else { return AnyView(EmptyView()) }
-        
-        return AnyView(
+        WithPerceptionTracking {
+            if bucket != nil {
             Button(action: onTap) {
                 HStack(spacing: 6) {
                     Image(systemName: "bolt.fill")
@@ -215,6 +215,7 @@ public struct QuotaStatusBarView: View {
             }
             .buttonStyle(.plain)
             .frame(maxWidth: .infinity)
-        )
+            }
+        }
     }
 }

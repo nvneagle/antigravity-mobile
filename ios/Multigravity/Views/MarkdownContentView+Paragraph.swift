@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// Renders inline Markdown rich text while asynchronously upgrading any complex inline
 /// LaTeX formulas (fractions, radicals, limits, matrices, etc.) via KaTeXRenderEngine.
@@ -62,6 +63,7 @@ struct MathAwareInlineTextView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         let complexFormulas = MathSymbolProcessor.complexInlineFormulas(in: text)
         if complexFormulas.isEmpty {
             if shouldUseInlineSelectableTextView {
@@ -193,6 +195,7 @@ struct MathAwareInlineTextView: View {
                 inlineMathImages = updated
             }
         }
+            }
     }
 }
 
@@ -203,6 +206,7 @@ struct EquatableMarkdownParagraphView: View, Equatable {
     var isStreaming: Bool = false
 
     var body: some View {
+        WithPerceptionTracking {
         let cleanText = MarkdownContentView.replaceHtmlBreaks(in: text).trimmingCharacters(in: .whitespacesAndNewlines)
         let segments = MarkdownContentView.parsePlanSegments(cleanText)
         if segments.count <= 1 && (segments.first?.isPlanButton != true) {
@@ -228,6 +232,7 @@ struct EquatableMarkdownParagraphView: View, Equatable {
                 }
             }
         }
+            }
     }
 }
 

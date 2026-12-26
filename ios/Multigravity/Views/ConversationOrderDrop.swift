@@ -1,4 +1,4 @@
-import Observation
+import Perception
 import SwiftUI
 import UIKit
 import UIKit.UIGestureRecognizerSubclass
@@ -22,7 +22,7 @@ enum ReorderDragSubject: Equatable {
     case folder(FolderOrderDragSource)
 }
 
-@Observable
+@Perceptible
 @MainActor
 final class ConversationOrderDragState {
     var activeSubject: ReorderDragSubject?
@@ -76,11 +76,13 @@ struct ConversationOrderDrop<Card: View>: View {
     @State private var dropAfter: Bool? = nil
 
     var body: some View {
+        WithPerceptionTracking {
         if canReorder {
             reorderableBody
         } else {
             card
         }
+            }
     }
 
     private var reorderableBody: some View {
@@ -170,6 +172,7 @@ struct WorkspaceFolderOrderDrop<Header: View>: View {
     @State private var dropAfter: Bool? = nil
 
     var body: some View {
+        WithPerceptionTracking {
         let styledHeader = header
             .overlay {
                 if isHighlighted {
@@ -242,6 +245,7 @@ struct WorkspaceFolderOrderDrop<Header: View>: View {
         } else {
             styledHeader
         }
+            }
     }
 }
 
@@ -287,7 +291,7 @@ private struct ReorderRowDropDelegate: DropDelegate {
 /// 独立于 ConversationListView.body 的抽屉动画控制器：
 /// - 拖动进度 `progress` 与开关状态完全被隔离在子视图观察，拖动与收起时 `List` 主体零重绘；
 /// - 收起时保持 `isMounted = true` 直至弹簧动画完全落到 `progress == 0` 后再卸载，彻底消除收起卡帧与硬切闪烁。
-@Observable
+@Perceptible
 @MainActor
 final class WorkspaceDrawerController {
     var isPresented: Bool = false
@@ -295,7 +299,7 @@ final class WorkspaceDrawerController {
     var isMounted: Bool = false
     var progress: CGFloat = 0
 
-    @ObservationIgnored private var unmountTask: Task<Void, Never>?
+    @PerceptionIgnored private var unmountTask: Task<Void, Never>?
 
     func open(animated: Bool = true) {
         unmountTask?.cancel()

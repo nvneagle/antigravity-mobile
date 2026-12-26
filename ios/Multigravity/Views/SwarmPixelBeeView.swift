@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 // MARK: - Swarm Palette (Zero Magenta / Purple)
@@ -106,6 +107,7 @@ struct SwarmPixelBeeView: View {
     @State private var wingFrame: Int = 0
 
     var body: some View {
+        WithPerceptionTracking {
         ZStack(alignment: .bottomTrailing) {
             ZStack {
                 tileBackground
@@ -144,6 +146,7 @@ struct SwarmPixelBeeView: View {
                 wingFrame = (wingFrame == 0 ? 1 : 0)
             }
         }
+            }
     }
 
     @ViewBuilder
@@ -175,6 +178,7 @@ struct SwarmPixelBeeSpriteView: View {
     @State private var bobOffset: CGFloat = 0
 
     var body: some View {
+        WithPerceptionTracking {
         ZStack(alignment: .topTrailing) {
             Image(uiImage: PixelBeeSpriteCache.image(name: name, pose: pose, frame: pose == .working ? wingFrame : 0))
                 .interpolation(.none)
@@ -215,6 +219,7 @@ struct SwarmPixelBeeSpriteView: View {
                 bobOffset = -2.2
             }
         }
+            }
     }
 }
 
@@ -225,6 +230,7 @@ struct SwarmMiniTrioTileView: View {
     var isActive: Bool = true
 
     var body: some View {
+        WithPerceptionTracking {
         let trio = Array((names + ["worker-a", "worker-b", "worker-c"]).prefix(3))
         ZStack(alignment: .topLeading) {
             SwarmTheme.fieldBg
@@ -252,6 +258,7 @@ struct SwarmMiniTrioTileView: View {
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
+            }
     }
 }
 
@@ -283,6 +290,7 @@ enum SwarmPixelBeeInlineIcon {
 
 private struct HexagonGridOverlay: View {
     var body: some View {
+        WithPerceptionTracking {
         Canvas { ctx, size in
             let r: CGFloat = 8
             let h = r * sqrt(3) / 2
@@ -307,6 +315,7 @@ private struct HexagonGridOverlay: View {
             }
             ctx.stroke(path, with: .color(Color.white.opacity(0.08)), lineWidth: 0.7)
         }
+            }
     }
 }
 
@@ -903,6 +912,7 @@ struct SwarmMarkdownBodyView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Group {
             if collapsed {
                 let preview = SwarmHelpers.collapsedMarkdownPreview(displayedMarkdown)
@@ -954,6 +964,7 @@ struct SwarmMarkdownBodyView: View {
                 translatedMarkdown = tr
             }
         }
+            }
     }
 }
 
@@ -984,6 +995,7 @@ struct SwarmTranslatableText: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Group {
             if let mdSize = compactMarkdownFontSize {
                 Text(CompactMarkdownPreviewRenderer.attributed(displayedText, fontSize: mdSize))
@@ -1016,6 +1028,7 @@ struct SwarmTranslatableText: View {
                 translatedText = tr
             }
         }
+            }
     }
 }
 

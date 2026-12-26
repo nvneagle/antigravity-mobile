@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import Combine
 import UIKit
 
@@ -88,6 +89,7 @@ struct LocalDirectoryBrowserSection: View {
     @State private var newFolderName: String = ""
 
     var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -308,7 +310,7 @@ struct LocalDirectoryBrowserSection: View {
                     .stroke(Color.primary.opacity(0.07), lineWidth: 1)
             )
         }
-        .onChange(of: viewModel.currentPath) { _, newVal in
+        .onChangeCompat(of: viewModel.currentPath) { _, newVal in
             onSelectDirPathChanged?(newVal)
         }
         .alert("新建本地目录", isPresented: $showNewFolderAlert) {
@@ -325,6 +327,7 @@ struct LocalDirectoryBrowserSection: View {
         } message: {
             Text("将在 \(viewModel.currentDisplay.isEmpty ? "~" : viewModel.currentDisplay) 下新建目录，或输入 ~/... 完整路径。")
         }
+            }
     }
 }
 
@@ -377,6 +380,7 @@ struct CloneGitHubRepoView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Group {
             switch phase {
             case .form:
@@ -399,6 +403,7 @@ struct CloneGitHubRepoView: View {
             pollTask?.cancel()
             pollTask = nil
         }
+            }
     }
 
     private var isRunningPhase: Bool {
@@ -422,7 +427,7 @@ struct CloneGitHubRepoView: View {
                                 .autocorrectionDisabled()
                                 .font(.system(size: 14, design: .monospaced))
                                 .environment(\.layoutDirection, .leftToRight)
-                                .onChange(of: repoInput) { _, _ in
+                                .onChangeCompat(of: repoInput) { _, _ in
                                     errorMessage = nil
                                     conflictAlreadyClonedPath = nil
                                 }
@@ -503,7 +508,7 @@ struct CloneGitHubRepoView: View {
                                     .textInputAutocapitalization(.never)
                                     .autocorrectionDisabled()
                                     .font(.system(size: 13.5, design: .monospaced))
-                                    .onChange(of: customFolderName) { _, _ in
+                                    .onChangeCompat(of: customFolderName) { _, _ in
                                         errorMessage = nil
                                         conflictAlreadyClonedPath = nil
                                     }
@@ -976,6 +981,7 @@ struct AddLocalWorkspaceView: View {
     @State private var completedAlreadyExists: Bool = false
 
     var body: some View {
+        WithPerceptionTracking {
         Group {
             if let project = completedProject {
                 completedBody(project: project)
@@ -1022,6 +1028,7 @@ struct AddLocalWorkspaceView: View {
                 await dirVM.load()
             }
         }
+            }
     }
 
     private var manualPlaceholder: String {

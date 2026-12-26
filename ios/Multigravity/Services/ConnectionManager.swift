@@ -2,7 +2,7 @@ import CFNetwork
 import Darwin
 import Foundation
 import Network
-import Observation
+import Perception
 import os
 
 public struct EndpointHealthStatus: Identifiable, Sendable {
@@ -151,7 +151,7 @@ public final nonisolated class NetworkStatus: Sendable {
     }
 }
 
-@Observable
+@Perceptible
 @MainActor
 public final class ConnectionManager {
     public static let shared = ConnectionManager()

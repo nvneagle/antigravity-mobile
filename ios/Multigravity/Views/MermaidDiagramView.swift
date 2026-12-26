@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import WebKit
 
 public struct MermaidDiagramView: View {
@@ -32,6 +33,7 @@ public struct MermaidDiagramView: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 0) {
             // Header Bar
             HStack(spacing: 6) {
@@ -242,7 +244,7 @@ public struct MermaidDiagramView: View {
         .sheet(isPresented: $isFullscreen) {
             MermaidFullscreenViewer(code: code)
         }
-        .onChange(of: code) { _, _ in
+        .onChangeCompat(of: code) { _, _ in
             if renderError != nil {
                 renderError = nil
             }
@@ -250,7 +252,7 @@ public struct MermaidDiagramView: View {
                 rendererCrashed = false
             }
         }
-        .onChange(of: isStreaming) { _, streaming in
+        .onChangeCompat(of: isStreaming) { _, streaming in
             if !streaming {
                 if renderError != nil {
                     renderError = nil
@@ -260,6 +262,7 @@ public struct MermaidDiagramView: View {
                 }
             }
         }
+            }
     }
 }
 
@@ -420,6 +423,7 @@ public struct MermaidFullscreenViewer: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             ZStack {
                 VStack(spacing: 0) {
@@ -500,6 +504,7 @@ public struct MermaidFullscreenViewer: View {
                 }
             }
         }
+            }
     }
 }
 

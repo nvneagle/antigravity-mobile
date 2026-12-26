@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 @MainActor
 private enum QueueExpandMemory {
@@ -156,6 +157,7 @@ public struct QueuedMessagesCardView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let availH = maxAvailableHeight > 0 ? maxAvailableHeight : 460
         let isCompactForKeyboard = isInputFocused || availH < 340
         let maxListHeight: CGFloat = isCompactForKeyboard
@@ -497,12 +499,12 @@ public struct QueuedMessagesCardView: View {
         .padding(.horizontal, 12)
         .padding(.bottom, isCompactForKeyboard ? 4 : 6)
         .animation(.spring(response: 0.24, dampingFraction: 0.9), value: isCompactForKeyboard)
-        .onChange(of: cascadeId) { _, newId in
+        .onChangeCompat(of: cascadeId) { _, newId in
             if !newId.isEmpty {
                 isExpanded = QueueExpandMemory.byCascade[newId] ?? true
             }
         }
-        .onChange(of: items) { _, newItems in
+        .onChangeCompat(of: items) { _, newItems in
             let validIds = Set(newItems.map(\.id))
             tappedActionItemIds = tappedActionItemIds.intersection(validIds)
             if let openId = previewQueuedItemId, !validIds.contains(openId) {
@@ -574,6 +576,7 @@ public struct QueuedMessagesCardView: View {
         .fullScreenCover(item: $previewVideo) { item in
             DraftVideoPreviewSheet(item: item)
         }
+            }
     }
 
     @ViewBuilder
@@ -624,6 +627,7 @@ private struct QueuedDeliveryStatusGlyph: View {
     let status: MessageDeliveryStatus
 
     var body: some View {
+        WithPerceptionTracking {
         Group {
             switch status {
             case .sending:
@@ -646,6 +650,7 @@ private struct QueuedDeliveryStatusGlyph: View {
                     .accessibilityLabel(String(localized: "等待服务端确认"))
             }
         }
+            }
     }
 }
 
@@ -666,6 +671,7 @@ private struct QueuedMessageRowView: View {
     let onPreviewImage: (IdentifiableImage) -> Void
     
     var body: some View {
+        WithPerceptionTracking {
         let parsed = AttachmentRules.parseBlock(item.text)
         let bodyScale = AppSettings.shared.fontSizeScale.bodyScale
         let cleanBody = parsed.body.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -779,6 +785,7 @@ private struct QueuedMessageRowView: View {
             }
         }
         .padding(.vertical, isCompact ? 3 : 5)
+            }
     }
 }
 
@@ -791,6 +798,7 @@ private struct QueuedAttachmentThumbnailsView: View {
     @State private var decodedImages: [UIImage] = []
     
     var body: some View {
+        WithPerceptionTracking {
         HStack(spacing: 4) {
             if !decodedImages.isEmpty {
                 ForEach(Array(decodedImages.prefix(2).enumerated()), id: \.offset) { _, uiImg in
@@ -848,6 +856,7 @@ private struct QueuedAttachmentThumbnailsView: View {
         .task(id: item.media) {
             decodedImages = item.decodedImages()
         }
+            }
     }
 }
 
@@ -882,6 +891,7 @@ private struct QueuedMessagePreviewSheet: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             if let item = currentItem {
                 let parsed = AttachmentRules.parseBlock(item.text)
@@ -1109,5 +1119,6 @@ private struct QueuedMessagePreviewSheet: View {
                 Color.clear.onAppear { dismiss() }
             }
         }
+            }
     }
 }

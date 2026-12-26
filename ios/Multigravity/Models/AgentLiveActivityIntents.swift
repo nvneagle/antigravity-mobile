@@ -23,6 +23,8 @@ private func resolveIntentGatewayContext(gatewayId: String, cascadeId: String) -
 }
 #endif
 
+@available(iOS 17.0, *)
+@available(iOS 17.0, *)
 nonisolated public struct ApproveAgentActionIntent: LiveActivityIntent {
     public static let title: LocalizedStringResource = "允许执行"
     public static let openAppWhenRun: Bool = false
@@ -280,6 +282,8 @@ nonisolated public struct ApproveAgentActionIntent: LiveActivityIntent {
     }
 }
 
+@available(iOS 17.0, *)
+@available(iOS 17.0, *)
 nonisolated public struct RejectAgentActionIntent: LiveActivityIntent {
     public static let title: LocalizedStringResource = "拒绝操作"
     public static let openAppWhenRun: Bool = false
@@ -517,6 +521,8 @@ private func reconcileStaleLiveActivity(cascadeId: String, snap: FetchMessagesRe
 }
 #endif
 
+@available(iOS 17.0, *)
+@available(iOS 17.0, *)
 nonisolated public struct StopAgentRunIntent: LiveActivityIntent {
     public static let title: LocalizedStringResource = "停止任务"
     public static let openAppWhenRun: Bool = false

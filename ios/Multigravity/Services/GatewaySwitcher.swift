@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 import UIKit
 
 public extension Notification.Name {
@@ -12,7 +12,7 @@ public extension Notification.Name {
 
 /// Orchestrates atomic switching between decoupled gateway profiles while preventing stale
 /// in-flight responses, cache bleeding, or active call/stream leaks across gateways.
-@Observable
+@Perceptible
 @MainActor
 public final class GatewaySwitcher {
     public static let shared = GatewaySwitcher()

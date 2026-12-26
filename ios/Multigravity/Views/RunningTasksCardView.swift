@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 public enum RunningTaskCommandSanitizer {
     /// Extracts an executable shell command from `RunningTaskItem.commandLine`.
@@ -81,6 +82,7 @@ public struct RunningTasksCardView: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         let effectiveMaxCardHeight: CGFloat = {
             if let maxAvailableHeight, maxAvailableHeight > 0 {
                 return maxAvailableHeight
@@ -223,7 +225,7 @@ public struct RunningTasksCardView: View {
                     }
                     .scrollBounceBehavior(.basedOnSize)
                     .frame(height: resolvedListHeight)
-                    .onChange(of: showTerminalPanel) { _, shown in
+                    .onChangeCompat(of: showTerminalPanel) { _, shown in
                         guard shown else { return }
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
                             withAnimation(.easeOut(duration: 0.2)) {
@@ -255,12 +257,12 @@ public struct RunningTasksCardView: View {
         .shadow(color: Color.black.opacity(0.12), radius: 10, x: 0, y: 4)
         .padding(.horizontal, 12)
         .padding(.bottom, outerBottomPadding)
-        .onChange(of: isCardExpanded) { _, expanded in
+        .onChangeCompat(of: isCardExpanded) { _, expanded in
             if !expanded {
                 measuredContentHeight = 0
             }
         }
-        .onChange(of: cascadeId) { _, _ in
+        .onChangeCompat(of: cascadeId) { _, _ in
             isCardExpanded = true
             measuredContentHeight = 0
         }
@@ -313,6 +315,7 @@ public struct RunningTasksCardView: View {
                 Text("确定要终止「\(title)」吗？")
             }
         }
+            }
     }
     
     @ViewBuilder
@@ -496,7 +499,7 @@ public struct RunningTasksCardView: View {
 }
 
 @MainActor
-@Observable
+@Perceptible
 private final class TerminalStreamSession {
     var terminals: [TerminalItem] = []
     var selectedTerminalId: String = ""
@@ -601,6 +604,7 @@ struct InteractiveTerminalPanelView: View {
     @State private var commandInput = ""
 
     var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Text("交互终端")
@@ -685,6 +689,7 @@ struct InteractiveTerminalPanelView: View {
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .task { await session.refreshTerminals() }
         .onDisappear { session.disconnect() }
+            }
     }
 
     private func quickKey(_ label: String, send: String) -> some View {
@@ -1071,6 +1076,7 @@ public struct ChatActivityFloatingHubView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         if shouldRenderContainer {
             ZStack(alignment: .topTrailing) {
                 if isExpanded {
@@ -1102,7 +1108,7 @@ public struct ChatActivityFloatingHubView: View {
                 .padding(.trailing, 12)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-            .onChange(of: cascadeId) { _, _ in
+            .onChangeCompat(of: cascadeId) { _, _ in
                 isExpanded = false
                 showTerminalPanel = false
                 userToggledSubagents = false
@@ -1111,12 +1117,12 @@ public struct ChatActivityFloatingHubView: View {
                 liveDiffStats = nil
                 lastDiffFetchedForKey = ""
             }
-            .onChange(of: runningSubagents.isEmpty) { _, isEmpty in
+            .onChangeCompat(of: runningSubagents.isEmpty) { _, isEmpty in
                 if !userToggledSubagents {
                     isSubagentsCollapsed = isEmpty
                 }
             }
-            .onChange(of: isExpanded) { _, expanded in
+            .onChangeCompat(of: isExpanded) { _, expanded in
                 if expanded && !userToggledSubagents {
                     isSubagentsCollapsed = runningSubagents.isEmpty
                 }
@@ -1171,6 +1177,7 @@ public struct ChatActivityFloatingHubView: View {
                 Text("它正在进行的工作会被中断，已完成的内容会保留。")
             }
         }
+            }
     }
 
     private var collapsedPill: some View {

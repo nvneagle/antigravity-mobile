@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import Combine
 import Photos
 import PhotosUI
@@ -252,6 +253,7 @@ private struct PhotoThumbnail: View {
     @State private var requestID: PHImageRequestID = PHInvalidImageRequestID
 
     var body: some View {
+        WithPerceptionTracking {
         Color(uiColor: .secondarySystemBackground)
             .aspectRatio(1, contentMode: .fit)
             .overlay {
@@ -268,6 +270,7 @@ private struct PhotoThumbnail: View {
             }
             .onDisappear {
                 cancelPending()
+            }
             }
     }
 
@@ -324,6 +327,7 @@ private struct PhotoGridCell: View {
     let onToggle: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         Button(action: onToggle) {
             PhotoThumbnail(asset: asset, manager: imageManager)
                 .overlay(alignment: .bottomTrailing) {
@@ -364,6 +368,7 @@ private struct PhotoGridCell: View {
                 .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .buttonStyle(.plain)
+            }
     }
 }
 
@@ -423,6 +428,7 @@ struct AttachmentPickerSheet: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         // Same structure as NewConversationSheet (NavigationStack + inline title) so the title
         // sits at the same distance from the drag indicator.
         NavigationStack {
@@ -466,6 +472,7 @@ struct AttachmentPickerSheet: View {
                 }
             )
         }
+            }
     }
 
     @ViewBuilder
@@ -1718,6 +1725,7 @@ struct ChatAttachmentGlassPopover: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         let cardShape = RoundedRectangle(cornerRadius: 28, style: .continuous)
         let canPickMedia = remainingImageSlots > 0 || remainingFileSlots > 0
 
@@ -1854,6 +1862,7 @@ struct ChatAttachmentGlassPopover: View {
             .padding(.leading, 14)
             .padding(.bottom, bottomOffset)
         }
+            }
     }
 
     @ViewBuilder

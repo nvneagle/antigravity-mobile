@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 import os
 import UIKit
 
@@ -14,7 +14,7 @@ import UIKit
 ///    enforcing `HTTP 426 e2ee_required` stay permanently connected.
 /// 2. Preserves system Wi-Fi / proxy support via `URLSessionWebSocketTask` for LAN & HTTPS.
 /// 3. Switches to `NWConnection` for Tailscale cleartext `ws://` hosts blocked by iOS ATS.
-@Observable
+@Perceptible
 @MainActor
 public final class ConversationEventsClient {
     public private(set) var isConnected = false
@@ -43,11 +43,11 @@ public final class ConversationEventsClient {
     /// trigger endpoint probing (e.g. fast-switching back to LAN or a healthy relay node).
     public var onNeedRouteProbe: (() -> Void)?
 
-    @ObservationIgnored nonisolated(unsafe) private var runTask: Task<Void, Never>?
-    @ObservationIgnored nonisolated(unsafe) private var connectionWatchdogTask: Task<Void, Never>?
-    @ObservationIgnored nonisolated(unsafe) private var heartbeatWatchdogTask: Task<Void, Never>?
-    @ObservationIgnored nonisolated(unsafe) private var pingTask: Task<Void, Never>?
-    @ObservationIgnored nonisolated(unsafe) private var pingTimeoutTask: Task<Void, Never>?
+    @PerceptionIgnored nonisolated(unsafe) private var runTask: Task<Void, Never>?
+    @PerceptionIgnored nonisolated(unsafe) private var connectionWatchdogTask: Task<Void, Never>?
+    @PerceptionIgnored nonisolated(unsafe) private var heartbeatWatchdogTask: Task<Void, Never>?
+    @PerceptionIgnored nonisolated(unsafe) private var pingTask: Task<Void, Never>?
+    @PerceptionIgnored nonisolated(unsafe) private var pingTimeoutTask: Task<Void, Never>?
     private var attempt = 0
     private var generation = 0
     private var activePingSeq: UInt64 = 0
@@ -66,10 +66,10 @@ public final class ConversationEventsClient {
     private var lastDraftsRev: Int64?
     private var lastAccountEpoch: Int64?
     /// Resolves the in-flight `connectOnce` continuation; lets `stop()` end it without polling.
-    @ObservationIgnored private var finishCurrent: (@MainActor () -> Void)?
-    @ObservationIgnored nonisolated(unsafe) private var currentTask: GatewayWebSocketTask?
+    @PerceptionIgnored private var finishCurrent: (@MainActor () -> Void)?
+    @PerceptionIgnored nonisolated(unsafe) private var currentTask: GatewayWebSocketTask?
     /// Nonisolated cleanup hook so `deinit` can safely resume any suspended `connectOnce` continuation.
-    @ObservationIgnored nonisolated private let pendingContinuationCleanup = OSAllocatedUnfairLock<(@Sendable () -> Void)?>(initialState: nil)
+    @PerceptionIgnored nonisolated private let pendingContinuationCleanup = OSAllocatedUnfairLock<(@Sendable () -> Void)?>(initialState: nil)
 
     private static let initialHelloTimeout: TimeInterval = 12.0
     private static let heartbeatSilenceTimeout: TimeInterval = 35.0

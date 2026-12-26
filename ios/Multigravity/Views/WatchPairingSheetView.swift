@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// Secondary Settings destination for independent Apple Watch pairing:
 /// iPhone scans the desktop `mgy pair` QR code without consuming it and hands off the ticket
@@ -38,6 +39,7 @@ public struct WatchPairingSheetView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         Form {
             Section {
                 HStack(spacing: 12) {
@@ -153,6 +155,7 @@ public struct WatchPairingSheetView: View {
                 bridge.handoffPairingToWatch(info)
             }
         }
+            }
     }
 
     @ViewBuilder

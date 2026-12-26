@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// Upgraded full-screen error state with plain-language diagnosis, numbered checks,
 /// optional 1-click 4-hop link probe, recovery actions, and collapsible technical details.
@@ -74,6 +75,7 @@ public struct ErrorDiagnosticStateView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         ScrollView {
             VStack(spacing: 14) {
                 Circle()
@@ -283,6 +285,7 @@ public struct ErrorDiagnosticStateView: View {
             launchTask?.cancel()
             launchTask = nil
         }
+            }
     }
 
     private func probeLaunchCapabilityIfNeeded() async {
@@ -406,6 +409,7 @@ public struct ErrorTroubleshootSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
@@ -626,6 +630,7 @@ public struct ErrorTroubleshootSheet: View {
             launchTask?.cancel()
             launchTask = nil
         }
+            }
     }
 
     private func probeLaunchCapabilityIfNeeded() async {
@@ -704,6 +709,7 @@ public struct GuidedBubbleErrorCard: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 8) {
                 Circle()
@@ -816,6 +822,7 @@ public struct GuidedBubbleErrorCard: View {
                 .stroke(accentColor.opacity(0.28), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
     }
 }
 
@@ -824,6 +831,7 @@ struct DiagnosticProbeCard: View {
     let isProbing: Bool
 
     var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Text("链路自检结果")
@@ -864,6 +872,7 @@ struct DiagnosticProbeCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(uiColor: .secondarySystemBackground))
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
     }
 
     @ViewBuilder
@@ -888,6 +897,7 @@ private struct TechnicalDetailDisclosure: View {
     let onCopy: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Button {
@@ -929,5 +939,6 @@ private struct TechnicalDetailDisclosure: View {
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
         }
+            }
     }
 }

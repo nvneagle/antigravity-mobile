@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-import Observation
+import Perception
 
 public enum AIAssistEngineMode: String, CaseIterable, Codable, Equatable, Sendable {
     case openai = "openai"

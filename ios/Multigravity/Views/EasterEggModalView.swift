@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 // MARK: - Firework Particle & Burst Models
 
@@ -54,6 +55,7 @@ private struct FireworksCanvasView: View {
     let startTime: Date
     
     var body: some View {
+        WithPerceptionTracking {
         TimelineView(.animation) { timeline in
             Canvas { context, size in
                 let elapsed = timeline.date.timeIntervalSince(startTime)
@@ -102,6 +104,7 @@ private struct FireworksCanvasView: View {
                 }
             }
         }
+            }
     }
 }
 
@@ -121,6 +124,7 @@ public struct EasterEggModalView: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         GeometryReader { geometry in
             ZStack {
                 // Dimmed translucent backdrop (absorbs taps so rapid clicks do not dismiss early)
@@ -201,6 +205,7 @@ public struct EasterEggModalView: View {
                 }
             }
         }
+            }
     }
     
     private func setupBursts(in size: CGSize) {

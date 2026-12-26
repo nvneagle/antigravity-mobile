@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import PhotosUI
 import AVFoundation
 
@@ -71,7 +72,7 @@ extension ChatView {
                         .onAppear {
                             currentViewportHeight = geometry.size.height
                         }
-                        .onChange(of: geometry.size.height) { oldHeight, newHeight in
+                        .onChangeCompat(of: geometry.size.height) { oldHeight, newHeight in
                             guard abs(newHeight - oldHeight) > 0.5 else { return }
                             DispatchQueue.main.async {
                                 if abs(currentViewportHeight - newHeight) > 0.5 {
@@ -89,7 +90,7 @@ extension ChatView {
                                 }
                             }
                         }
-                        .onChange(of: geometry.size.width) { oldWidth, newWidth in
+                        .onChangeCompat(of: geometry.size.width) { oldWidth, newWidth in
                             // When folding/unfolding iPhone Duo or toggling the split sidebar,
                             // message bubbles re-wrap; keep the latest message anchored at bottom.
                             if abs(newWidth - oldWidth) > 1,
@@ -426,7 +427,7 @@ extension ChatView {
                 if let anchorID = entry.scrollAnchorID {
                     DispatchQueue.main.async {
                         scrollHUD.markProgrammaticScroll()
-                        withAnimation(.snappy(duration: 0.24, extraBounce: 0)) {
+                        withAnimation(.snappyCompat(duration: 0.24, extraBounce: 0)) {
                             proxy.scrollTo(anchorID, anchor: .top)
                         }
                     }
@@ -438,14 +439,14 @@ extension ChatView {
                 chatLiveSyncPill
             }
             .padding(.bottom, 10)
-            .animation(.snappy(duration: 0.24), value: viewModel.isSyncingLive)
-            .animation(.snappy(duration: 0.24), value: viewModel.isShowingCachedMessages)
-            .animation(.snappy(duration: 0.24), value: viewModel.syncFailureWhileCached)
-            .animation(.snappy(duration: 0.24), value: viewModel.showJustSyncedPill)
-            .animation(.snappy(duration: 0.24), value: viewModel.hasActiveSendDelivery)
+            .animation(.snappyCompat(duration: 0.24), value: viewModel.isSyncingLive)
+            .animation(.snappyCompat(duration: 0.24), value: viewModel.isShowingCachedMessages)
+            .animation(.snappyCompat(duration: 0.24), value: viewModel.syncFailureWhileCached)
+            .animation(.snappyCompat(duration: 0.24), value: viewModel.showJustSyncedPill)
+            .animation(.snappyCompat(duration: 0.24), value: viewModel.hasActiveSendDelivery)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onChange(of: viewModel.turnsCount) { _, _ in
+        .onChangeCompat(of: viewModel.turnsCount) { _, _ in
             // Defer turn-index HUD sync past the active SwiftUI frame so mutating
             // `scrollHUD.currentVisibleTurnIndex` (observed by `ChatToolbarPrincipalView`)
             // never re-enters `.toolbar` / `NavigationRequestObserver` in the same frame.
@@ -724,12 +725,12 @@ extension ChatView {
 
     private func applyScrollLoadingAndTriggerHandlers<Content: View>(_ content: Content, proxy: ScrollViewProxy) -> some View {
         content
-            .onChange(of: hasInitiallyAligned) { _, aligned in
+            .onChangeCompat(of: hasInitiallyAligned) { _, aligned in
                 if aligned && settledMessageIds == nil {
                     markCurrentMessagesSettled()
                 }
             }
-            .onChange(of: viewModel.isLoadingOlder) { wasLoading, isLoading in
+            .onChangeCompat(of: viewModel.isLoadingOlder) { wasLoading, isLoading in
                 if wasLoading && !isLoading {
                     markCurrentMessagesSettled()
                 }
@@ -761,7 +762,7 @@ extension ChatView {
                     isAwaitingEntryReveal = false
                 }
             }
-            .onChange(of: viewModel.isEntryCacheKnownStale) { wasStale, isStale in
+            .onChangeCompat(of: viewModel.isEntryCacheKnownStale) { wasStale, isStale in
                 if isStale && !wasStale
                     && !hasInitiallyAligned
                     && viewModel.liveSyncCompletedTick == 0
@@ -780,7 +781,7 @@ extension ChatView {
                     }
                 }
             }
-            .onChange(of: viewModel.liveSyncCompletedTick) { _, _ in
+            .onChangeCompat(of: viewModel.liveSyncCompletedTick) { _, _ in
                 guard !viewModel.messages.isEmpty else {
                     if isAwaitingEntryReveal { isAwaitingEntryReveal = false }
                     return
@@ -839,7 +840,7 @@ extension ChatView {
                     }
                 }
             }
-            .onChange(of: initialLoadCompletedTick) { _, _ in
+            .onChangeCompat(of: initialLoadCompletedTick) { _, _ in
                 guard !viewModel.messages.isEmpty else { return }
                 markCurrentMessagesSettled()
                 DispatchQueue.main.async {
@@ -849,7 +850,7 @@ extension ChatView {
                     }
                 }
             }
-            .onChange(of: viewModel.isLoading) { _, loading in
+            .onChangeCompat(of: viewModel.isLoading) { _, loading in
                 if !loading {
                     if !viewModel.messages.isEmpty {
                         DispatchQueue.main.async {
@@ -861,7 +862,7 @@ extension ChatView {
                     }
                 }
             }
-            .onChange(of: viewModel.isSyncingLive) { wasSyncing, isSyncing in
+            .onChangeCompat(of: viewModel.isSyncingLive) { wasSyncing, isSyncing in
                 if !wasSyncing && isSyncing {
                     // 缓存态发起实时同步期间延长原进场稳定窗上限，避免慢网/中继 RTT 超过 0.65s 提前过期为 .settled。
                     if scrollHUD.entryPhase == .settlingBottom && !scrollHUD.hasUserManuallyScrolledThisVisit {
@@ -880,7 +881,7 @@ extension ChatView {
                     if case .unreadAgentStart(let id) = resolvedTarget { return id }
                     return nil
                 }()
-                // 同步续期原进场稳定窗（仅修改 @ObservationIgnored 字段，零重入开销），
+                // 同步续期原进场稳定窗（仅修改 @PerceptionIgnored 字段，零重入开销），
                 // 确保同帧随后到达的 messages.last?.id 与 contentSize KVO 均走无动画原子贴底而非触发动画扫屏；
                 // 但若新快照带来了更新的未读 Agent 回复，严禁先抢跑贴底再跳回回复开头。
                 if ChatScrollBottomPolicy.shouldRearmBottomSnapOnSyncEnd(
@@ -903,7 +904,7 @@ extension ChatView {
                     commitEntryAlignmentIfNeeded(proxy: proxy, isPostNetworkRefresh: true)
                 }
             }
-            .onChange(of: viewModel.scrollToBottomTrigger) { _, _ in
+            .onChangeCompat(of: viewModel.scrollToBottomTrigger) { _, _ in
                 activeTurnJumpTask?.cancel()
                 activeTurnJumpTask = nil
                 jumpTransitionDimmed = false
@@ -918,7 +919,7 @@ extension ChatView {
 
     private func applyScrollMessageAndFocusHandlers<Content: View>(_ content: Content, proxy: ScrollViewProxy) -> some View {
         content
-            .onChange(of: viewModel.messages.last?.id) { _, lastId in
+            .onChangeCompat(of: viewModel.messages.last?.id) { _, lastId in
                 guard lastId != nil else { return }
                 if !hasInitiallyAligned {
                     DispatchQueue.main.async {
@@ -932,7 +933,7 @@ extension ChatView {
                 guard !scrollHUD.isSettlingInitialEntry, !viewModel.isSyncingLive else { return }
                 scheduleCoalescedScrollToBottom(proxy: proxy, animated: true)
             }
-            .onChange(of: isInputFocused) { _, focused in
+            .onChangeCompat(of: isInputFocused) { _, focused in
                 if focused {
                     initialKeyboardLatch = false
                     if !scrollHUD.isNearBottom && liveDistanceFromBottom() >= ChatScrollBottomPolicy.stepperWakeThreshold && !viewModel.messages.isEmpty {
@@ -956,13 +957,13 @@ extension ChatView {
                 scrollHUD.lastKeyboardOverlapHeight = 0
                 scrollHUD.cancelKeyboardBottomPin()
             }
-            .onChange(of: viewModel.focusInputTrigger) {
+            .onChangeCompat(of: viewModel.focusInputTrigger) {
                 Task { @MainActor in
                     try? await Task.sleep(nanoseconds: 100_000_000)
                     isInputFocused = true
                 }
             }
-            .onChange(of: targetScrollTurnId) { _, targetId in
+            .onChangeCompat(of: targetScrollTurnId) { _, targetId in
                 guard let requested = targetId else { return }
                 targetScrollTurnId = nil
                 if !hasExpandedInitialMessageWindow {
@@ -2240,6 +2241,7 @@ private struct ChatStepperOverlayView: View {
     let onForceJumpTop: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         let baseOpacity = scrollHUD.stepperOpacity
         let effectiveOpacity = isInputFocused ? max(baseOpacity, 0.58) : baseOpacity
         let currentTurn = scrollHUD.currentVisibleTurnIndex
@@ -2260,6 +2262,7 @@ private struct ChatStepperOverlayView: View {
             .animation(.easeInOut(duration: 0.2), value: isInputFocused)
             .transition(.opacity)
         }
+            }
     }
 }
 
@@ -2332,6 +2335,7 @@ private struct EquatableMessageRow: View, Equatable {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         let bubble: (ChatMessage, Bool) -> MessageBubbleView = { msg, streaming in
             MessageBubbleView(
                 message: msg,
@@ -2461,6 +2465,7 @@ private struct EquatableMessageRow: View, Equatable {
                 }
             }
         )
+            }
     }
 }
 
@@ -2492,6 +2497,7 @@ private struct MessageTimestampSwipeRow<Content: View>: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         ZStack(alignment: .bottomTrailing) {
             MessageTimestampSwipeOffsetContainer(
                 revealState: revealState,
@@ -2506,6 +2512,7 @@ private struct MessageTimestampSwipeRow<Content: View>: View {
                 )
             }
         }
+            }
     }
 }
 
@@ -2515,8 +2522,10 @@ private struct MessageTimestampSwipeOffsetContainer<Content: View>: View {
     let content: Content
 
     var body: some View {
+        WithPerceptionTracking {
         content
             .offset(x: -revealState.dragOffset * offsetFactor)
+            }
     }
 }
 
@@ -2528,6 +2537,7 @@ private struct MessageTimestampSwipeRailOverlay: View {
     let durationText: String?
 
     var body: some View {
+        WithPerceptionTracking {
         let drag = revealState.dragOffset
         let progress = min(1.0, max(0.0, Double((drag - 8.0) / 40.0)))
         VStack(alignment: .trailing, spacing: 1.5) {
@@ -2553,6 +2563,7 @@ private struct MessageTimestampSwipeRailOverlay: View {
         .offset(x: CGFloat(1.0 - progress) * 14.0)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+            }
     }
 }
 

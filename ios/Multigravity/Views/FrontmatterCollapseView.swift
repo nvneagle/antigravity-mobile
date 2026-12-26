@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 // MARK: - Frontmatter Collapse View
 
@@ -13,6 +14,7 @@ public struct FrontmatterCollapseView: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: {
                 withAnimation(.spring(response: 0.28, dampingFraction: 1.0)) {
@@ -62,5 +64,6 @@ public struct FrontmatterCollapseView: View {
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .padding(.bottom, 4)
+            }
     }
 }

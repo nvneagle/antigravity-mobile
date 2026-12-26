@@ -1,11 +1,12 @@
 import SwiftUI
+import Perception
 import PhotosUI
 import AVFoundation
 import CryptoKit
 import ImageIO
 
 struct ChatFloatingSlashPopupHost: View {
-    @Bindable var viewModel: ChatViewModel
+    @Perception.Bindable var viewModel: ChatViewModel
     var expandedComposerState: ChatExpandedComposerState? = nil
     @Binding var isSlashPickerDismissed: Bool
     let currentViewportHeight: CGFloat
@@ -22,6 +23,7 @@ struct ChatFloatingSlashPopupHost: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         if !(expandedComposerState?.isExpanded ?? false),
            GatewayCompatStore.shared.isAvailable(GatewayFeature.slash),
            !viewModel.showMentionPicker,
@@ -62,11 +64,12 @@ struct ChatFloatingSlashPopupHost: View {
             )
             .onAppear { viewModel.ensureSlashCommands() }
         }
+            }
     }
 }
 
 struct ChatComposerActionButton: View {
-    @Bindable var viewModel: ChatViewModel
+    @Perception.Bindable var viewModel: ChatViewModel
     var voiceCall: VoiceCallManager
     let dictationManager: AudioDictationManager
     let compact: Bool
@@ -106,6 +109,7 @@ struct ChatComposerActionButton: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         let diameter: CGFloat = compact ? 36 : 44
         let arrowSize: CGFloat = compact ? 15.5 : 18
         let stopSize: CGFloat = compact ? 13 : 15
@@ -226,6 +230,7 @@ struct ChatComposerActionButton: View {
             .buttonStyle(.plain)
             .transition(.scale.combined(with: .opacity))
         }
+            }
     }
 }
 
@@ -289,6 +294,7 @@ struct SendHoldActionButton: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         ZStack {
             if isCharging {
                 Circle()
@@ -388,7 +394,7 @@ struct SendHoldActionButton: View {
                     }
                 }
         )
-        .onChange(of: canAlternateSend) { _, allowed in
+        .onChangeCompat(of: canAlternateSend) { _, allowed in
             if !allowed {
                 cancelHoldState()
             }
@@ -407,6 +413,7 @@ struct SendHoldActionButton: View {
             guard canAlternateSend, let onAlternateSend else { return }
             onAlternateSend()
         }
+            }
     }
 }
 
@@ -415,6 +422,7 @@ struct ComposerGlassCardBackground<S: Shape>: View {
     let shape: S
 
     var body: some View {
+        WithPerceptionTracking {
         // 使用纯几何 Shape 填充替代全尺寸实时 .ultraThinMaterial + 复合视图阴影，
         // 消除 120Hz 滚动时的全屏离屏高斯模糊与透明通道阴影重算。
         shape.fill(
@@ -422,6 +430,7 @@ struct ComposerGlassCardBackground<S: Shape>: View {
                 ? Color(red: 0.115, green: 0.12, blue: 0.14)
                 : Color(uiColor: .secondarySystemGroupedBackground)
         )
+            }
     }
 }
 
@@ -430,6 +439,7 @@ struct ComposerGlassCardBorder<S: InsettableShape>: View {
     let shape: S
 
     var body: some View {
+        WithPerceptionTracking {
         shape
             .strokeBorder(
                 LinearGradient(
@@ -442,12 +452,13 @@ struct ComposerGlassCardBorder<S: InsettableShape>: View {
                 lineWidth: 0.85
             )
             .allowsHitTesting(false)
+            }
     }
 }
 
 /// 仅在存在 Continue / Proceed 或 AI 建议气泡时才挂载在输入框毛玻璃卡片上方，平时高度为 0。
 struct ChatContextualTopStripHost: View {
-    @Bindable var viewModel: ChatViewModel
+    @Perception.Bindable var viewModel: ChatViewModel
     @Binding var isInputFocused: Bool
     let maxChipWidth: CGFloat
     let onContinue: () -> Void
@@ -476,6 +487,7 @@ struct ChatContextualTopStripHost: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         if viewModel.isLatestMessageError || viewModel.canProceed || hasVisibleSuggestions {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 8) {
@@ -573,11 +585,12 @@ struct ChatContextualTopStripHost: View {
             }
             .transition(.opacity.combined(with: .move(edge: .bottom)))
         }
+            }
     }
 }
 
 struct ChatComposerBottomTrailingCluster: View {
-    @Bindable var viewModel: ChatViewModel
+    @Perception.Bindable var viewModel: ChatViewModel
     var voiceCall: VoiceCallManager
     let dictationManager: AudioDictationManager
     let isInputFocused: Bool
@@ -613,6 +626,7 @@ struct ChatComposerBottomTrailingCluster: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         HStack(spacing: 8) {
             if showInlineMicButton {
                 InlineMicDictationButton(
@@ -639,6 +653,7 @@ struct ChatComposerBottomTrailingCluster: View {
         .animation(.easeInOut(duration: 0.18), value: isInputFocused)
         .animation(.easeInOut(duration: 0.2), value: viewModel.isActivelyRunning)
         .animation(.easeInOut(duration: 0.2), value: voiceCall.isInCall)
+            }
     }
 }
 
@@ -715,9 +730,9 @@ enum ChatComposerTypingDetector {
 }
 
 /// 经典底部输入栏的胶囊输入框与右侧 44×44 发送/停止/语音主按钮行。
-/// 独立为子 View 以隔离 viewModel.inputText 的 @Observable 订阅，避免打字时重绘整个 ChatView.body。
+/// 独立为子 View 以隔离 viewModel.inputText 的 @Perceptible 订阅，避免打字时重绘整个 ChatView.body。
 struct ChatClassicInputTextAndSendRow: View {
-    @Bindable var viewModel: ChatViewModel
+    @Perception.Bindable var viewModel: ChatViewModel
     var voiceCall: VoiceCallManager
     let dictationManager: AudioDictationManager
     let expandedComposerState: ChatExpandedComposerState
@@ -844,6 +859,7 @@ struct ChatClassicInputTextAndSendRow: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         HStack(alignment: .bottom, spacing: isWeChatFeatureEnabled ? 8 : 10) {
             if isWeChatFeatureEnabled {
                 WeChatVoiceToggleButton(
@@ -1024,13 +1040,13 @@ struct ChatClassicInputTextAndSendRow: View {
         .animation(.easeInOut(duration: 0.2), value: viewModel.isActivelyRunning)
         .animation(.easeInOut(duration: 0.2), value: voiceCall.isInCall)
         .animation(.easeInOut(duration: 0.18), value: hasSendableDraft)
-        .onChange(of: viewModel.isSending) { _, sending in
+        .onChangeCompat(of: viewModel.isSending) { _, sending in
             if sending {
                 stayInTextEditor = false
                 suppressDraftTextBox = false
             }
         }
-        .onChange(of: viewModel.inputText) { oldText, newText in
+        .onChangeCompat(of: viewModel.inputText) { oldText, newText in
             if newText.isEmpty {
                 if hasAtLeastThreeVisualLines {
                     hasAtLeastThreeVisualLines = false
@@ -1046,19 +1062,20 @@ struct ChatClassicInputTextAndSendRow: View {
                 isSlashPickerDismissed: $isSlashPickerDismissed
             )
         }
-        .onChange(of: viewModel.inputSelectionUTF16) { _, newSelection in
+        .onChangeCompat(of: viewModel.inputSelectionUTF16) { _, newSelection in
             ChatComposerTypingDetector.handleSelectionChange(
                 newSelection: newSelection,
                 viewModel: viewModel,
                 isSlashPickerDismissed: $isSlashPickerDismissed
             )
         }
+            }
     }
 }
 
 /// 悬浮 24pt 圆角输入框内的无边框多行文本区域（发送与语音按钮位于其下方的集成底栏）。
 struct ChatFloatingInputTextRow: View {
-    @Bindable var viewModel: ChatViewModel
+    @Perception.Bindable var viewModel: ChatViewModel
     var voiceCall: VoiceCallManager
     let dictationManager: AudioDictationManager
     let expandedComposerState: ChatExpandedComposerState
@@ -1147,6 +1164,7 @@ struct ChatFloatingInputTextRow: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         HStack(alignment: .bottom, spacing: isWeChatFeatureEnabled ? (isWeChatVoiceBarVisible ? 8 : 4) : 0) {
             if isWeChatFeatureEnabled {
                 WeChatVoiceToggleButton(
@@ -1285,13 +1303,13 @@ struct ChatFloatingInputTextRow: View {
         .animation(.easeOut(duration: 0.16), value: shouldShowInlineExpandButton)
         .animation(.easeOut(duration: 0.16), value: isHoldingInputBox)
         .animation(.easeOut(duration: 0.14), value: dictationManager.isCancellingHold)
-        .onChange(of: viewModel.isSending) { _, sending in
+        .onChangeCompat(of: viewModel.isSending) { _, sending in
             if sending {
                 stayInTextEditor = false
                 suppressDraftTextBox = false
             }
         }
-        .onChange(of: viewModel.inputText) { oldText, newText in
+        .onChangeCompat(of: viewModel.inputText) { oldText, newText in
             if newText.isEmpty && suppressDraftTextBox {
                 suppressDraftTextBox = false
             }
@@ -1302,19 +1320,20 @@ struct ChatFloatingInputTextRow: View {
                 isSlashPickerDismissed: $isSlashPickerDismissed
             )
         }
-        .onChange(of: viewModel.inputSelectionUTF16) { _, newSelection in
+        .onChangeCompat(of: viewModel.inputSelectionUTF16) { _, newSelection in
             ChatComposerTypingDetector.handleSelectionChange(
                 newSelection: newSelection,
                 viewModel: viewModel,
                 isSlashPickerDismissed: $isSlashPickerDismissed
             )
         }
+            }
     }
 }
 
 /// 独立隔离在子视图中的全屏浮层附件栏：只订阅附件数组，不订阅 inputText，打字绝不触发主线程图片解码。
 struct ChatExpandedAttachmentStrip: View {
-    @Bindable var viewModel: ChatViewModel
+    @Perception.Bindable var viewModel: ChatViewModel
     let onPreviewImageAt: (Int) -> Void
     let onPreviewVideo: (DraftVideoPreviewItem) -> Void
     let onRemoveImageAt: (Int) -> Void
@@ -1326,6 +1345,7 @@ struct ChatExpandedAttachmentStrip: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         if hasAnyAttachment {
             let videoFiles = viewModel.selectedFiles.filter(\.isVideo)
             let docFiles = viewModel.selectedFiles.filter { !$0.isVideo }
@@ -1416,13 +1436,14 @@ struct ChatExpandedAttachmentStrip: View {
 
             Divider().opacity(0.25)
         }
+            }
     }
 }
 
 /// 独立宿主视图：只有此处订阅 `expandedState.isMounted`，展开/收起时不触发 `ChatView.body` 重绘。
 struct ChatExpandedComposerOverlayHost: View {
     let expandedState: ChatExpandedComposerState
-    @Bindable var viewModel: ChatViewModel
+    @Perception.Bindable var viewModel: ChatViewModel
     var voiceCall: VoiceCallManager
     let dictationManager: AudioDictationManager
     @Binding var isInputFocused: Bool
@@ -1443,6 +1464,7 @@ struct ChatExpandedComposerOverlayHost: View {
     let onStartDictation: (DictationTriggerSource, Bool) -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         if expandedState.isMounted {
             ChatExpandedComposerOverlay(
                 expandedState: expandedState,
@@ -1467,6 +1489,7 @@ struct ChatExpandedComposerOverlayHost: View {
                 onStartDictation: onStartDictation
             )
         }
+            }
     }
 }
 
@@ -1474,7 +1497,7 @@ struct ChatExpandedComposerOverlayHost: View {
 struct ChatExpandedComposerOverlay: View {
     @Environment(\.colorScheme) private var colorScheme
     let expandedState: ChatExpandedComposerState
-    @Bindable var viewModel: ChatViewModel
+    @Perception.Bindable var viewModel: ChatViewModel
     var voiceCall: VoiceCallManager
     let dictationManager: AudioDictationManager
     @Binding var isInputFocused: Bool
@@ -1537,6 +1560,7 @@ struct ChatExpandedComposerOverlay: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         let isPresented = expandedState.isVisualPresented
         let sheetShape = UnevenRoundedRectangle(
             topLeadingRadius: 20,
@@ -1778,11 +1802,12 @@ struct ChatExpandedComposerOverlay: View {
                 overlayContainerHeight = newHeight
             }
         }
-        .onChange(of: expandedState.isExpandedHostActive) { _, isActive in
+        .onChangeCompat(of: expandedState.isExpandedHostActive) { _, isActive in
             if isActive && !isInputFocused {
                 isInputFocused = true
             }
         }
+            }
     }
 
     @ViewBuilder
@@ -1821,7 +1846,7 @@ struct ChatExpandedComposerOverlay: View {
                             let selected = selectedModelProviderFilter == tab.id
                             Button {
                                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                                withAnimation(.snappy(duration: 0.2, extraBounce: 0)) {
+                                withAnimation(.snappyCompat(duration: 0.2, extraBounce: 0)) {
                                     selectedModelProviderFilter = tab.id
                                 }
                             } label: {

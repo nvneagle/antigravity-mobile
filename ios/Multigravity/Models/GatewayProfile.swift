@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-import Observation
+import Perception
 import os
 
 /// Thread-safe monotonic epoch & active-profile state readable from any isolation context
@@ -511,7 +511,7 @@ public struct GatewaySummarySnapshot: Equatable, Sendable {
     }
 }
 
-@Observable
+@Perceptible
 @MainActor
 public final class GatewayProfileStore {
     public static let shared = GatewayProfileStore()

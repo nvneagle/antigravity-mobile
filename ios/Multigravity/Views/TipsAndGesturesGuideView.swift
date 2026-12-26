@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 import WebKit
 
@@ -9,6 +10,7 @@ public struct TipsAndGesturesGuideView: View {
     public init() {}
 
     public var body: some View {
+        WithPerceptionTracking {
         ZStack {
             Color(uiColor: .systemGroupedBackground)
                 .ignoresSafeArea()
@@ -22,6 +24,7 @@ public struct TipsAndGesturesGuideView: View {
         }
         .navigationTitle(String(localized: "手势与使用技巧"))
         .navigationBarTitleDisplayMode(.inline)
+            }
     }
 }
 

@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import PhotosUI
 import AVFoundation
 import CryptoKit
@@ -8,6 +9,7 @@ struct NarrationPlayerBar: View {
     let player: NarrationAudioPlayer
 
     var body: some View {
+        WithPerceptionTracking {
         HStack(spacing: 8) {
             Image(systemName: "speaker.wave.2.fill")
                 .font(.system(size: 12, weight: .semibold))
@@ -27,6 +29,7 @@ struct NarrationPlayerBar: View {
         .background(Color.indigo.opacity(0.1))
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .padding(.horizontal, 16)
+            }
     }
 }
 
@@ -77,6 +80,7 @@ struct VoiceModeButton: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         ZStack {
             Circle()
                 .fill(buttonFillColor)
@@ -137,7 +141,7 @@ struct VoiceModeButton: View {
                     }
                 }
         )
-        .onChange(of: isGestureActive) { wasActive, nowActive in
+        .onChangeCompat(of: isGestureActive) { wasActive, nowActive in
             // 兜底：若系统/布局中断导致 DragGesture 被取消而未触发 onEnded，
             // @GestureState 仍会重置为 false，确保听写状态不会滞留。
             if wasActive && !nowActive {
@@ -177,6 +181,7 @@ struct VoiceModeButton: View {
                 onStartDictation()
             }
         }
+            }
     }
 }
 
@@ -195,6 +200,7 @@ struct HoldToDictateInputOverlay: View {
     private let cancelDragThreshold: CGFloat = -44
 
     var body: some View {
+        WithPerceptionTracking {
         Color.clear
             .contentShape(Rectangle())
             .highPriorityGesture(
@@ -254,7 +260,7 @@ struct HoldToDictateInputOverlay: View {
                         }
                     }
             )
-            .onChange(of: isGestureActive) { wasActive, nowActive in
+            .onChangeCompat(of: isGestureActive) { wasActive, nowActive in
                 if wasActive && !nowActive {
                     holdTask?.cancel()
                     holdTask = nil
@@ -294,6 +300,7 @@ struct HoldToDictateInputOverlay: View {
             .accessibilityAction {
                 onTapFocus()
             }
+            }
     }
 }
 
@@ -313,6 +320,7 @@ struct InlineMicDictationButton: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         let cancelling = isActiveHere && dictationManager.isCancellingHold
         ZStack {
             Circle()
@@ -385,7 +393,7 @@ struct InlineMicDictationButton: View {
                     }
                 }
         )
-        .onChange(of: isGestureActive) { wasActive, nowActive in
+        .onChangeCompat(of: isGestureActive) { wasActive, nowActive in
             if wasActive && !nowActive {
                 holdTask?.cancel()
                 holdTask = nil
@@ -422,6 +430,7 @@ struct InlineMicDictationButton: View {
                 onStartDictation(.inlineMic, false)
             }
         }
+            }
     }
 }
 
@@ -434,6 +443,7 @@ struct WeChatVoiceToggleButton: View {
     let onToggle: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         WeChatVoiceToggleButtonRepresentable(
             isVoiceBarActive: isVoiceBarActive,
             size: size,
@@ -441,6 +451,7 @@ struct WeChatVoiceToggleButton: View {
             onToggle: onToggle
         )
         .frame(width: size, height: size)
+            }
     }
 }
 
@@ -634,6 +645,7 @@ struct WeChatHoldToTalkBar: View {
     let onFinishDictation: (_ cancelled: Bool) -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         WeChatHoldToTalkBarRepresentable(
             isExternalDictating: dictationManager.isDictating && dictationManager.triggerSource == .inputBox,
             isExternalCancelling: dictationManager.isCancellingHold,
@@ -658,6 +670,7 @@ struct WeChatHoldToTalkBar: View {
         .frame(height: barHeight)
         .allowsHitTesting(isVisible)
         .accessibilityHidden(!isVisible)
+            }
     }
 }
 
@@ -1024,6 +1037,7 @@ struct DictationActiveBarHost: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         if shouldShow {
             DictationActiveBar(
                 dictationManager: dictationManager,
@@ -1032,6 +1046,7 @@ struct DictationActiveBarHost: View {
                 horizontalInset: horizontalInset
             )
         }
+            }
     }
 }
 
@@ -1056,6 +1071,7 @@ struct DictationActiveBar: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         let isCancelling = dictationManager.isCancellingHold
         let isFinalizingOnly = !dictationManager.isDictating && dictationManager.isFinalizing
 
@@ -1069,11 +1085,12 @@ struct DictationActiveBar: View {
         .padding(.horizontal, horizontalInset)
         .animation(.easeOut(duration: 0.14), value: isCancelling)
         .animation(.easeOut(duration: 0.16), value: shouldShowTranscriptCard)
-        .onChange(of: shouldShowTranscriptCard) { _, shown in
+        .onChangeCompat(of: shouldShowTranscriptCard) { _, shown in
             if !shown {
                 transcriptContentHeight = 0
             }
         }
+            }
     }
 
     private func liveTranscriptCard(isCancelling: Bool, isFinalizingOnly: Bool) -> some View {
@@ -1099,9 +1116,9 @@ struct DictationActiveBar: View {
                                     .id("live-transcript-bottom")
                             }
                         }
-                        .defaultScrollAnchor(.bottom)
+                        .defaultScrollAnchorCompat(.bottom)
                         .frame(height: maxHeight)
-                        .onChange(of: scrollKey) { _, _ in
+                        .onChangeCompat(of: scrollKey) { _, _ in
                             proxy.scrollTo("live-transcript-bottom", anchor: .bottom)
                         }
                     }
@@ -1298,7 +1315,7 @@ struct ConstrainedMaxWidthLayout: Layout {
 
 /// 独立子 View 隔离 viewModel.inputText 观察，避免打字时触发 ChatView.body 整页重绘
 struct ChatSuggestedReplyChipsHost: View {
-    @Bindable var viewModel: ChatViewModel
+    @Perception.Bindable var viewModel: ChatViewModel
     @Binding var isInputFocused: Bool
     let maxChipWidth: CGFloat
     let onSendSuggestion: (String) -> Void
@@ -1324,6 +1341,7 @@ struct ChatSuggestedReplyChipsHost: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         let tapToSend = AppSettings.shared.suggestedReplyTapToSend && AIAssistManager.shared.prefs.nextPromptEnabled
         ForEach(visibleSuggestions, id: \.self) { text in
             ConstrainedMaxWidthLayout(maxWidth: maxChipWidth) {
@@ -1351,6 +1369,7 @@ struct ChatSuggestedReplyChipsHost: View {
             }
             .transition(.scale(scale: 0.9).combined(with: .opacity))
         }
+            }
     }
 }
 
@@ -1388,6 +1407,7 @@ struct SuggestedReplyChipView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         HStack(alignment: .top, spacing: 5) {
             if isPredicted {
                 Image(systemName: "sparkles")
@@ -1540,6 +1560,7 @@ struct SuggestedReplyChipView: View {
             .accessibilityLabel("关闭建议")
         }
         .padding(.trailing, 4)
+            }
     }
 }
 
@@ -1558,6 +1579,7 @@ struct ContextMentionsChipBar: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 6) {
             if !quoteItems.isEmpty {
                 VStack(alignment: .leading, spacing: 5) {
@@ -1636,6 +1658,7 @@ struct ContextMentionsChipBar: View {
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
         }
+            }
     }
 }
 
@@ -1647,6 +1670,7 @@ struct ComposerQuoteStripCard: View {
     let onRemove: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         HStack(alignment: .center, spacing: 8) {
             Button(action: onTap) {
                 HStack(alignment: .top, spacing: 6) {
@@ -1693,15 +1717,17 @@ struct ComposerQuoteStripCard: View {
         )
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .fixedSize(horizontal: false, vertical: true)
+            }
     }
 }
 
 struct ChatFloatingMentionPopupHost: View {
-    @Bindable var viewModel: ChatViewModel
+    @Perception.Bindable var viewModel: ChatViewModel
     var expandedComposerState: ChatExpandedComposerState? = nil
     let currentViewportHeight: CGFloat
 
     var body: some View {
+        WithPerceptionTracking {
         if !(expandedComposerState?.isExpanded ?? false), viewModel.showMentionPicker {
             let maxTotal: CGFloat = currentViewportHeight > 0
                 ? min(max(currentViewportHeight - 12, 168), 500)
@@ -1721,11 +1747,12 @@ struct ChatFloatingMentionPopupHost: View {
                 )
             )
         }
+            }
     }
 }
 
 struct MentionPickerView: View {
-    @Bindable var viewModel: ChatViewModel
+    @Perception.Bindable var viewModel: ChatViewModel
     var maxListHeight: CGFloat = 320
 
     @State private var contentHeight: CGFloat = 0
@@ -1739,6 +1766,7 @@ struct MentionPickerView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 0) {
             // 顶部标题栏 + 数量徽标 + 关闭按钮
             HStack(spacing: 8) {
@@ -1877,6 +1905,7 @@ struct MentionPickerView: View {
                 .stroke(Color.primary.opacity(0.14), lineWidth: 0.8)
         )
         .shadow(color: Color.black.opacity(0.32), radius: 18, x: 0, y: 6)
+            }
     }
 
     private func mentionRow(_ item: ContextMentionItem) -> some View {

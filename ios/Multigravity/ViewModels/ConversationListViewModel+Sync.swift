@@ -1,6 +1,6 @@
 import ActivityKit
 import Foundation
-import Observation
+import Perception
 import QuartzCore
 import SwiftUI
 
@@ -227,7 +227,7 @@ extension ConversationListViewModel {
         if GatewayProfileStore.shared.updateActiveSummary(from: nonDraft) { didMutateAuxiliaryState = true }
         let sorted = sortItems(drafts + nonDraft)
         let buffered = applyReorderBuffer(sorted: sorted, forceReorder: false)
-        // Avoid mixing `withAnimation` with non-animated auxiliary `@Observable` writes in the same frame.
+        // Avoid mixing `withAnimation` with non-animated auxiliary `@Perceptible` writes in the same frame.
         updateConversationsWithAnimation(buffered, allowAnimation: !didMutateAuxiliaryState)
         lastNetworkFetchCommitAt = CACurrentMediaTime()
         cacheManager.saveConversations(nonDraft)

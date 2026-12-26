@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import Perception
 import UIKit
 
 // MARK: - Environment Keys
@@ -934,6 +935,7 @@ struct MathAwareCoalescedTextView: View {
     @State private var inlineMathImages: [String: RenderedMathFormula] = [:]
 
     var body: some View {
+        WithPerceptionTracking {
         let baseBodySize = 15 * bodyScale
         let allComplexFormulas: [(latex: String, isDisplay: Bool, fontSize: CGFloat)] = segments.flatMap { seg in
             let segSize: CGFloat = {
@@ -1039,6 +1041,7 @@ struct MathAwareCoalescedTextView: View {
                 inlineMathImages = updated
             }
         }
+            }
     }
 }
 
@@ -1049,12 +1052,14 @@ struct MathAwareSelectableListView: View {
     let colorScheme: ColorScheme
 
     var body: some View {
+        WithPerceptionTracking {
         MathAwareCoalescedTextView(
             segments: [.list(items: items)],
             bodyScale: bodyScale,
             blockSpacing: 0,
             colorScheme: colorScheme
         )
+            }
     }
 }
 

@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 import WebKit
 
@@ -243,7 +244,7 @@ public enum SidecarURLBuilder {
 // MARK: - Native Loopback E2EE Sidecar Browser Sheet
 
 @MainActor
-@Observable
+@Perceptible
 private final class SidecarBrowserController: NSObject {
     let launch: SidecarPanelLaunch
 
@@ -525,6 +526,7 @@ public struct SidecarBrowserSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             VStack(spacing: 0) {
                 if controller.isLoading && controller.estimatedProgress < 0.99 {
@@ -626,7 +628,7 @@ public struct SidecarBrowserSheet: View {
                 }
             }
         }
-        .onChange(of: scenePhase) { _, newPhase in
+        .onChangeCompat(of: scenePhase) { _, newPhase in
             if newPhase == .active {
                 Task { await controller.startAndLoad(forceReload: false) }
             }
@@ -634,6 +636,7 @@ public struct SidecarBrowserSheet: View {
         .onDisappear {
             controller.stop()
         }
+            }
     }
 }
 
@@ -1429,7 +1432,7 @@ private final class WeakDevPreviewScriptMessageHandler: NSObject, WKScriptMessag
 }
 
 @MainActor
-@Observable
+@Perceptible
 private final class DevPreviewBrowserController: NSObject {
     let launch: DevPreviewLaunch
 
@@ -1862,6 +1865,7 @@ public struct DevPreviewSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             VStack(spacing: 0) {
                 if controller.isLoading && controller.estimatedProgress < 0.99 {
@@ -1987,7 +1991,7 @@ public struct DevPreviewSheet: View {
                 }
             }
         }
-        .onChange(of: scenePhase) { _, newPhase in
+        .onChangeCompat(of: scenePhase) { _, newPhase in
             if newPhase == .active {
                 Task { await controller.startAndLoad(forceReload: false) }
             }
@@ -1995,6 +1999,7 @@ public struct DevPreviewSheet: View {
         .onDisappear {
             controller.stop()
         }
+            }
     }
 
     @ViewBuilder

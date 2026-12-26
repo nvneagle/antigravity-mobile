@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// 语音连接失败后的提示气泡：给出三条自查建议，并允许一键让智能体排查。
 public struct VoiceTroubleshootBubbleView: View {
@@ -56,6 +57,7 @@ public struct VoiceTroubleshootBubbleView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let needsCompactScroll = (maxAvailableHeight ?? .infinity) < 440
         let compactMode = (maxAvailableHeight ?? .infinity) < 360
         VStack(alignment: .leading, spacing: compactMode ? 8 : 10) {
@@ -131,5 +133,6 @@ public struct VoiceTroubleshootBubbleView: View {
         )
         .padding(.horizontal, 12)
         .padding(.bottom, 6)
+            }
     }
 }

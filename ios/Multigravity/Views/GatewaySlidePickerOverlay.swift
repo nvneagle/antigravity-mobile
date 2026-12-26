@@ -1,9 +1,10 @@
 import AVFoundation
 import SwiftUI
+import Perception
 import UIKit
 
 @MainActor
-@Observable
+@Perceptible
 public final class GatewaySlidePickerState {
     public var isPresented: Bool = false
     public var isInteractiveTapMode: Bool = false
@@ -210,7 +211,7 @@ public final class GatewaySlidePickerState {
 }
 
 public struct GatewaySlidePickerOverlay: View {
-    @Bindable var state: GatewaySlidePickerState
+    @Perception.Bindable var state: GatewaySlidePickerState
     let onSelectProfile: (GatewayProfile) -> Void
     let onAddGateway: () -> Void
     let onRenameProfile: (GatewayProfile) -> Void
@@ -220,6 +221,7 @@ public struct GatewaySlidePickerOverlay: View {
     private var store: GatewayProfileStore { GatewayProfileStore.shared }
 
     public var body: some View {
+        WithPerceptionTracking {
         if state.isPresented {
             let profiles = store.profiles
             let rect = state.cardRect(profileCount: profiles.count)
@@ -253,6 +255,7 @@ public struct GatewaySlidePickerOverlay: View {
             .allowsHitTesting(state.isPresented)
             .zIndex(550)
         }
+            }
     }
 
     @ViewBuilder

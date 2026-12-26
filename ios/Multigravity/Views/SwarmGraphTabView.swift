@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 struct SwarmGraphTabView: View {
     let snapshot: SwarmSnapshot
@@ -102,6 +103,7 @@ struct SwarmGraphTabView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         let synth = SwarmHiveEngine.synthesize(snapshot)
         let replaySeq: Int? = replayIndex != nil ? (currentReplayMessage?.seq ?? 0) : nil
         let hiveModel = SwarmHiveEngine.buildHiveMap(snap: snapshot, synth: synth, replaySeq: replaySeq)
@@ -155,7 +157,7 @@ struct SwarmGraphTabView: View {
                 waitDashPhase = -8
             }
         }
-        .onChange(of: hiveModel.beamSeq) { _, newSeq in
+        .onChangeCompat(of: hiveModel.beamSeq) { _, newSeq in
             guard let seq = newSeq, seq != lastAnimatedBeamSeq else { return }
             lastAnimatedBeamSeq = seq
             beamProgress = 0
@@ -187,6 +189,7 @@ struct SwarmGraphTabView: View {
                 }
             }
         }
+            }
     }
 
     private func stepDelayMilliseconds(messages: [SwarmBoardMessage], nextIndex: Int) -> Double {

@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 extension AccountQuotaSheet {
     // MARK: - Threshold Auto-Switch (Collapsed by default, shown only when backup accounts exist)
@@ -205,6 +206,7 @@ struct WeeklyPaceDetailSheet: View {
     let item: WeeklyPaceDetailItem
     
     var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
@@ -282,6 +284,7 @@ struct WeeklyPaceDetailSheet: View {
             .navigationTitle(String(localized: "\(item.title) 消耗节奏"))
             .navigationBarTitleDisplayMode(.inline)
         }
+            }
     }
     
     private func detailRow(label: String, value: String, isPrimary: Bool = false, color: Color? = nil) -> some View {
@@ -465,7 +468,7 @@ extension AccountQuotaSheet {
                         }
                     }
                 }
-                .onChange(of: selectedChartType) { _, newValue in
+                .onChangeCompat(of: selectedChartType) { _, newValue in
                     if suppressNextChartPersist {
                         suppressNextChartPersist = false
                         return
@@ -696,6 +699,7 @@ struct ModelUsageBreakdownSheet: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 10) {
@@ -773,6 +777,7 @@ struct ModelUsageBreakdownSheet: View {
             .navigationTitle("模型用量明细")
             .navigationBarTitleDisplayMode(.inline)
         }
+            }
     }
 
     private func detailCell(_ label: String, _ value: String) -> some View {

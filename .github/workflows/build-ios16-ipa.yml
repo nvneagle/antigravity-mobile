@@ -1,0 +1,73 @@
+name: Build iOS 16.6 TrollStore IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/build-ios16-ipa.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Resolve Swift packages
+        run: |
+          xcodebuild \
+            -project ios/Multigravity.xcodeproj \
+            -scheme Multigravity \
+            -resolvePackageDependencies
+
+      - name: Build Multigravity (iOS 16.6 unsigned Release)
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project ios/Multigravity.xcodeproj \
+            -scheme Multigravity \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -skipMacroValidation \
+            -skipPackagePluginValidation \
+            SYMROOT="$RUNNER_TEMP/build" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package TrollStore IPA
+        run: |
+          set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/build/Release-iphoneos/Multigravity.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Multigravity.app not found at $APP_PATH"
+            find "$RUNNER_TEMP/build" -maxdepth 3
+            exit 1
+          fi
+
+          STAGE="$RUNNER_TEMP/ipa-stage"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE/Payload"
+          cp -R "$APP_PATH" "$STAGE/Payload/"
+
+          # Strip Watch companion app to keep TrollStore IPA smaller and cleaner (optional)
+          rm -rf "$STAGE/Payload/Multigravity.app/Watch"
+
+          cd "$STAGE"
+          zip -r -y "$RUNNER_TEMP/Multigravity-iOS16.ipa" Payload
+          ls -lh "$RUNNER_TEMP/Multigravity-iOS16.ipa"
+
+      - name: Upload Multigravity-iOS16.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: Multigravity-iOS16-IPA
+          path: ${{ runner.temp }}/Multigravity-iOS16.ipa
+          retention-days: 30

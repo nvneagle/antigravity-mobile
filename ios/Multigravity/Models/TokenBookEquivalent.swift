@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 
 /// 全球经典文学阶梯折算结果（用于新建对话启动台与 Token 历史看板双处联动）。
 public struct TokenBookEquivalent: Sendable, Equatable {
@@ -428,7 +428,7 @@ public struct TokenBookEquivalent: Sendable, Equatable {
 }
 
 /// 跨页面共享的 Token 历史轻量缓存（供新建对话启动台零闪烁读取，并由首页/配额弹窗同步写入）。
-@Observable
+@Perceptible
 @MainActor
 public final class TokenHistoryCache {
     public static let shared = TokenHistoryCache()

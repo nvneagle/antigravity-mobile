@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 // MARK: - Option C: Official 2.40.0 3D Banked Resets Vault Card
 
@@ -68,6 +69,7 @@ struct BankedResetsVaultSectionView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         let isDark = colorScheme == .dark
         VStack(alignment: .leading, spacing: 7) {
             ViewThatFits(in: .horizontal) {
@@ -232,9 +234,10 @@ struct BankedResetsVaultSectionView: View {
         .onAppear {
             triggerAutoOpenIfNeeded()
         }
-        .onChange(of: vaultKey) { _, _ in
+        .onChangeCompat(of: vaultKey) { _, _ in
             triggerAutoOpenIfNeeded()
         }
+            }
     }
 
     private func triggerAutoOpenIfNeeded() {

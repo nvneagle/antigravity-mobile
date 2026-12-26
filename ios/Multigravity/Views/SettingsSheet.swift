@@ -1,6 +1,7 @@
 import ActivityKit
 import AVFoundation
 import SwiftUI
+import Perception
 import UIKit
 import UserNotifications
 
@@ -124,6 +125,7 @@ public struct SettingsSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack(path: $navPath) {
             Form {
                 if !settingsSearchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -589,7 +591,7 @@ public struct SettingsSheet: View {
                         }
                     } else {
                         Toggle("推送通知", isOn: $settings.enablePushNotifications)
-                            .onChange(of: settings.enablePushNotifications) { _, enabled in
+                            .onChangeCompat(of: settings.enablePushNotifications) { _, enabled in
                                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                                 if enabled {
                                     pushManager.syncAllTokensIfPaired(force: true)
@@ -665,7 +667,7 @@ public struct SettingsSheet: View {
                         Text("深色").tag("dark")
                     }
                     .pickerStyle(.segmented)
-                    .onChange(of: settings.themeMode) { _, _ in
+                    .onChangeCompat(of: settings.themeMode) { _, _ in
                         settings.applyAppearance()
                         ActivityManager.shared.refreshActiveActivitiesForDisplayPreference()
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -677,7 +679,7 @@ public struct SettingsSheet: View {
                         }
                     }
                     .pickerStyle(.menu)
-                    .onChange(of: settings.fontSizeScale) { _, _ in
+                    .onChangeCompat(of: settings.fontSizeScale) { _, _ in
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     }
 
@@ -741,7 +743,7 @@ public struct SettingsSheet: View {
                             }
                         }
                         .tint(.indigo)
-                        .onChange(of: settings.tabletDesktopWorkbenchEnabled) { _, _ in
+                        .onChangeCompat(of: settings.tabletDesktopWorkbenchEnabled) { _, _ in
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         }
                     }
@@ -1028,7 +1030,7 @@ public struct SettingsSheet: View {
                 }
             }
         }
-        .onChange(of: settings.lanServerURL) { _, newValue in
+        .onChangeCompat(of: settings.lanServerURL) { _, newValue in
             guard openedProfileId == GatewayProfileStore.shared.activeProfileId else { return }
             if normalizeURLString(lanAddress) == initialLanAddress {
                 let updated = newValue ?? ""
@@ -1036,7 +1038,7 @@ public struct SettingsSheet: View {
                 initialLanAddress = normalizeURLString(updated)
             }
         }
-        .onChange(of: settings.customServerURL) { _, newValue in
+        .onChangeCompat(of: settings.customServerURL) { _, newValue in
             guard openedProfileId == GatewayProfileStore.shared.activeProfileId else { return }
             if normalizeURLString(customAddress) == initialCustomAddress {
                 let updated = newValue ?? ""
@@ -1075,7 +1077,7 @@ public struct SettingsSheet: View {
         .task {
             DiagnosticLogStore.shared.setCurrentScreen("Settings")
             // Let the sheet presentation transition and any dismissing split-search keyboard settle
-            // before mutating `@Observable` singletons read by `SettingsSheet`'s `NavigationStack`
+            // before mutating `@Perceptible` singletons read by `SettingsSheet`'s `NavigationStack`
             // and the parent `ConversationListView` (prevents NavigationRequestObserver re-entrancy).
             try? await Task.sleep(nanoseconds: 380_000_000)
             guard !Task.isCancelled else { return }
@@ -1269,6 +1271,7 @@ public struct SettingsSheet: View {
         .sheet(isPresented: $showTipJarSheet) {
             TipJarSheet()
         }
+            }
     }
 
     private static func normalizeURLString(_ raw: String) -> String {
@@ -1700,7 +1703,7 @@ extension SettingsSheet {
                             Text("桌面工作台视图")
                                 .font(.body)
                         }
-                        .onChange(of: settings.tabletDesktopWorkbenchEnabled) { _, _ in
+                        .onChangeCompat(of: settings.tabletDesktopWorkbenchEnabled) { _, _ in
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         }
                     case "homeList":

@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import Perception
 import UIKit
 import PhotosUI
 import AVFoundation
@@ -219,6 +220,7 @@ struct ContextRingCapsuleView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Button(action: onTap) {
             HStack(spacing: 4) {
                 ZStack {
@@ -274,6 +276,7 @@ struct ContextRingCapsuleView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(String(localized: "上下文占用 \(Int(clampedPct))%，点击查看详情与压缩", locale: AppUILanguage.westernDigitLocale))
+            }
     }
 }
 
@@ -288,12 +291,14 @@ public struct CompactChevronsIcon: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         VStack(spacing: 1.5) {
             Image(systemName: "chevron.down")
                 .font(.system(size: size, weight: weight))
             Image(systemName: "chevron.up")
                 .font(.system(size: size, weight: weight))
         }
+            }
     }
 }
 
@@ -500,6 +505,7 @@ struct ContextAuditSheetView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 16) {
                 HStack {
@@ -817,6 +823,7 @@ struct ContextAuditSheetView: View {
         .background(Color(uiColor: .systemGroupedBackground))
         .presentationDetents([.height(collapsedDetentHeight), .large], selection: $selectedDetent)
         .presentationDragIndicator(.visible)
+            }
     }
 
     private static func breakdownColor(for key: String) -> Color {
@@ -898,6 +905,7 @@ struct ChatTopBarOverviewLabelView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        WithPerceptionTracking {
         if showCompactLiveBadge {
             let tint: Color = isTurboPermission ? .orange : .green
             let contentColor: Color = isTurboPermission ? .orange : .primary
@@ -943,6 +951,7 @@ struct ChatTopBarOverviewLabelView: View {
                 }
             }
         }
+            }
     }
 }
 
@@ -1067,6 +1076,7 @@ struct ChatToolbarPrincipalView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         // Bound both `idealWidth` (`.unspecified`) and `maxWidth` to the actual available slot
         // between leading/trailing bar items: on iOS 26/27, UIKit can re-measure `UIKitBarItemHost`
         // at its `idealWidth` without clamping (after cancelled swipe-back, foreground resume, or
@@ -1076,6 +1086,7 @@ struct ChatToolbarPrincipalView: View {
             principalContent
         }
         .clipped()
+            }
     }
 
     @ViewBuilder

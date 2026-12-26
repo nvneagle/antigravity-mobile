@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 public struct VoiceCallCardView: View {
     var voiceCall: VoiceCallManager
@@ -44,6 +45,7 @@ public struct VoiceCallCardView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 7) {
             if !effectiveTranscriptText.isEmpty {
                 HStack(alignment: .top, spacing: 6) {
@@ -223,6 +225,7 @@ public struct VoiceCallCardView: View {
         }
         .padding(.bottom, 6)
         .animation(.spring(response: 0.25, dampingFraction: 0.82), value: effectiveTranscriptText.isEmpty)
+            }
     }
 
     private func selectNextSessionVoice(_ option: String) {

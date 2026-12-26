@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 // MARK: - Artifact Preview Card (Markdown 一键预览卡片)
 
@@ -34,6 +35,7 @@ public struct ArtifactPreviewCardView: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         Button {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             if let url = URL(string: artifact.uri) {
@@ -114,6 +116,7 @@ public struct ArtifactPreviewCardView: View {
                 translatedSummary = trSummary
             }
         }
+            }
     }
 }
 

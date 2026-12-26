@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 public struct AudioRecordingCardView: View {
     var recorder: AudioRecorderManager
@@ -19,6 +20,7 @@ public struct AudioRecordingCardView: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         HStack(spacing: 10) {
             // Recording status & timer
             HStack(spacing: 6) {
@@ -119,6 +121,7 @@ public struct AudioRecordingCardView: View {
         )
         .padding(.horizontal, 12)
         .padding(.bottom, 6)
+            }
     }
     
     private func formatDuration(_ duration: TimeInterval) -> String {

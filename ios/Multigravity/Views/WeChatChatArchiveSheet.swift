@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import AVKit
 
 public struct WeChatChatArchiveSheet: View {
@@ -112,6 +113,7 @@ public struct WeChatChatArchiveSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         GeometryReader { geo in
             let screenWidth = max(1, geo.size.width)
             let swipeProgress = min(1, max(0, edgeSwipeOffset / screenWidth))
@@ -246,6 +248,7 @@ public struct WeChatChatArchiveSheet: View {
         .onDisappear {
             onDismiss()
         }
+            }
     }
 
     private func edgeSwipeBackGesture(screenWidth: CGFloat) -> some Gesture {
@@ -811,6 +814,7 @@ private struct WeChatCachedImageView: View {
     private var taskKey: String { "\(uri)|\(entry)|\(refreshToken)" }
 
     var body: some View {
+        WithPerceptionTracking {
         Group {
             if let image {
                 Image(uiImage: image)
@@ -841,6 +845,7 @@ private struct WeChatCachedImageView: View {
         .task(id: taskKey) {
             await loadImage()
         }
+            }
     }
 
     private func loadImage() async {
@@ -925,6 +930,7 @@ private struct WeChatCachedVideoThumbView: View {
     private var taskKey: String { "\(uri)|\(entry)|thumb|\(refreshToken)" }
 
     var body: some View {
+        WithPerceptionTracking {
         Group {
             if let image {
                 Image(uiImage: image)
@@ -937,6 +943,7 @@ private struct WeChatCachedVideoThumbView: View {
         .task(id: taskKey) {
             await loadThumb()
         }
+            }
     }
 
     private func loadThumb() async {
@@ -983,6 +990,7 @@ private struct WeChatVideoPlayerOverlay: View {
     @State private var player: AVPlayer? = nil
 
     var body: some View {
+        WithPerceptionTracking {
         ZStack(alignment: .topLeading) {
             Color.black.ignoresSafeArea()
             if let player {
@@ -1015,6 +1023,7 @@ private struct WeChatVideoPlayerOverlay: View {
             player?.pause()
             player = nil
         }
+            }
     }
 }
 

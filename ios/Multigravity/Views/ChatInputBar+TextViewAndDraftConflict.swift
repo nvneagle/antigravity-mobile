@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import PhotosUI
 import AVFoundation
 import CryptoKit
@@ -787,6 +788,7 @@ struct DraftConflictBannerHost: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Group {
             if let conflict = activeConflict {
                 let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -906,5 +908,6 @@ struct DraftConflictBannerHost: View {
             }
         }
         .animation(.spring(response: 0.28, dampingFraction: 0.86), value: activeConflict?.id)
+            }
     }
 }

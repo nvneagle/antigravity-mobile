@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 private struct CurrentCascadeIdKey: EnvironmentKey {
     static let defaultValue: String? = nil
@@ -299,6 +300,7 @@ public struct MarkdownContentView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let activeFontScale = fontScale
         let bodyScale = activeFontScale.bodyScale * markdownFontScaleMultiplier
         let codeScale = activeFontScale.codeScale * markdownFontScaleMultiplier
@@ -335,6 +337,7 @@ public struct MarkdownContentView: View {
             parentOpenURL(url)
             return .handled
         })
+            }
     }
 
     @ViewBuilder
@@ -527,11 +530,13 @@ private struct ChatMediaMarker: View {
     @Environment(\.isShareExport) private var isShareExport
 
     var body: some View {
+        WithPerceptionTracking {
         if let row, !isShareExport {
             // Block ordinals can repeat between inline thinking and the answer.
             // Bookmarks are process-local and need not retain URLs or large bodies.
             ChatMediaFrameProbe(row: row, blockID: "\(id):\(source.hashValue)")
         }
+            }
     }
 }
 
@@ -568,7 +573,9 @@ private struct EquatableMarkdownBlock<Content: View>: View, Equatable {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         content()
+            }
     }
 }
 
@@ -808,6 +815,7 @@ private struct PluginCardBlockView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Image(systemName: "puzzlepiece.extension.fill")
@@ -854,6 +862,7 @@ private struct PluginCardBlockView: View {
                 }
             )
         }
+            }
     }
 
     @ViewBuilder
@@ -1094,6 +1103,7 @@ private struct AutomationCardBlockView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Image(systemName: "clock.badge.checkmark")
@@ -1193,6 +1203,7 @@ private struct AutomationCardBlockView: View {
                 }
             }
         }
+            }
     }
 
     private func metaChip(_ text: String, monospaced: Bool) -> some View {

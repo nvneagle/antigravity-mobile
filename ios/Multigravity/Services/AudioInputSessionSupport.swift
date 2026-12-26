@@ -98,8 +98,8 @@ nonisolated extension AVAudioSession {
         let availIns = (availableInputs ?? []).map { "\($0.portType.rawValue)(\($0.portName))" }.joined(separator: ",")
         let outStr = outputFormat.map { "\(Int($0.sampleRate))Hz/\($0.channelCount)ch" } ?? "nil"
         let inStr = inputFormat.map { "\(Int($0.sampleRate))Hz/\($0.channelCount)ch" } ?? "nil"
-        let perm = AVAudioApplication.shared.recordPermission.rawValue
-        let muted = AVAudioApplication.shared.isInputMuted
+        let perm = AudioApplicationCompat.recordPermissionRawValue
+        let muted = AudioApplicationCompat.isInputMuted
         return "cat=\(category.rawValue) mode=\(mode.rawValue) avail=\(isInputAvailable) sr=\(Int(sampleRate)) inCh=\(inputNumberOfChannels) routeIn=[\(routeIns)] availIn=[\(availIns)] outFmt=\(outStr) inFmt=\(inStr) perm=\(perm) appMuted=\(muted)"
     }
 }

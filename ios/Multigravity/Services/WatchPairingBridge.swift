@@ -1,12 +1,12 @@
 import Foundation
-import Observation
+import Perception
 #if canImport(WatchConnectivity)
 import WatchConnectivity
 #endif
 
 /// Bridges Apple Watch independent pairing handoff and Watch -> iPhone review deep links
 /// via WatchConnectivity without ever consuming the desktop pairing code on the iPhone.
-@Observable
+@Perceptible
 @MainActor
 public final class WatchPairingBridge: NSObject {
     public static let shared = WatchPairingBridge()

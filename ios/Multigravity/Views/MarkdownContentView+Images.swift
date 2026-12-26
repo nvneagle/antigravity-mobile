@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import AVFoundation
 import ImageIO
 
@@ -246,6 +247,7 @@ struct GatewayAsyncThumbnailView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Group {
             if let img = loadedImage {
                 Image(uiImage: img)
@@ -292,6 +294,7 @@ struct GatewayAsyncThumbnailView: View {
                 didFail = true
             }
         }
+            }
     }
 }
 
@@ -339,6 +342,7 @@ struct CachedMarkdownAsyncImageView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Group {
             if let uiImage {
                 Button {
@@ -380,6 +384,7 @@ struct CachedMarkdownAsyncImageView: View {
         .onDisappear {
             freezeToken.cancel()
         }
+            }
     }
 
     private func commitLoadedImage(_ image: UIImage) {
@@ -476,6 +481,7 @@ public struct MarkdownVideoPreviewCard: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         Button {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             openURL(url)
@@ -602,6 +608,7 @@ public struct MarkdownVideoPreviewCard: View {
         .task(id: url) {
             await loadThumbnailAndDuration()
         }
+            }
     }
     
     private func loadThumbnailAndDuration() async {
@@ -734,6 +741,7 @@ struct ExportAwareHorizontalScroll<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
+        WithPerceptionTracking {
         if isShareExport {
             content()
         } else {
@@ -741,6 +749,7 @@ struct ExportAwareHorizontalScroll<Content: View>: View {
                 content()
             }
         }
+            }
     }
 }
 

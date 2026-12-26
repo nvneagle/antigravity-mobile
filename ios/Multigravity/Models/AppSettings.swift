@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 import os
 import SwiftUI
 import UIKit
@@ -130,7 +130,7 @@ extension Notification.Name {
     public static let conversationSortOrderChanged = Notification.Name("antigravity.conversation_sort_order_changed")
 }
 
-@Observable
+@Perceptible
 public final class AppSettings {
     public static let shared = AppSettings()
     

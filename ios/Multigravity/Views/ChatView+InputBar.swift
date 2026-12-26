@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import PhotosUI
 import AVFoundation
 import CryptoKit
@@ -64,7 +65,7 @@ final class DraftImageThumbnailCache: @unchecked Sendable {
 /// 避免 `isInputExpanded` 变化触发整个 `ChatView.body` 与消息列表重绘，
 /// 并把 `UITextView` First Responder / 第三方输入法 XPC 会话切换延后到滑入动画落位之后，彻底消除展开/收起掉帧。
 @MainActor
-@Observable
+@Perceptible
 final class ChatExpandedComposerState {
     /// 浮层是否已挂载到视图树（无动画切换，先离屏构建 UITextView，再启动 GPU 位移）
     var isMounted: Bool = false
@@ -102,7 +103,7 @@ final class ChatExpandedComposerState {
                 guard let self, self.transitionGeneration == gen, !Task.isCancelled else { return }
             }
             guard let self, self.transitionGeneration == gen, !Task.isCancelled else { return }
-            withAnimation(.snappy(duration: 0.24, extraBounce: 0)) {
+            withAnimation(.snappyCompat(duration: 0.24, extraBounce: 0)) {
                 self.isVisualPresented = true
             }
             try? await Task.sleep(nanoseconds: 230_000_000)
@@ -151,10 +152,12 @@ struct ChatHideWhenComposerExpanded<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
+        WithPerceptionTracking {
         let hidden = expandedComposerState.isExpanded
         content()
             .opacity(hidden ? 0 : 1)
             .allowsHitTesting(!hidden)
+            }
     }
 }
 
@@ -170,6 +173,7 @@ struct ChatSwipeBackHost: View {
     let onRequestSafePop: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         SwipeBackEnabler(
             isDisabled: expandedComposerState.isExpanded
                 || modelPickerState.isPresented
@@ -180,12 +184,13 @@ struct ChatSwipeBackHost: View {
             onPushTransitionComplete: onPushTransitionComplete,
             onRequestSafePop: onRequestSafePop
         )
+            }
     }
 }
 
 extension ChatView {
     /// 悬浮在输入栏顶部横线上方、覆盖在会话界面底部的斜杠命令/技能选择气泡弹窗
-    /// 独立为子 View 以隔离 viewModel.inputText 的 @Observable 订阅，避免每次按键重绘整个 ChatView.body 与历史消息列表
+    /// 独立为子 View 以隔离 viewModel.inputText 的 @Perceptible 订阅，避免每次按键重绘整个 ChatView.body 与历史消息列表
     @ViewBuilder
     var floatingSlashCommandPopup: some View {
         ChatFloatingSlashPopupHost(
@@ -264,7 +269,7 @@ extension ChatView {
             viewModel.errorMessage = String(localized: "无法构建语音识别连接")
             return
         }
-        switch AVAudioApplication.shared.recordPermission {
+        switch AudioApplicationCompat.recordPermission {
         case .granted:
             dictationManager.start(
                 cascadeId: viewModel.cascadeId,
@@ -281,7 +286,7 @@ extension ChatView {
                 }
             )
         case .undetermined:
-            AVAudioApplication.requestRecordPermission { granted in
+            AudioApplicationCompat.requestRecordPermission { granted in
                 DispatchQueue.main.async {
                     if !granted {
                         showMicrophonePermissionAlert = true
@@ -290,21 +295,6 @@ extension ChatView {
             }
         case .denied:
             showMicrophonePermissionAlert = true
-        @unknown default:
-            dictationManager.start(
-                cascadeId: viewModel.cascadeId,
-                baseURL: gwUrl,
-                initialText: viewModel.inputText,
-                triggerSource: source,
-                isHoldToTalk: isHoldToTalk,
-                readCurrentText: { viewModel.inputText },
-                onTranscriptUpdate: { fullText in
-                    viewModel.inputText = fullText
-                },
-                onError: { err in
-                    viewModel.errorMessage = err
-                }
-            )
         }
     }
 

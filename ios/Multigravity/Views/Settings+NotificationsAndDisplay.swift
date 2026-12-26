@@ -1,6 +1,7 @@
 import ActivityKit
 import AVFoundation
 import SwiftUI
+import Perception
 import UIKit
 import UserNotifications
 
@@ -121,6 +122,7 @@ struct NotificationAlertsSettingsView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Form {
             Section(
                 header: Text("任务与会话提醒"),
@@ -351,6 +353,7 @@ struct NotificationAlertsSettingsView: View {
             async let channelsRefresh: Void = pushChannelsStore.refreshIfNeeded()
             _ = await (prefsRefresh, channelsRefresh)
         }
+            }
     }
 
     private func alertToggleRow(title: String, subtitle: String, key: String, isOn: Bool) -> some View {
@@ -478,6 +481,7 @@ struct DesktopApprovalStrategySettingsView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Form {
             Section(
                 header: Text(String(localized: "延时补推间隔")),
@@ -529,6 +533,7 @@ struct DesktopApprovalStrategySettingsView: View {
         }
         .navigationTitle(String(localized: "在席待审批"))
         .navigationBarTitleDisplayMode(.inline)
+            }
     }
 }
 
@@ -574,6 +579,7 @@ struct SystemSettingsRedirectRow: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Button {
             if let url = URL(string: UIApplication.openSettingsURLString) {
                 UIApplication.shared.open(url)
@@ -604,6 +610,7 @@ struct SystemSettingsRedirectRow: View {
             }
             .contentShape(Rectangle())
         }
+            }
     }
 }
 
@@ -612,6 +619,7 @@ struct LiveActivitySettingsView: View {
     @State private var pushManager = PushNotificationManager.shared
 
     var body: some View {
+        WithPerceptionTracking {
         let isSystemDisabled = PushPermissionSyncPolicy.shouldShowLiveActivitySystemSettingsPrompt(
             isDemoMode: settings.isDemoMode,
             systemEnabled: pushManager.liveActivityAuthorizationEnabled
@@ -629,7 +637,7 @@ struct LiveActivitySettingsView: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.84)
                     }
-                    .onChange(of: settings.enableLiveActivities) { _, enabled in
+                    .onChangeCompat(of: settings.enableLiveActivities) { _, enabled in
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         if enabled {
                             pushManager.syncAllTokensIfPaired(force: true)
@@ -667,7 +675,7 @@ struct LiveActivitySettingsView: View {
                         }
                         .pickerStyle(.segmented)
                         .labelsHidden()
-                        .onChange(of: settings.liveActivitySummaryVisibility) { _, _ in
+                        .onChangeCompat(of: settings.liveActivitySummaryVisibility) { _, _ in
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
                             ActivityManager.shared.refreshActiveActivitiesForDisplayPreference()
                         }
@@ -682,7 +690,7 @@ struct LiveActivitySettingsView: View {
                     Toggle(isOn: $settings.liveActivityShowStopButton) {
                         Text("显示停止按钮")
                     }
-                    .onChange(of: settings.liveActivityShowStopButton) { _, _ in
+                    .onChangeCompat(of: settings.liveActivityShowStopButton) { _, _ in
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         ActivityManager.shared.refreshActiveActivitiesForDisplayPreference()
                     }
@@ -701,7 +709,7 @@ struct LiveActivitySettingsView: View {
                             }
                         }
                     }
-                    .onChange(of: settings.liveActivityShowApprovalButtons) { _, _ in
+                    .onChangeCompat(of: settings.liveActivityShowApprovalButtons) { _, _ in
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         ActivityManager.shared.refreshActiveActivitiesForDisplayPreference()
                     }
@@ -716,6 +724,7 @@ struct LiveActivitySettingsView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             ActivityManager.shared.reconcileActiveActivities()
         }
+            }
     }
 }
 
@@ -726,6 +735,7 @@ struct NotificationSoundSettingsView: View {
     @State private var pushManager = PushNotificationManager.shared
 
     var body: some View {
+        WithPerceptionTracking {
         Form {
             Section(
                 header: Text("任务完成"),
@@ -790,6 +800,7 @@ struct NotificationSoundSettingsView: View {
         }
         .navigationTitle("通知提示音")
         .navigationBarTitleDisplayMode(.inline)
+            }
     }
 
     @ViewBuilder
@@ -883,6 +894,7 @@ struct FilesAndStorageSettingsView: View {
     private static let uploadPresetMBs = [64, 200, 500, 1024, 2048]
 
     var body: some View {
+        WithPerceptionTracking {
         Form {
             if settings.isPaired && !settings.isDemoMode {
                 Section(
@@ -896,7 +908,7 @@ struct FilesAndStorageSettingsView: View {
                         Text("200 MB (仅局域网)").tag(200)
                         Text("500 MB (仅局域网)").tag(500)
                     }
-                    .onChange(of: maxPreviewMB) { _, newValue in
+                    .onChangeCompat(of: maxPreviewMB) { _, newValue in
                         guard let gwUrl = settings.gatewayURL else { return }
                         Task {
                             if let updated = try? await APIClient.shared.updateFileTransferLimits(maxPreviewMB: newValue, baseURL: gwUrl) {
@@ -917,7 +929,7 @@ struct FilesAndStorageSettingsView: View {
                         Text("2 GB (仅局域网)").tag(2048)
                         Text("不限制 (仅局域网)").tag(0)
                     }
-                    .onChange(of: maxDownloadMB) { _, newValue in
+                    .onChangeCompat(of: maxDownloadMB) { _, newValue in
                         guard let gwUrl = settings.gatewayURL else { return }
                         Task {
                             if let updated = try? await APIClient.shared.updateFileTransferLimits(maxDownloadMB: newValue, baseURL: gwUrl) {
@@ -940,7 +952,7 @@ struct FilesAndStorageSettingsView: View {
                         Text("1 GB (仅局域网)").tag(1024)
                         Text("2 GB (仅局域网)").tag(2048)
                     }
-                    .onChange(of: maxUploadMB) { _, newValue in
+                    .onChangeCompat(of: maxUploadMB) { _, newValue in
                         ShareExtensionHandoff.saveConfiguredMaxUploadMB(newValue)
                         guard let gwUrl = settings.gatewayURL else { return }
                         Task {
@@ -998,6 +1010,7 @@ struct FilesAndStorageSettingsView: View {
             }.value
             localCacheBytes = bytes
         }
+            }
     }
 }
 
@@ -1007,6 +1020,7 @@ struct HomeListSettingsView: View {
     @State private var settings = AppSettings.shared
 
     var body: some View {
+        WithPerceptionTracking {
         Form {
             Section("标题与配额") {
                 settingsDisplayToggle(
@@ -1087,6 +1101,7 @@ struct HomeListSettingsView: View {
         }
         .navigationTitle("首页界面")
         .navigationBarTitleDisplayMode(.inline)
+            }
     }
 }
 
@@ -1104,6 +1119,7 @@ struct QuickNewChatTargetSettingsView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Form {
             Section(
                 header: Text("快捷新建方式"),
@@ -1205,6 +1221,7 @@ struct QuickNewChatTargetSettingsView: View {
         .task {
             await refreshProjects()
         }
+            }
     }
 
     private func modeRow(
@@ -1278,6 +1295,7 @@ struct ChatInterfaceSettingsView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Form {
             Section(
                 header: Text("任务辅助"),
@@ -1289,7 +1307,7 @@ struct ChatInterfaceSettingsView: View {
                     Text("底部任务栏").tag(TaskAssistMode.bottomBar)
                 }
                 .pickerStyle(.segmented)
-                .onChange(of: settings.taskAssistMode) { _, _ in
+                .onChangeCompat(of: settings.taskAssistMode) { _, _ in
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 }
             }
@@ -1332,7 +1350,7 @@ struct ChatInterfaceSettingsView: View {
                         .contentShape(Rectangle())
                     }
                     .accessibilityIdentifier("mgy.userBubbleStyleMenu")
-                    .onChange(of: settings.userBubbleStyle) { _, _ in
+                    .onChangeCompat(of: settings.userBubbleStyle) { _, _ in
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     }
                 }
@@ -1389,7 +1407,7 @@ struct ChatInterfaceSettingsView: View {
                         .labelsHidden()
                     }
                 }
-                .onChange(of: settings.modelPickerQuotaWeekly) { _, _ in
+                .onChangeCompat(of: settings.modelPickerQuotaWeekly) { _, _ in
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 }
                 .disabled(!settings.modelPickerQuotaEnabled)
@@ -1398,6 +1416,7 @@ struct ChatInterfaceSettingsView: View {
         }
         .navigationTitle("对话界面")
         .navigationBarTitleDisplayMode(.inline)
+            }
     }
 }
 
@@ -1511,6 +1530,7 @@ struct InputInteractionSettingsView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Form {
             Section("输入栏") {
                 settingsDisplayToggle(
@@ -1692,6 +1712,7 @@ struct InputInteractionSettingsView: View {
                 }
             }
         }
+            }
     }
 
     private func selectVoiceName(_ option: String) {

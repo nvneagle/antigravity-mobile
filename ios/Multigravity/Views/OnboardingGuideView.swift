@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 public struct OnboardingGuideView: View {
     public var onScanTapped: () -> Void
@@ -59,6 +60,7 @@ public struct OnboardingGuideView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         ZStack {
             Color(uiColor: .systemBackground)
                 .ignoresSafeArea()
@@ -289,6 +291,7 @@ public struct OnboardingGuideView: View {
         .onAppear {
             DiagnosticLogStore.shared.setCurrentScreen("Onboarding")
         }
+            }
     }
 
     private var logoBadge: some View {
@@ -588,6 +591,7 @@ public struct DesktopGatewaySetupSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {
@@ -856,6 +860,7 @@ public struct DesktopGatewaySetupSheet: View {
         .presentationDetents(showAIPromptSection ? [.fraction(0.80), .large] : [.fraction(0.56), .large])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(26)
+            }
     }
 }
 
@@ -869,6 +874,7 @@ public struct WindowsLogoView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let gap: CGFloat = max(1.2, size * 0.14)
         let blockSize: CGFloat = (size - gap) / 2
         let cornerRadius: CGFloat = max(0.6, size * 0.08)
@@ -893,6 +899,7 @@ public struct WindowsLogoView: View {
             }
         }
         .frame(width: size, height: size)
+            }
     }
 }
 
@@ -906,11 +913,13 @@ public struct LinuxLogoView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         Image("LinuxLogo")
             .renderingMode(.template)
             .resizable()
             .aspectRatio(contentMode: .fit)
             .foregroundColor(color ?? .secondary)
             .frame(width: size, height: size)
+            }
     }
 }

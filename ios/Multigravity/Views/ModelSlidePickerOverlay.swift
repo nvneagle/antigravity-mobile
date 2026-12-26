@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 public struct ModelPickerRow: Identifiable, Equatable {
@@ -14,13 +15,13 @@ public struct ModelPickerRow: Identifiable, Equatable {
 }
 
 @MainActor
-@Observable
+@Perceptible
 public final class ModelSlidePickerState {
     public var isPresented: Bool = false
     public var isInteractiveTapMode: Bool = false
     public var anchorRect: CGRect = .zero
-    @ObservationIgnored public weak var rootCoordinateView: UIView?
-    @ObservationIgnored public weak var anchorView: UIView?
+    @PerceptionIgnored public weak var rootCoordinateView: UIView?
+    @PerceptionIgnored public weak var anchorView: UIView?
     public var containerSize: CGSize = .zero
     public var providerKind: ModelProviderKind = .gemini
     public var rows: [ModelPickerRow] = []
@@ -408,7 +409,7 @@ public final class ModelSlidePickerState {
 
 /// 模型选择器行内余量的只读缓存：由首页额度拉取（`publishQuotaToWidget`）同步当前账号额度，零额外请求。
 @MainActor
-@Observable
+@Perceptible
 public final class ModelPickerQuotaCache {
     public static let shared = ModelPickerQuotaCache()
     public var account: CockpitAccountQuota? = nil
@@ -524,7 +525,7 @@ public extension ModelProviderKind {
 public struct ModelSlidePickerOverlay: View {
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.scenePhase) private var scenePhase
-    @Bindable var state: ModelSlidePickerState
+    @Perception.Bindable var state: ModelSlidePickerState
     var isRunning: Bool = false
     let onSelectModel: (String) -> Void
 
@@ -539,6 +540,7 @@ public struct ModelSlidePickerOverlay: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         if state.isPresented {
             ZStack(alignment: .topLeading) {
                 // Keep ZStack origin aligned 1:1 with "chatRoot" (without expanding into safe areas)
@@ -609,6 +611,7 @@ public struct ModelSlidePickerOverlay: View {
                 }
             }
         }
+            }
     }
 
     private func refreshQuotaOnce() async {
@@ -875,7 +878,7 @@ public struct ModelSwitchChipButton: View {
     let providerKind: ModelProviderKind
     let activeModelID: String
     var isAnimating: Bool = false
-    @Bindable var pickerState: ModelSlidePickerState
+    @Perception.Bindable var pickerState: ModelSlidePickerState
     let onToggle: () -> Void
     let onSelectModel: (String) -> Void
     var onChipInteracted: (() -> Void)? = nil
@@ -932,6 +935,7 @@ public struct ModelSwitchChipButton: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let isDark = colorScheme == .dark
         let xhighStyle = XHighChipBorderStyle.forProvider(providerKind)
         let isXHigh = isXHighActive
@@ -1019,6 +1023,7 @@ public struct ModelSwitchChipButton: View {
                 )
             }
             .accessibilityLabel("切换模型，当前 \(displayName)，长按上滑选择模型与思考强度")
+            }
     }
 
     @ViewBuilder

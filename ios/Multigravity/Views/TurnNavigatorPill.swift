@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// 聊天顶部工具栏的微型轮次导轨胶囊（点击唤起大纲抽屉）
 public struct TurnNavigatorPill: View {
@@ -20,6 +21,7 @@ public struct TurnNavigatorPill: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         Button(action: {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             action()
@@ -47,5 +49,6 @@ public struct TurnNavigatorPill: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("当前第 \(currentTurnIndex) 轮，共 \(totalTurns) 轮，点击展开对话大纲")
+            }
     }
 }

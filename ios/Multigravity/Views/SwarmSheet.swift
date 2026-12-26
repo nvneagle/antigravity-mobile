@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 public struct SwarmSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -62,6 +63,7 @@ public struct SwarmSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         VStack(spacing: 0) {
             swarmHeader
             swarmTabBar
@@ -114,7 +116,7 @@ public struct SwarmSheet: View {
             }
         }
         .animation(.easeInOut(duration: 0.2), value: toastMessage)
-        .onChange(of: aiAssist.prefs.swarmTranslateEnabled) { _, _ in
+        .onChangeCompat(of: aiAssist.prefs.swarmTranslateEnabled) { _, _ in
             lastETag = nil
             Task { await loadSnapshot(silent: false) }
         }
@@ -129,6 +131,7 @@ public struct SwarmSheet: View {
                 await loadSnapshot(silent: true)
             }
         }
+            }
     }
 
     // MARK: - Header & Desktop-Style Underline Tab Bar (No Top-Right "完成")
@@ -1778,6 +1781,7 @@ private struct SwarmBoardScrollContent<RowContent: View>: View {
     private let bottomAnchorID = "SWARM_BOARD_BOTTOM"
 
     var body: some View {
+        WithPerceptionTracking {
         ScrollViewReader { proxy in
             ZStack(alignment: .bottomTrailing) {
                 applyBoardScrollTracking(
@@ -1873,6 +1877,7 @@ private struct SwarmBoardScrollContent<RowContent: View>: View {
                 scrollToBottomTask = nil
             }
         }
+            }
     }
 
     @ViewBuilder
@@ -1920,7 +1925,7 @@ private struct SwarmBoardScrollContent<RowContent: View>: View {
                         }
                     }
                 }
-                .onChange(of: filtered.count) { _, count in
+                .onChangeCompat(of: filtered.count) { _, count in
                     if count == 0 && showScrollToBottom {
                         showScrollToBottom = false
                     } else if count > 0 && !isBottomAnchorVisible && !showScrollToBottom {
@@ -1961,6 +1966,7 @@ private struct OverviewTaskIndicator: View {
     @State private var spinning: Bool = false
 
     var body: some View {
+        WithPerceptionTracking {
         switch state {
         case .done:
             ZStack {
@@ -1991,6 +1997,7 @@ private struct OverviewTaskIndicator: View {
                 .stroke(SwarmTheme.faint, style: StrokeStyle(lineWidth: 1.4, dash: [2.5, 2.5]))
                 .frame(width: 14, height: 14)
         }
+            }
     }
 }
 
@@ -2001,6 +2008,7 @@ private struct OverviewProgressRingView: View {
     let total: Int
 
     var body: some View {
+        WithPerceptionTracking {
         if total > 0 && done == total {
             ZStack {
                 Circle()
@@ -2039,6 +2047,7 @@ private struct OverviewProgressRingView: View {
             }
             .frame(width: 18, height: 18)
         }
+            }
     }
 }
 
@@ -2049,6 +2058,7 @@ private struct OverviewMiniSegmentedBar: View {
     let queued: Int
 
     var body: some View {
+        WithPerceptionTracking {
         let total = max(1, done + running + blocked + queued)
         GeometryReader { geo in
             let w = geo.size.width
@@ -2078,5 +2088,6 @@ private struct OverviewMiniSegmentedBar: View {
         .frame(width: 28, height: 4.5)
         .background(SwarmTheme.fieldBg)
         .clipShape(Capsule())
+            }
     }
 }

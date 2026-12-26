@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 public struct AccountQuotaSheet: View {
     @Environment(\.dismiss) var dismiss
@@ -228,6 +229,7 @@ public struct AccountQuotaSheet: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             VStack(spacing: 0) {
                 Picker("视图模式", selection: $selectedTab) {
@@ -476,7 +478,7 @@ public struct AccountQuotaSheet: View {
                     }
                 }
             }
-            .onChange(of: scenePhase) { _, newPhase in
+            .onChangeCompat(of: scenePhase) { _, newPhase in
                 if newPhase == .active && selectedTab == 1 {
                     Task { await onLoadTokenHistory?(false) }
                 }
@@ -558,6 +560,7 @@ public struct AccountQuotaSheet: View {
                 }
             }
         }
+            }
     }
     
     static func stripRedundantAlertTitlePrefix(_ message: String, title: String) -> String {

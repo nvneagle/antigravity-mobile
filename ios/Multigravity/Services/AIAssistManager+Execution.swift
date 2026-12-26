@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-import Observation
+import Perception
 
 extension AIAssistManager {
     static func looksLikeBareCodeToken(_ t: String) -> Bool {

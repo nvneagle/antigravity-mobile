@@ -1,6 +1,6 @@
 import AVFoundation
 import Foundation
-import Observation
+import Perception
 import os
 #if canImport(UIKit)
 import UIKit
@@ -239,7 +239,7 @@ private nonisolated final class DictationAudioRuntime: @unchecked Sendable {
         let onFailure: @Sendable (String) -> Void
 
         func resolvedMicUnavailableError() -> String {
-            let isGranted = (AVAudioApplication.shared.recordPermission == .granted)
+            let isGranted = (AudioApplicationCompat.recordPermission == .granted)
             switch AudioInputSessionPolicy.classifyUnavailableFailure(isPermissionGranted: isGranted) {
             case .permissionDenied:
                 return permissionDeniedError
@@ -709,7 +709,7 @@ public nonisolated struct DictationFlushResult: Sendable {
 
 /// 原生流式语音听写管理器 (/gateway/audio/dictate)
 @MainActor
-@Observable
+@Perceptible
 public final class AudioDictationManager {
     public private(set) var isDictating = false
     public private(set) var isFinalizing = false
@@ -728,8 +728,8 @@ public final class AudioDictationManager {
     private nonisolated static let idleSoundLevel: CGFloat = 0.0
     private static let maxReconnectAttempts = 2
 
-    @ObservationIgnored private let audioRuntime = DictationAudioRuntime()
-    @ObservationIgnored private nonisolated(unsafe) var webSocketTask: GatewayWebSocketTask?
+    @PerceptionIgnored private let audioRuntime = DictationAudioRuntime()
+    @PerceptionIgnored private nonisolated(unsafe) var webSocketTask: GatewayWebSocketTask?
     private let pcmGate = DictationPCMGate()
     private var isReceiving = false
     private var sessionGeneration: UInt64 = 0
@@ -737,7 +737,7 @@ public final class AudioDictationManager {
     private var activeCascadeId: String = ""
     private var activeBaseURL: URL?
     private var reconnectAttempts = 0
-    @ObservationIgnored private nonisolated(unsafe) var reconnectTask: Task<Void, Never>?
+    @PerceptionIgnored private nonisolated(unsafe) var reconnectTask: Task<Void, Never>?
     private var authRejectedInAttempt = false
     private var relayUnavailableInAttempt = false
     private var failedInSession = false
@@ -746,10 +746,10 @@ public final class AudioDictationManager {
     private var readCurrentText: (() -> String)?
     private var lastWrittenText: String?
     private var userEditedManuallyInSession = false
-    @ObservationIgnored private nonisolated(unsafe) var finalizeWaiters: [CheckedContinuation<DictationFlushResult, Never>] = []
+    @PerceptionIgnored private nonisolated(unsafe) var finalizeWaiters: [CheckedContinuation<DictationFlushResult, Never>] = []
     private var onTranscriptUpdate: ((String) -> Void)?
     private var onError: ((String) -> Void)?
-    @ObservationIgnored private nonisolated(unsafe) var backgroundObserver: NSObjectProtocol?
+    @PerceptionIgnored private nonisolated(unsafe) var backgroundObserver: NSObjectProtocol?
 
     // 句段多句累加与末尾标点状态机（含跨轮原标点记忆与续说自动补标点）
     private var transcriptAssembler = DictationTranscriptAssembler()
@@ -1441,7 +1441,7 @@ public final class AudioDictationManager {
 
 /// 消息旁白语音播报播放器 (/gateway/narration + 系统 AVSpeechSynthesizer 兜底)
 @MainActor
-@Observable
+@Perceptible
 public final class NarrationAudioPlayer: NSObject, AVAudioPlayerDelegate, AVSpeechSynthesizerDelegate {
     public private(set) var isPlaying = false
     public private(set) var statusLabel = ""

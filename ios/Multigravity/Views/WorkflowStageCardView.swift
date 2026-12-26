@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// 动态多智能体工作流拓扑折叠看板 (Antigravity 2.32+ Dynamic Workflows)。
 /// 展示阶段流转轴 (Stage Pipeline Stepper)、并发子智能体拓扑网格、Live 日志流与结构化 Schema 产物。
@@ -60,6 +61,7 @@ public struct WorkflowStageCardView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 10) {
             // Header Row
             HStack(spacing: 8) {
@@ -391,5 +393,6 @@ public struct WorkflowStageCardView: View {
             RoundedRectangle(cornerRadius: 16)
                 .stroke(isError ? Color.red.opacity(0.4) : (isRunning ? Color.indigo.opacity(0.35) : Color(uiColor: .separator).opacity(0.4)), lineWidth: 0.8)
         )
+            }
     }
 }

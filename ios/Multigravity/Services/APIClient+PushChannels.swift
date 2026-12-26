@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 
 // MARK: - Wire Envelopes & Error Type
 
@@ -33,7 +33,7 @@ public nonisolated enum ExternalPushChannelActionError: Error, LocalizedError, S
 /// 管理网关外部推送渠道列表状态并封装 `/api/v1/push/channels*` 全部 6 个 REST 接口。
 /// 统一复用 `NetworkTransport.shared.send(request:)`（自动注入 Bearer、`Accept-Language`、
 /// E2EE 中继加密与 Tailscale / LAN 路由容灾）。
-@Observable
+@Perceptible
 @MainActor
 public final class ExternalPushChannelsStore {
     public static let shared = ExternalPushChannelsStore()

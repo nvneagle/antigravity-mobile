@@ -1,4 +1,4 @@
-import Observation
+import Perception
 import SwiftUI
 import UIKit
 import WebKit
@@ -23,7 +23,7 @@ private final class WeakScriptMessageProxy: NSObject, WKScriptMessageHandler {
     }
 }
 
-@Observable
+@Perceptible
 @MainActor
 final class DesktopWorkbenchController: NSObject {
     var phase: DesktopWorkbenchPhase = .initialLoading
@@ -577,6 +577,7 @@ public struct DesktopWorkbenchView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         ZStack {
             Color(uiColor: .systemBackground)
                 .ignoresSafeArea()
@@ -603,24 +604,24 @@ public struct DesktopWorkbenchView: View {
         .onDisappear {
             controller.teardown()
         }
-        .onChange(of: scenePhase) { _, newPhase in
+        .onChangeCompat(of: scenePhase) { _, newPhase in
             if newPhase == .active {
                 Task {
                     await controller.handleForegroundResume(langPref: settings.appLanguage)
                 }
             }
         }
-        .onChange(of: gatewayStore.activeProfileId) { _, _ in
+        .onChangeCompat(of: gatewayStore.activeProfileId) { _, _ in
             Task {
                 await controller.reload(langPref: settings.appLanguage)
             }
         }
-        .onChange(of: settings.appLanguage) { _, newLang in
+        .onChangeCompat(of: settings.appLanguage) { _, newLang in
             Task {
                 await controller.reload(langPref: newLang)
             }
         }
-        .onChange(of: targetCascadeID) { _, newCID in
+        .onChangeCompat(of: targetCascadeID) { _, newCID in
             guard let cid = newCID?.trimmingCharacters(in: .whitespacesAndNewlines), !cid.isEmpty else {
                 return
             }
@@ -630,6 +631,7 @@ public struct DesktopWorkbenchView: View {
         .onReceive(NotificationCenter.default.publisher(for: .networkRoutingPreferenceChanged)) { _ in
             controller.handleRouteChanged()
         }
+            }
     }
 
     @ViewBuilder

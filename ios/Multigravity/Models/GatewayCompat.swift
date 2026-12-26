@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 
 /// 网关用这些 ID 标记「依赖的 language_server 接口缺失」的功能；改名需与网关 capabilities.go 同步。
 public enum GatewayFeature {
@@ -96,7 +96,7 @@ public struct GatewayCompat: Codable, Sendable, Equatable {
 
 /// 全应用共享的最新自检结果；首页刷新会话列表时更新，其余界面只读。
 @MainActor
-@Observable
+@Perceptible
 public final class GatewayCompatStore {
     public static let shared = GatewayCompatStore()
     public private(set) var compat = GatewayCompat()

@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import PDFKit
 import UIKit
 
@@ -124,6 +125,7 @@ public struct GitHubPRPillBadge: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let style = stateStyle
         HStack(spacing: 4) {
             Image(systemName: style.icon)
@@ -143,6 +145,7 @@ public struct GitHubPRPillBadge: View {
             Capsule().stroke(style.color.opacity(0.35), lineWidth: 0.7)
         )
         .clipShape(Capsule())
+            }
     }
 }
 
@@ -162,6 +165,7 @@ public struct InlineGitHubPRPillsSection: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         if !refs.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
@@ -224,6 +228,7 @@ public struct InlineGitHubPRPillsSection: View {
                 }
             }
         }
+            }
     }
 }
 
@@ -241,6 +246,7 @@ public struct GitHubPRDetailSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
@@ -331,6 +337,7 @@ public struct GitHubPRDetailSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+            }
     }
 }
 
@@ -342,6 +349,7 @@ public struct WorkspaceTrustBanner: View {
     public let onTrust: () -> Void
 
     public var body: some View {
+        WithPerceptionTracking {
         HStack(spacing: 10) {
             Image(systemName: "exclamationmark.shield.fill")
                 .font(.system(size: 15, weight: .semibold))
@@ -385,6 +393,7 @@ public struct WorkspaceTrustBanner: View {
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .padding(.horizontal, 12)
         .padding(.top, 6)
+            }
     }
 }
 
@@ -591,6 +600,7 @@ public struct SideQuestionInlineCardsSection: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(items) { item in
@@ -672,6 +682,7 @@ public struct SideQuestionInlineCardsSection: View {
             .padding(.top, 2)
             .padding(.bottom, 4)
         }
+            }
     }
 }
 
@@ -727,6 +738,7 @@ public struct BranchOriginBannerView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 7) {
                 Image(systemName: origin.isSideQuestion ? "questionmark.bubble" : "arrow.triangle.branch")
@@ -817,6 +829,7 @@ public struct BranchOriginBannerView: View {
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .padding(.horizontal, 16)
         .padding(.bottom, 4)
+            }
     }
 
     @ViewBuilder
@@ -908,6 +921,7 @@ public struct BranchForkDividerView: View {
     public let onCollapse: () -> Void
 
     public var body: some View {
+        WithPerceptionTracking {
         HStack(spacing: 8) {
             Rectangle()
                 .fill(Color.indigo.opacity(0.22))
@@ -938,6 +952,7 @@ public struct BranchForkDividerView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 6)
+            }
     }
 }
 
@@ -1044,6 +1059,7 @@ public struct BtwSideQuestionSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             VStack(spacing: 0) {
                 ScrollView {
@@ -1364,6 +1380,7 @@ public struct BtwSideQuestionSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+            }
     }
 
     private func submitQuestion() async {
@@ -1394,6 +1411,7 @@ public struct PdfDocumentPreviewView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 Toggle(isOn: $enableTextSelection) {
@@ -1417,6 +1435,7 @@ public struct PdfDocumentPreviewView: View {
                 enableTextSelection: enableTextSelection
             )
         }
+            }
     }
 }
 

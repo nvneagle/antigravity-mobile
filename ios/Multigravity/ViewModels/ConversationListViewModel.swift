@@ -1,10 +1,10 @@
 import ActivityKit
 import Foundation
-import Observation
+import Perception
 import QuartzCore
 import SwiftUI
 
-@Observable
+@Perceptible
 @MainActor
 public final class ConversationListViewModel {
     public enum WorkspaceFilter: Equatable, Hashable, Sendable {
@@ -124,12 +124,12 @@ public final class ConversationListViewModel {
 
     public var selectedStatusFilter: StatusQuickFilter = .all
 
-    @ObservationIgnored var conversationsRevision: UInt64 = 0
-    @ObservationIgnored var archivedItemsRevision: UInt64 = 0
-    @ObservationIgnored var deleteTombstoneRevision: UInt64 = 0
-    @ObservationIgnored var folderStateRevision: UInt64 = 0
-    @ObservationIgnored var branchExpansionRevision: UInt64 = 0
-    @ObservationIgnored var manualOrderRevision: UInt64 = 0
+    @PerceptionIgnored var conversationsRevision: UInt64 = 0
+    @PerceptionIgnored var archivedItemsRevision: UInt64 = 0
+    @PerceptionIgnored var deleteTombstoneRevision: UInt64 = 0
+    @PerceptionIgnored var folderStateRevision: UInt64 = 0
+    @PerceptionIgnored var branchExpansionRevision: UInt64 = 0
+    @PerceptionIgnored var manualOrderRevision: UInt64 = 0
 
     public var conversations: [ConversationItem] = [] {
         didSet { conversationsRevision &+= 1 }
@@ -226,12 +226,12 @@ public final class ConversationListViewModel {
     public var archivedErrorMessage: String? = nil
     /// Normalized query string for which `archivedPageItems` currently reflects authoritative server filtering.
     public var archivedCompletedQuery: String = ""
-    @ObservationIgnored var archivedNextOffset: Int = 0
-    @ObservationIgnored var archivedLoadedQuery: String = ""
-    @ObservationIgnored var archivedLoadedSort: AppSettings.ConversationListOrder = .recentActivity
-    @ObservationIgnored var archivedFetchTask: Task<Void, Never>? = nil
-    @ObservationIgnored var archivedSearchDebounceTask: Task<Void, Never>? = nil
-    @ObservationIgnored var lastAuxPrefsSyncAt: Date = .distantPast
+    @PerceptionIgnored var archivedNextOffset: Int = 0
+    @PerceptionIgnored var archivedLoadedQuery: String = ""
+    @PerceptionIgnored var archivedLoadedSort: AppSettings.ConversationListOrder = .recentActivity
+    @PerceptionIgnored var archivedFetchTask: Task<Void, Never>? = nil
+    @PerceptionIgnored var archivedSearchDebounceTask: Task<Void, Never>? = nil
+    @PerceptionIgnored var lastAuxPrefsSyncAt: Date = .distantPast
     static let backgroundAuxSyncMinInterval: TimeInterval = 300.0
     /// True during the brief window after unarchiving the last archived item while its row
     /// finishes sliding out before exiting the `.archived` filter, preventing the empty-state flash.
@@ -243,7 +243,7 @@ public final class ConversationListViewModel {
     public var isRetryingSync: Bool = false
     /// Briefly true (~1.1s) after a visible syncing/cached indicator completes cleanly (green "已同步" pill).
     public var showJustSyncedPill: Bool = false
-    @ObservationIgnored var justSyncedDismissTask: Task<Void, Never>? = nil
+    @PerceptionIgnored var justSyncedDismissTask: Task<Void, Never>? = nil
     public struct SyncRetryFailureFeedback: Equatable, Sendable {
         public let id: UInt64
         public let detail: String
@@ -261,14 +261,14 @@ public final class ConversationListViewModel {
     public var syncWarningUpdatedAtText: String? = nil
     /// Monotonic event emitted when an explicit user refresh (`retrySync` / `pullToRefresh`) fails while cached.
     public var syncRetryFailureFeedback: SyncRetryFailureFeedback? = nil
-    @ObservationIgnored var syncRetryFailureFeedbackSeq: UInt64 = 0
+    @PerceptionIgnored var syncRetryFailureFeedbackSeq: UInt64 = 0
     public var syncWarningCanLaunchUpstream: Bool = false
     public var syncWarningLaunchTarget: String? = nil
     public var isLaunchingUpstreamFromSyncWarning: Bool = false
     public var syncWarningLaunchStatusText: String? = nil
     public var syncWarningLaunchError: String? = nil
-    @ObservationIgnored var syncWarningLaunchProbeTask: Task<Void, Never>? = nil
-    @ObservationIgnored var syncWarningLaunchTask: Task<Void, Never>? = nil
+    @PerceptionIgnored var syncWarningLaunchProbeTask: Task<Void, Never>? = nil
+    @PerceptionIgnored var syncWarningLaunchTask: Task<Void, Never>? = nil
 
     @MainActor
     public func clearSyncWarning() {
@@ -410,9 +410,9 @@ public final class ConversationListViewModel {
             self.showJustSyncedPill = false
         }
     }
-    @ObservationIgnored var conversationsListETag: String? = nil
-    @ObservationIgnored var fetchCoordinator = ConversationListFetchCoordinator()
-    @ObservationIgnored var lastNetworkFetchCommitAt: CFTimeInterval = 0
+    @PerceptionIgnored var conversationsListETag: String? = nil
+    @PerceptionIgnored var fetchCoordinator = ConversationListFetchCoordinator()
+    @PerceptionIgnored var lastNetworkFetchCommitAt: CFTimeInterval = 0
     
     public var quotaResponse: CockpitQuotaResponse? = nil
     public var tokenHistory: TokenHistoryResponse? = nil
@@ -478,14 +478,14 @@ public final class ConversationListViewModel {
     var dirtyOrderSyncFields: OrderSyncField = []
     var inFlightOrderSyncFields: OrderSyncField = []
     var pendingOrderSyncTask: Task<Void, Never>? = nil
-    @ObservationIgnored var activePrefetchTasksById: [String: Task<Void, Never>] = [:]
-    @ObservationIgnored var activePrefetchQueue: [(item: ConversationItem, sig: String)] = []
-    @ObservationIgnored var activePrefetchLastAt: [String: Date] = [:]
-    @ObservationIgnored var activePrefetchLastSig: [String: String] = [:]
-    @ObservationIgnored private nonisolated(unsafe) var notificationObservers: [NSObjectProtocol] = []
-    @ObservationIgnored var pendingSummariesDelta: SummariesDeltaEvent? = nil
-    @ObservationIgnored nonisolated(unsafe) var deltaDisplayLink: CADisplayLink? = nil
-    @ObservationIgnored var lastDeltaCommitAt: CFTimeInterval = 0
+    @PerceptionIgnored var activePrefetchTasksById: [String: Task<Void, Never>] = [:]
+    @PerceptionIgnored var activePrefetchQueue: [(item: ConversationItem, sig: String)] = []
+    @PerceptionIgnored var activePrefetchLastAt: [String: Date] = [:]
+    @PerceptionIgnored var activePrefetchLastSig: [String: String] = [:]
+    @PerceptionIgnored private nonisolated(unsafe) var notificationObservers: [NSObjectProtocol] = []
+    @PerceptionIgnored var pendingSummariesDelta: SummariesDeltaEvent? = nil
+    @PerceptionIgnored nonisolated(unsafe) var deltaDisplayLink: CADisplayLink? = nil
+    @PerceptionIgnored var lastDeltaCommitAt: CFTimeInterval = 0
 
     final class DeltaDisplayLinkProxy: NSObject {
         weak var owner: ConversationListViewModel?
@@ -667,7 +667,7 @@ public final class ConversationListViewModel {
         let deletedTombstonesRevision: UInt64
     }
 
-    @ObservationIgnored var _cachedBaseVisibility: (key: BaseVisibilityCacheKey, visible: [ConversationItem], archived: [ConversationItem])? = nil
+    @PerceptionIgnored var _cachedBaseVisibility: (key: BaseVisibilityCacheKey, visible: [ConversationItem], archived: [ConversationItem])? = nil
 
     func resolvedBaseVisibility() -> (visible: [ConversationItem], archived: [ConversationItem]) {
         // Touch observed storage so SwiftUI Observation tracks mutations even on cache hit.
@@ -959,7 +959,7 @@ public final class ConversationListViewModel {
 
     public var contentHits: [ContentSearchHit] = []
     public var isSearchingContent: Bool = false
-    @ObservationIgnored var contentSearchTask: Task<Void, Never>? = nil
+    @PerceptionIgnored var contentSearchTask: Task<Void, Never>? = nil
 
     /// 输入停顿 350ms 后再查；少于 2 个字符不查（单字命中太泛）。由视图在 searchQuery 变化时调用。
     public func scheduleContentSearch() {
@@ -1094,13 +1094,13 @@ public final class ConversationListViewModel {
     }
 
     // Stored properties accessed by sibling extension files
-    @ObservationIgnored var cachedManualOrder: [String: [String]]? = nil
-    @ObservationIgnored var cachedManualOrderKey: String = ""
-    @ObservationIgnored var _cachedFilteredConversations: (key: FilteredCacheKey, items: [ConversationItem])? = nil
-    @ObservationIgnored var _cachedDerivedListSnapshot: (key: DerivedListSnapshotKey, snapshot: DerivedListSnapshot)? = nil
+    @PerceptionIgnored var cachedManualOrder: [String: [String]]? = nil
+    @PerceptionIgnored var cachedManualOrderKey: String = ""
+    @PerceptionIgnored var _cachedFilteredConversations: (key: FilteredCacheKey, items: [ConversationItem])? = nil
+    @PerceptionIgnored var _cachedDerivedListSnapshot: (key: DerivedListSnapshotKey, snapshot: DerivedListSnapshot)? = nil
     var lastQuotaFetchTime: Date = .distantPast
-    @ObservationIgnored var lastEmptyQuotaFetchTime: Date = .distantPast
-    @ObservationIgnored var quotaStateApplySeq: UInt64 = 0
+    @PerceptionIgnored var lastEmptyQuotaFetchTime: Date = .distantPast
+    @PerceptionIgnored var quotaStateApplySeq: UInt64 = 0
     var lastObservedAccountEmail: String? = nil
     let quotaRefreshInterval: TimeInterval = 300 // 5 minutes
     let quotaEmptyRetryInterval: TimeInterval = 10 // short retry cooldown after transient empty quota responses

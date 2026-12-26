@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 extension MarkdownContentView {
     // MARK: - Subviews
@@ -703,6 +704,7 @@ private struct MarkdownDetailsBlockView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: {
                 guard !isShareExport else { return }
@@ -717,7 +719,7 @@ private struct MarkdownDetailsBlockView: View {
                     AccordionChevronImage(isExpanded: effectiveExpanded, size: 10, weight: .semibold)
                         .foregroundColor(.secondary)
                         .padding(.top, 4.5 * bodyScale)
-                        .animation(.snappy(duration: 0.22, extraBounce: 0), value: effectiveExpanded)
+                        .animation(.snappyCompat(duration: 0.22, extraBounce: 0), value: effectiveExpanded)
 
                     MathAwareInlineTextView(
                         text: displaySummary,
@@ -760,14 +762,15 @@ private struct MarkdownDetailsBlockView: View {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .stroke(Color.secondary.opacity(0.18), lineWidth: 0.8)
         )
-        .onChange(of: stateKey) { _, newKey in
+        .onChangeCompat(of: stateKey) { _, newKey in
             isExpanded = MarkdownDetailsStateStore.shared.state(for: newKey) ?? defaultOpen
         }
-        .onChange(of: defaultOpen) { _, newDefault in
+        .onChangeCompat(of: defaultOpen) { _, newDefault in
             if MarkdownDetailsStateStore.shared.state(for: stateKey) == nil {
                 isExpanded = newDefault
             }
         }
+            }
     }
 
     @ViewBuilder
@@ -844,6 +847,7 @@ struct MarkdownAutoTable<Content: View>: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         ExportAwareHorizontalScroll {
             AutoTableLayout(
                 columnCount: columnCount,
@@ -878,6 +882,7 @@ struct MarkdownAutoTable<Content: View>: View {
                 }
             }
         }
+            }
     }
 }
 
@@ -1107,6 +1112,7 @@ private struct AsyncHighlightedCodeBodyView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         let syncAttr = synchronousOrCachedAttributed
         let key = highlightIdentity
         let displayed: AttributedString = syncAttr
@@ -1154,5 +1160,6 @@ private struct AsyncHighlightedCodeBodyView: View {
             asyncHighlightKey = key
             asyncHighlighted = result
         }
+            }
     }
 }

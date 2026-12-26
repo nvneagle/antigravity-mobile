@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 // MARK: - Automation Detail View (Aligned with Antigravity Desktop 2.35.2 TAd / nzd / pzd / qzd)
 
@@ -133,6 +134,7 @@ struct AutomationDetailView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         List {
             // MARK: - Top Status & Primary Controls
             Section {
@@ -549,6 +551,7 @@ struct AutomationDetailView: View {
         } message: {
             Text(errorMessage ?? "")
         }
+            }
     }
 
     // MARK: - Subviews
@@ -1133,6 +1136,7 @@ struct AutomationPromptEditorSheet: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             VStack(spacing: 0) {
                 HStack(spacing: 6) {
@@ -1203,6 +1207,7 @@ struct AutomationPromptEditorSheet: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
+            }
     }
 
     private func submit() {
@@ -1271,6 +1276,7 @@ struct CreateAutomationSheet: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             Form {
                 Section {
@@ -1379,6 +1385,7 @@ struct CreateAutomationSheet: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
+            }
     }
 
     private func submitCreate() {
@@ -1564,6 +1571,7 @@ struct AutomationScheduleEditorView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 12) {
             Picker("执行频率", selection: $draft.frequency) {
                 ForEach(AutomationScheduleDraft.Frequency.allCases) { f in
@@ -1654,6 +1662,7 @@ struct AutomationScheduleEditorView: View {
                     .foregroundColor(.secondary)
             }
         }
+            }
     }
 }
 

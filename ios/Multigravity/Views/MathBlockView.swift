@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 /// Native display math block (`$$ ... $$` / `\[ ... \]`).
@@ -50,6 +51,7 @@ public struct MathBlockView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let activeFormula = rendered ?? KaTeXRenderEngine.shared.cached(
             latex: latex,
             displayMode: true,
@@ -163,6 +165,7 @@ public struct MathBlockView: View {
             rendered = result
             didAttemptRender = true
         }
+            }
     }
 
     @ViewBuilder

@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import Photos
 
 extension MessageBubbleView {
@@ -154,7 +155,7 @@ extension MessageBubbleView {
 
                         Button {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                            withAnimation(.snappy(duration: 0.24, extraBounce: 0)) {
+                            withAnimation(.snappyCompat(duration: 0.24, extraBounce: 0)) {
                                 isLongPromptExpanded.toggle()
                             }
                         } label: {
@@ -200,7 +201,7 @@ extension MessageBubbleView {
                         depth: 0,
                         isExpanded: isLongPromptExpanded
                     ) {
-                        withAnimation(.snappy(duration: 0.24, extraBounce: 0)) {
+                        withAnimation(.snappyCompat(duration: 0.24, extraBounce: 0)) {
                             isLongPromptExpanded = false
                         }
                     }
@@ -254,7 +255,7 @@ extension MessageBubbleView {
                     }
                 } else if isCollapsibleLongPrompt {
                     Button {
-                        withAnimation(.snappy(duration: 0.24, extraBounce: 0)) {
+                        withAnimation(.snappyCompat(duration: 0.24, extraBounce: 0)) {
                             isLongPromptExpanded.toggle()
                         }
                     } label: {
@@ -409,7 +410,7 @@ extension MessageBubbleView {
                 .padding(.horizontal, 2)
                 .padding(.bottom, 2)
             }
-            .defaultScrollAnchor(.trailing)
+            .defaultScrollAnchorCompat(.trailing)
         }
     }
     
@@ -535,6 +536,7 @@ private struct UserDataThumbnailView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Group {
             if let uiImage {
                 Image(uiImage: uiImage)
@@ -560,6 +562,7 @@ private struct UserDataThumbnailView: View {
                 uiImage = decoded
             }
         }
+            }
     }
 }
 
@@ -590,6 +593,7 @@ private struct UserDataImageBubbleView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Group {
             if let displayImg = uiImage {
                 let maxDisplayWidth: CGFloat = 240
@@ -652,6 +656,7 @@ private struct UserDataImageBubbleView: View {
                 uiImage = decoded
             }
         }
+            }
     }
 }
 
@@ -713,6 +718,7 @@ private struct UserAsyncImageBubbleView: View {
     }
     
     var body: some View {
+        WithPerceptionTracking {
         Group {
             if let displayImg = uiImage {
                 let maxDisplayWidth: CGFloat = 240
@@ -804,6 +810,7 @@ private struct UserAsyncImageBubbleView: View {
                 hasFailed = false
             }
         }
+            }
     }
     
     private func loadImage() async {
@@ -1259,6 +1266,7 @@ struct VoiceInteractionUserBubble: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         let scale = bodyScale
         let bp = AppSettings.shared.userBubbleStyle.palette(for: colorScheme)
         let copyableText = cleanedText.isEmpty ? (displayedSummaryLead ?? bodyText) : cleanedText
@@ -1463,6 +1471,7 @@ struct VoiceInteractionUserBubble: View {
                 voiceTranslationRevision &+= 1
             }
         }
+            }
     }
 }
 
@@ -1479,6 +1488,7 @@ struct ScheduledTaskUserBubble: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         let scale = bodyScale
         let bp = AppSettings.shared.userBubbleStyle.palette(for: colorScheme)
         Button {
@@ -1535,6 +1545,7 @@ struct ScheduledTaskUserBubble: View {
         .buttonStyle(.plain)
         .accessibilityLabel(String(localized: "定时任务"))
         .accessibilityHint(isExpanded ? String(localized: "点击折叠提示词") : String(localized: "点击展开完整提示词"))
+            }
     }
 }
 
@@ -1555,6 +1566,7 @@ private struct UserBubbleQuotedTextCard: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Button {
             guard isLongQuote else { return }
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -1602,6 +1614,7 @@ private struct UserBubbleQuotedTextCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(String(localized: "引用内容"))
+            }
     }
 }
 

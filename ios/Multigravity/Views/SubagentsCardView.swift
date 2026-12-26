@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// 当前会话派发的子代理：点一行进入子会话（只读），运行中的可单独关停。
 public struct SubagentsCardView: View {
@@ -33,6 +34,7 @@ public struct SubagentsCardView: View {
     private var runningCount: Int { items.filter(\.isRunning).count }
 
     public var body: some View {
+        WithPerceptionTracking {
         let effectiveMaxCardHeight: CGFloat = {
             if let maxAvailableHeight, maxAvailableHeight > 0 {
                 return maxAvailableHeight
@@ -162,12 +164,12 @@ public struct SubagentsCardView: View {
         .shadow(color: Color.black.opacity(0.12), radius: 10, x: 0, y: 4)
         .padding(.horizontal, 12)
         .padding(.bottom, outerBottomPadding)
-        .onChange(of: isExpanded) { _, expanded in
+        .onChangeCompat(of: isExpanded) { _, expanded in
             if !expanded {
                 measuredListContentHeight = 0
             }
         }
-        .onChange(of: runningCount > 0) { _, hasRunning in
+        .onChangeCompat(of: runningCount > 0) { _, hasRunning in
             if !userToggledExpand {
                 isExpanded = hasRunning
             }
@@ -205,6 +207,7 @@ public struct SubagentsCardView: View {
                 translatedTexts[k] = v
             }
         }
+            }
     }
 
     private func resolvedDisplayName(for item: SubagentItem) -> String {
@@ -442,6 +445,7 @@ public struct SubagentReadOnlyBar: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         HStack(spacing: 10) {
             Image(systemName: "person.2.fill")
                 .foregroundColor(.secondary)
@@ -486,6 +490,7 @@ public struct SubagentReadOnlyBar: View {
         } message: {
             Text("它正在进行的工作会被中断，已完成的内容会保留。")
         }
+            }
     }
 }
 
@@ -507,6 +512,7 @@ public struct SubagentInlineCardView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let card = HStack(spacing: 10) {
             statusIcon
             VStack(alignment: .leading, spacing: 2) {
@@ -573,6 +579,7 @@ public struct SubagentInlineCardView: View {
             NavigationLink(value: item.conversationItem) { card }
                 .buttonStyle(.plain)
         }
+            }
     }
 
     @ViewBuilder
@@ -627,6 +634,7 @@ public struct SubagentGroupInlineCardView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 6) {
             Button(action: {
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
@@ -679,5 +687,6 @@ public struct SubagentGroupInlineCardView: View {
                 .padding(.leading, 10)
             }
         }
+            }
     }
 }

@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 // MARK: - Markdown Carousel View (Interactive Photo Carousel)
 
@@ -20,6 +21,7 @@ public struct MarkdownCarouselView: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         if slides.isEmpty {
             EmptyView()
         } else {
@@ -165,6 +167,7 @@ public struct MarkdownCarouselView: View {
                     .stroke(Color.secondary.opacity(0.2), lineWidth: 1)
             )
         }
+            }
     }
     
     private func goToPrevious() {

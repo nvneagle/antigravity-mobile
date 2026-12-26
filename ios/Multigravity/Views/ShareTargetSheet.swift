@@ -1,11 +1,12 @@
 import SwiftUI
+import Perception
 
 /// "投递到…" sheet shown when files, links, or text are shared into the app from outside.
 /// Content is never sent automatically: choosing a destination only drops files into that
 /// conversation's attachment bar and text/links into its input field so the user can review
 /// or add an instruction first.
 struct ShareTargetSheet: View {
-    @Bindable var inbox: ShareInbox
+    @Perception.Bindable var inbox: ShareInbox
     let conversations: [ConversationItem]
     let currentConversationId: String?
     let onSelectProject: (ProjectItem) -> Void
@@ -59,6 +60,7 @@ struct ShareTargetSheet: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             VStack(spacing: 0) {
                 if let text = inbox.sharedText, !text.isEmpty {
@@ -101,6 +103,7 @@ struct ShareTargetSheet: View {
             let fetched = await ProjectCacheManager.shared.fetchAndCacheProjects()
             if !fetched.isEmpty { projects = fetched }
         }
+            }
     }
 
     private func sharedTextCard(_ text: String) -> some View {

@@ -1,13 +1,14 @@
 import SwiftUI
+import Perception
 import UIKit
 
 @MainActor
-@Observable
+@Perceptible
 public final class WorkflowSlidePickerState {
     public var isPresented: Bool = false
     public var isInteractiveTapMode: Bool = false
     public var anchorRect: CGRect = .zero
-    @ObservationIgnored public weak var rootCoordinateView: UIView?
+    @PerceptionIgnored public weak var rootCoordinateView: UIView?
     public var containerSize: CGSize = .zero
     public var quickTemplates: [WorkflowTemplateRecord] = []
     public var hoveredIndex: Int? = nil
@@ -187,11 +188,12 @@ public final class WorkflowSlidePickerState {
 
 public struct WorkflowSlidePickerOverlay: View {
     @Environment(\.layoutDirection) private var layoutDirection
-    @Bindable var state: WorkflowSlidePickerState
+    @Perception.Bindable var state: WorkflowSlidePickerState
     let onSelectTemplate: (String) -> Void
     let onOpenSetup: () -> Void
 
     public var body: some View {
+        WithPerceptionTracking {
         if state.isPresented {
             ZStack(alignment: .topLeading) {
                 Color.clear
@@ -219,6 +221,7 @@ public struct WorkflowSlidePickerOverlay: View {
             .environment(\.layoutDirection, .leftToRight)
             .zIndex(500)
         }
+            }
     }
 
     @ViewBuilder
@@ -320,7 +323,7 @@ public struct WorkflowSlidePickerOverlay: View {
 }
 
 public struct WorkflowChipButton: View {
-    @Bindable var pickerState: WorkflowSlidePickerState
+    @Perception.Bindable var pickerState: WorkflowSlidePickerState
     let onOpenSheet: () -> Void
     let onSelectTemplate: (String) -> Void
     let onOpenSetup: () -> Void
@@ -368,6 +371,7 @@ public struct WorkflowChipButton: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         Text(workflowChipTitle)
             .font(.system(size: 13, weight: .medium))
             .foregroundColor(.primary)
@@ -425,5 +429,6 @@ public struct WorkflowChipButton: View {
                 )
             }
             .accessibilityLabel("Workflow 模板，单击打开管理页，长按上滑快捷输入")
+            }
     }
 }

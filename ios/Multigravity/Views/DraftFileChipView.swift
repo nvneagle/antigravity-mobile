@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import AVFoundation
 import CryptoKit
 
@@ -14,6 +15,7 @@ struct FileTypeBadge: View {
     var size: CGFloat = 36
     
     var body: some View {
+        WithPerceptionTracking {
         let iconName = FileIconResolver.resolveIcon(for: fileName)
         let isWeChat = FileIconResolver.isWeChatChatArchive(fileName)
         let isFullBleed = FileIconResolver.isFullBleedSquareIcon(iconName)
@@ -55,6 +57,7 @@ struct FileTypeBadge: View {
                     .stroke(accent.opacity(0.28), lineWidth: 0.6)
             }
         }
+            }
     }
     
     private var extLabel: String {
@@ -72,6 +75,7 @@ struct DraftFileChipView: View {
     private var isBusy: Bool { file.state == .compressing || file.state == .pending || file.state == .uploading }
     
     var body: some View {
+        WithPerceptionTracking {
         ZStack(alignment: .topTrailing) {
             Button(action: {
                 if file.state == .failed {
@@ -138,6 +142,7 @@ struct DraftFileChipView: View {
         }
         .padding(.top, 4)
         .padding(.trailing, 4)
+            }
     }
     
     private var subtitle: String {
@@ -177,6 +182,7 @@ private struct UploadProgressRing: View {
     var lineWidth: CGFloat = 2.8
 
     var body: some View {
+        WithPerceptionTracking {
         if let progress, progress > 0 {
             let clamped = min(max(progress, 0.03), 1.0)
             ZStack {
@@ -195,6 +201,7 @@ private struct UploadProgressRing: View {
         } else {
             IndeterminateUploadRing(size: size, lineWidth: lineWidth)
         }
+            }
     }
 }
 
@@ -204,6 +211,7 @@ private struct IndeterminateUploadRing: View {
     @State private var rotation: Double = 0
 
     var body: some View {
+        WithPerceptionTracking {
         ZStack {
             Circle()
                 .stroke(Color.white.opacity(0.14), lineWidth: lineWidth)
@@ -222,6 +230,7 @@ private struct IndeterminateUploadRing: View {
                 rotation = 360
             }
         }
+            }
     }
 }
 
@@ -235,6 +244,7 @@ struct MessageFileCardView: View {
     }
     
     var body: some View {
+        WithPerceptionTracking {
         Button(action: onTap) {
             HStack(spacing: 10) {
                 FileTypeBadge(fileName: file.name, size: 36)
@@ -260,6 +270,7 @@ struct MessageFileCardView: View {
             )
         }
         .buttonStyle(.plain)
+            }
     }
 }
 
@@ -427,6 +438,7 @@ struct DraftVideoThumbnailTile: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         ZStack(alignment: .topTrailing) {
             Button {
                 if file.state == .failed {
@@ -551,6 +563,7 @@ struct DraftVideoThumbnailTile: View {
                 durationLabel = generated.durationLabel
             }
         }
+            }
     }
 
     private var extBadge: String {
@@ -580,6 +593,7 @@ struct MessageVideoThumbnailCard: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Button {
             if let url = resolvedURL {
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -663,6 +677,7 @@ struct MessageVideoThumbnailCard: View {
                 durationLabel = generated.durationLabel
             }
         }
+            }
     }
 
     private static func isSmallEnoughForAutoThumb(_ sizeLabel: String) -> Bool {
@@ -692,6 +707,7 @@ public struct DraftVideoPreviewSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         ZStack(alignment: .topTrailing) {
             Color.black.opacity(1.0 - dismissProgress * 0.55)
                 .ignoresSafeArea()
@@ -781,5 +797,6 @@ public struct DraftVideoPreviewSheet: View {
                 loadFailed = true
             }
         }
+            }
     }
 }

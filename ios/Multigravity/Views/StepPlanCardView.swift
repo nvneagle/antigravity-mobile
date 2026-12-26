@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 // MARK: - Below-Header Clipped Accordion Reveal Container
 
@@ -76,6 +77,7 @@ struct AccordionRevealContainer<Content: View>: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Group {
             if isMounted {
                 AccordionRevealLayout(progress: revealProgress) {
@@ -102,7 +104,7 @@ struct AccordionRevealContainer<Content: View>: View {
                 }
             }
         }
-        .onChange(of: isExpanded) { _, expanded in
+        .onChangeCompat(of: isExpanded) { _, expanded in
             transitionGen &+= 1
             let gen = transitionGen
             pendingRevealWork?.cancel()
@@ -152,6 +154,7 @@ struct AccordionRevealContainer<Content: View>: View {
             unmountTask?.cancel()
             unmountTask = nil
         }
+            }
     }
 }
 
@@ -167,6 +170,7 @@ public struct StepPlanDotSpinner: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let dotSize = max(3.0, (size / 4.0).rounded())
         let gap = max(2.0, (size / 7.5).rounded())
         TimelineView(.animation(minimumInterval: 1.0 / 15.0)) { context in
@@ -183,6 +187,7 @@ public struct StepPlanDotSpinner: View {
             }
             .frame(width: size, height: size)
         }
+            }
     }
 
     private func dotView(time: TimeInterval, offset: Double, dotSize: CGFloat) -> some View {
@@ -216,6 +221,7 @@ public struct StepPlanProgressRing: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         ZStack {
             Circle()
                 .stroke(Color.secondary.opacity(0.25), lineWidth: 1.8)
@@ -228,6 +234,7 @@ public struct StepPlanProgressRing: View {
                 .rotationEffect(.degrees(-90))
         }
         .frame(width: size, height: size)
+            }
     }
 }
 
@@ -248,6 +255,7 @@ public struct AnsweredQuestionCardView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
                 Image(systemName: "questionmark.square")
@@ -306,6 +314,7 @@ public struct AnsweredQuestionCardView: View {
                 .strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.9)
         )
         .frame(maxWidth: .infinity, alignment: .leading)
+            }
     }
 }
 
@@ -461,6 +470,7 @@ public struct StepPlanCardView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let expanded = isCardExpanded
         let showRunningSpinner = isActivePlan && hasInProgressStep
         VStack(alignment: .leading, spacing: 0) {
@@ -518,13 +528,13 @@ public struct StepPlanCardView: View {
                 didHydrateCollapseMemory = true
             }
         }
-        .onChange(of: cascadeId) { _, _ in
+        .onChangeCompat(of: cascadeId) { _, _ in
             if isActivePlan {
                 isManuallyCollapsedWhenActive = StepPlanCollapseMemory.isCollapsed(memoryKey)
                 didHydrateCollapseMemory = true
             }
         }
-        .onChange(of: isActivePlan) { wasActive, nowActive in
+        .onChangeCompat(of: isActivePlan) { wasActive, nowActive in
             if wasActive && !nowActive {
                 withAnimation(.easeInOut(duration: 0.22)) {
                     isManuallyExpanded = false
@@ -554,6 +564,7 @@ public struct StepPlanCardView: View {
                 }
             }
         }
+            }
     }
 
     private func checklistCard(isRunning: Bool) -> some View {
@@ -636,6 +647,7 @@ public struct CollapsibleThinkingBlockView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 0) {
             Button {
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -679,6 +691,7 @@ public struct CollapsibleThinkingBlockView: View {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .strokeBorder(Color.indigo.opacity(0.14), lineWidth: 0.5)
         )
+            }
     }
 }
 
@@ -845,6 +858,7 @@ public struct ActiveFocusToolRowView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 0) {
             Group {
                 if hasDetails {
@@ -885,6 +899,7 @@ public struct ActiveFocusToolRowView: View {
                 isExpanded = false
             }
         )
+            }
     }
 
     private var rowContent: some View {
@@ -908,7 +923,7 @@ public struct ActiveFocusToolRowView: View {
             if hasDetails {
                 AccordionChevronImage(isExpanded: isExpanded, size: 10, weight: .medium)
                     .foregroundColor(.secondary.opacity(0.65))
-                    .animation(.snappy(duration: 0.22, extraBounce: 0), value: isExpanded)
+                    .animation(.snappyCompat(duration: 0.22, extraBounce: 0), value: isExpanded)
             }
 
             Spacer(minLength: 0)

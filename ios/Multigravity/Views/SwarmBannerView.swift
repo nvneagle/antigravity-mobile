@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 public struct SwarmBannerView: View {
     public let brief: SwarmBrief
@@ -10,6 +11,7 @@ public struct SwarmBannerView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         Button(action: {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             onTap()
@@ -96,5 +98,6 @@ public struct SwarmBannerView: View {
             )
         }
         .buttonStyle(.plain)
+            }
     }
 }

@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// 本地轻量斜杠调用频次记录（作为网关全端历史统计的即时叠加与离线兜底）。
 public enum SlashUsageLocalStore {
@@ -1223,6 +1224,7 @@ struct LaunchpadSVGIconView: View {
     var size: CGFloat = 15
 
     var body: some View {
+        WithPerceptionTracking {
         if iconKey.hasPrefix("wf:slash:") {
             WorkflowVectorIconView(
                 iconKey: String(iconKey.dropFirst(3)),
@@ -1241,6 +1243,7 @@ struct LaunchpadSVGIconView: View {
                 )
                 .frame(width: size, height: size)
         }
+            }
     }
 }
 
@@ -1645,6 +1648,7 @@ public struct NewChatLaunchpadView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         ZStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 0) {
                 // 顶部工作区选择栏：固定锚定偏上方位置与恒定高度
@@ -1723,6 +1727,7 @@ public struct NewChatLaunchpadView: View {
             await shortcutStore.refresh()
             await workflowStore.refresh()
         }
+            }
     }
 
     private func triggerCard(_ card: LaunchCard) {
@@ -1941,7 +1946,7 @@ public struct NewChatLaunchpadView: View {
     private var wideModeTogglePill: some View {
         Button {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            withAnimation(.snappy(duration: 0.28, extraBounce: 0)) {
+            withAnimation(.snappyCompat(duration: 0.28, extraBounce: 0)) {
                 wideScreenExploreMode.toggle()
             }
         } label: {

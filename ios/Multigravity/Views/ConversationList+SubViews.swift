@@ -1,5 +1,5 @@
 import AVFoundation
-import Observation
+import Perception
 import QuartzCore
 import SwiftUI
 
@@ -47,6 +47,7 @@ struct SharePendingDeliveryPill: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         #if compiler(>=6.4.1)
         if #available(iOS 27.1, *) {
             SharePendingDeliveryPillV27(labelText: labelText, action: action)
@@ -58,6 +59,7 @@ struct SharePendingDeliveryPill: View {
         pillButton
             .padding(.bottom, defaultBottomPadding)
         #endif
+            }
     }
 
     private var pillButton: some View {
@@ -81,6 +83,7 @@ struct SharePendingDeliveryPillV27: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         Button(action: action) {
             Text(labelText)
                 .font(.system(size: 14, weight: .medium))
@@ -91,6 +94,7 @@ struct SharePendingDeliveryPillV27: View {
         }
         .buttonStyle(.plain)
         .padding(.bottom, toolbarVerticalEdge != nil ? 16 : 76)
+            }
     }
 }
 
@@ -141,6 +145,7 @@ private struct VerticalBarHostNetworkQuickButton: View {
     private var gatewayStore: GatewayProfileStore { GatewayProfileStore.shared }
 
     var body: some View {
+        WithPerceptionTracking {
         Menu {
             if !isDemoMode && gatewayStore.hasMultipleGateways {
                 Section(String(localized: "已配对主机")) {
@@ -191,6 +196,7 @@ private struct VerticalBarHostNetworkQuickButton: View {
         .tint(Color.primary)
         .menuOrder(.fixed)
         .accessibilityIdentifier("mgy.duoHostNetworkQuickButton")
+            }
     }
 }
 
@@ -228,6 +234,7 @@ private struct VerticalBarHostNetworkIconView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         let dates = nextTransitionDates()
         TimelineView(.explicit(dates)) { context in
             let status = resolvedStatus(at: context.date)
@@ -248,6 +255,7 @@ private struct VerticalBarHostNetworkIconView: View {
             .accessibilityLabel("\(String(localized: "已配对主机")) · \(String(localized: "网络"))")
             .accessibilityValue(status.statusLabel)
         }
+            }
     }
 }
 #endif
@@ -490,6 +498,7 @@ struct TerminalRunningIndicator: View {
     var color: Color = .green
     
     var body: some View {
+        WithPerceptionTracking {
         TimelineView(.periodic(from: .now, by: 0.6)) { timeline in
             let elapsed = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.05)
             let isCaretVisible = elapsed <= 0.5775 // 55% of 1.05s
@@ -515,6 +524,7 @@ struct TerminalRunningIndicator: View {
             }
             .frame(width: size, height: size)
         }
+            }
     }
 }
 
@@ -860,6 +870,7 @@ struct ArchivedConversationsModalSheet: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             VStack(spacing: 0) {
                 Picker("", selection: $selectedTab) {
@@ -882,7 +893,7 @@ struct ArchivedConversationsModalSheet: View {
                             }
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                         } else if filteredProjects.isEmpty {
-                            ContentUnavailableView(
+                            CompatContentUnavailableView(
                                 searchText.isEmpty ? String(localized: "暂无已归档项目") : String(localized: "未找到匹配的已归档项目"),
                                 systemImage: searchText.isEmpty ? "archivebox" : "magnifyingglass"
                             )
@@ -933,7 +944,7 @@ struct ArchivedConversationsModalSheet: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if let err = viewModel.archivedErrorMessage, filteredItems.isEmpty {
-                    ContentUnavailableView {
+                    CompatContentUnavailableView {
                         Label(String(localized: "加载归档会话失败"), systemImage: "exclamationmark.triangle")
                     } description: {
                         Text(err)
@@ -944,7 +955,7 @@ struct ArchivedConversationsModalSheet: View {
                         .buttonStyle(.borderedProminent)
                     }
                 } else if filteredItems.isEmpty {
-                    ContentUnavailableView(
+                    CompatContentUnavailableView(
                         searchText.isEmpty ? String(localized: "暂无归档会话") : String(localized: "未找到匹配的归档会话"),
                         systemImage: searchText.isEmpty ? "archivebox" : "magnifyingglass",
                         description: Text(searchText.isEmpty
@@ -1064,7 +1075,7 @@ struct ArchivedConversationsModalSheet: View {
                 placement: .navigationBarDrawer(displayMode: .always),
                 prompt: selectedTab == .projects ? String(localized: "搜索已归档项目") : String(localized: "搜索归档会话")
             )
-            .onChange(of: selectedTab) { _, newTab in
+            .onChangeCompat(of: selectedTab) { _, newTab in
                 if newTab == .projects {
                     Task { await viewModel.loadArchivedProjects() }
                 }
@@ -1110,6 +1121,7 @@ struct ArchivedConversationsModalSheet: View {
                 }
             }
         }
+            }
     }
 }
 
@@ -1217,7 +1229,7 @@ typealias BranchAggregateStatus = ConversationListViewModel.BranchAggregateStatu
 struct WorkspaceQuickDrawerHostView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.layoutDirection) private var layoutDirection
-    @Bindable var controller: WorkspaceDrawerController
+    @Perception.Bindable var controller: WorkspaceDrawerController
     let drawerWidth: CGFloat
     let isGroupedByWorkspace: Bool
     let loadSections: () -> [ConversationListViewModel.WorkspaceSection]
@@ -1242,6 +1254,7 @@ struct WorkspaceQuickDrawerHostView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Group {
             if controller.isMounted {
                 let p = max(0, min(1, controller.progress))
@@ -1329,7 +1342,7 @@ struct WorkspaceQuickDrawerHostView: View {
                 )
             }
         }
-        .onChange(of: controller.isMounted) { _, mounted in
+        .onChangeCompat(of: controller.isMounted) { _, mounted in
             if mounted {
                 cachedSections = loadSections()
             } else {
@@ -1338,6 +1351,7 @@ struct WorkspaceQuickDrawerHostView: View {
                 closeDragStartProgress = nil
             }
         }
+            }
     }
 }
 
@@ -1353,6 +1367,7 @@ struct WorkspaceDrawerPanelContent: View {
     let onStartNewConversation: (ConversationListViewModel.WorkspaceSection) -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
                 Text(sections.first?.groupBy.displayName ?? String(localized: "工作区"))
@@ -1519,6 +1534,7 @@ struct WorkspaceDrawerPanelContent: View {
                 .padding(.bottom, 16)
             }
         }
+            }
     }
 
     @ViewBuilder
@@ -1588,6 +1604,7 @@ struct ToolbarSettingsControl: View {
     let onLongPress: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         ToolbarIconActionControl(
             systemImage: "gearshape",
             symbolWeight: .medium,
@@ -1596,6 +1613,7 @@ struct ToolbarSettingsControl: View {
             onTap: onTap,
             onLongPress: onLongPress
         )
+            }
     }
 }
 
@@ -1608,6 +1626,7 @@ struct ToolbarNewChatControl: View {
     let onLongPress: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         ToolbarIconActionControl(
             systemImage: "plus",
             symbolWeight: .semibold,
@@ -1616,12 +1635,13 @@ struct ToolbarNewChatControl: View {
             onTap: onTap,
             onLongPress: onLongPress
         )
+            }
     }
 }
 
 /// 隔离大标题折叠与按压态：仅由工具栏中间 `CollapsedNavigationTitleView` 观察，
 /// 避免列表上下滑过大标题折叠阈值时触发整个 `ConversationListView` / `List` 重绘。
-@Observable
+@Perceptible
 @MainActor
 final class NavTitleCollapseState {
     var isCollapsed: Bool = false
@@ -1644,6 +1664,7 @@ struct CollapsedNavigationTitleView: View {
     let onHorizontalSwipe: (Int) -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         let isCollapsed = navTitleState.isCollapsed
         let isPressed = navTitleState.isPressed
         HStack(spacing: 4) {
@@ -1710,6 +1731,7 @@ struct CollapsedNavigationTitleView: View {
                 ? String(localized: "轻点展开主机切换面板，左右轻扫快速切换主机")
                 : ""
         )
+            }
     }
 }
 
@@ -1788,6 +1810,7 @@ struct MoveConversationToProjectSheet: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             List {
                 if !currentProjectId.isEmpty && currentProjectId != "outside-of-project" {
@@ -1896,6 +1919,7 @@ struct MoveConversationToProjectSheet: View {
                 }
             }
         }
+            }
     }
 }
 
@@ -1919,7 +1943,7 @@ struct QuickNewChatPickerOption: Identifiable, Equatable {
 }
 
 @MainActor
-@Observable
+@Perceptible
 final class QuickNewChatSlidePickerState {
     var isPresented: Bool = false
     var isInteractiveTapMode: Bool = false
@@ -2091,10 +2115,11 @@ final class QuickNewChatSlidePickerState {
 struct QuickNewChatSlidePickerOverlay: View {
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.colorScheme) private var colorScheme
-    @Bindable var state: QuickNewChatSlidePickerState
+    @Perception.Bindable var state: QuickNewChatSlidePickerState
     let onSelect: (QuickNewChatPickerOption) -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         if state.isPresented {
             ZStack(alignment: .topLeading) {
                 Color.clear
@@ -2130,6 +2155,7 @@ struct QuickNewChatSlidePickerOverlay: View {
             .environment(\.layoutDirection, .leftToRight)
             .zIndex(520)
         }
+            }
     }
 
     @ViewBuilder
@@ -2245,7 +2271,7 @@ struct QuickNewChatSlidePickerOverlay: View {
 
 struct FloatingQuickNewChatButton: View {
     @Environment(\.colorScheme) private var colorScheme
-    @Bindable var pickerState: QuickNewChatSlidePickerState
+    @Perception.Bindable var pickerState: QuickNewChatSlidePickerState
     let usesSplitLayout: Bool
     @Binding var verticalRatio: Double
     @Binding var onLeadingEdge: Bool
@@ -2280,6 +2306,7 @@ struct FloatingQuickNewChatButton: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         GeometryReader { proxy in
             let size = proxy.size
             let half = buttonDiameter / 2
@@ -2310,6 +2337,7 @@ struct FloatingQuickNewChatButton: View {
             }
         }
         .environment(\.layoutDirection, .leftToRight)
+            }
     }
 
     @ViewBuilder

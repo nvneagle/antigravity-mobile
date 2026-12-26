@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 // MARK: - 5. ArtifactSnapshotsSheet (Artifact Version History)
@@ -18,6 +19,7 @@ public struct ArtifactSnapshotsSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             VStack(spacing: 0) {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -104,6 +106,7 @@ public struct ArtifactSnapshotsSheet: View {
                 }
             }
         }
+            }
     }
 }
 
@@ -137,6 +140,7 @@ public struct RemoteSSHSectionView: View {
     private var gatewayURL: URL? { AppSettings.shared.gatewayURL ?? AppSettings.shared.serverURL }
 
     public var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Label("SSH 远端主机", systemImage: "server.rack")
@@ -352,6 +356,7 @@ public struct RemoteSSHSectionView: View {
             }
             .presentationDetents([.medium])
         }
+            }
     }
 
     private func isRemoteConnected(_ remote: RemoteHostDescriptor) -> Bool {

@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 import UIKit
 
 /// Represents a detected mismatch where the paired desktop `mgy` gateway is older than the mobile app.
@@ -42,7 +42,7 @@ public struct GatewayVersionMismatch: Equatable, Sendable {
 /// (covering both Stable and TestFlight/Beta channels), manages 24h snooze & per-version mute,
 /// and builds structured Agent handoff prompts when remote one-tap update cannot complete.
 @MainActor
-@Observable
+@Perceptible
 public final class GatewayVersionGuard {
     public static let shared = GatewayVersionGuard()
 
@@ -58,11 +58,11 @@ public final class GatewayVersionGuard {
     private var lastFetchDateByGateway: [String: Date] = [:]
     private var checkTask: Task<Void, Never>? = nil
     private var pendingAlertTask: Task<Void, Never>? = nil
-    @ObservationIgnored private var prereleaseVerifyCache: [String: (checkedAt: Date, suppressed: Bool)] = [:]
-    @ObservationIgnored private var prereleaseVerifyTask: Task<Void, Never>? = nil
-    @ObservationIgnored private var prereleaseVerifyKey: String? = nil
-    @ObservationIgnored private var prereleaseVerifyAllowAlert: Bool = false
-    @ObservationIgnored private var prereleaseVerifyGeneration: UInt64 = 0
+    @PerceptionIgnored private var prereleaseVerifyCache: [String: (checkedAt: Date, suppressed: Bool)] = [:]
+    @PerceptionIgnored private var prereleaseVerifyTask: Task<Void, Never>? = nil
+    @PerceptionIgnored private var prereleaseVerifyKey: String? = nil
+    @PerceptionIgnored private var prereleaseVerifyAllowAlert: Bool = false
+    @PerceptionIgnored private var prereleaseVerifyGeneration: UInt64 = 0
 
     private static let checkThrottleSeconds: TimeInterval = 15 * 60
     private static let snoozeIntervalSeconds: TimeInterval = 24 * 60 * 60

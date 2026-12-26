@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// Compatibility wrapper for iOS 26+ `GlassEffectContainer` that passes content through unchanged on iOS 18.
 struct GlassEffectContainerCompat<Content: View>: View {
@@ -11,6 +12,7 @@ struct GlassEffectContainerCompat<Content: View>: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         if #available(iOS 26.0, *) {
             if let spacing {
                 GlassEffectContainer(spacing: spacing) {
@@ -24,6 +26,7 @@ struct GlassEffectContainerCompat<Content: View>: View {
         } else {
             content()
         }
+            }
     }
 }
 

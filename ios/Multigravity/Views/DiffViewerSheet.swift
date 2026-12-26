@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 public struct DiffSpan: Identifiable, Sendable {
     public let id = UUID()
@@ -37,6 +38,7 @@ public struct DiffViewerSheet: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             VStack(spacing: 0) {
                 // File summary bar
@@ -111,10 +113,11 @@ public struct DiffViewerSheet: View {
             .navigationTitle(file.fileName)
             .navigationBarTitleDisplayMode(.inline)
             .presentationDragIndicator(.visible)
-            .onChange(of: file.diffLines) { _, newLines in
+            .onChangeCompat(of: file.diffLines) { _, newLines in
                 processedLines = Self.processDiffLines(newLines)
             }
         }
+            }
     }
     
     @ViewBuilder

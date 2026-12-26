@@ -2,7 +2,7 @@ import ActivityKit
 import AudioToolbox
 import AVFoundation
 import Foundation
-import Observation
+import Perception
 import os
 import UIKit
 import UserNotifications
@@ -288,7 +288,7 @@ public final class MultigravityAppDelegate: NSObject, UIApplicationDelegate {
 
 /// Manages native iOS APNs notification authorization, token synchronization with the paired gateway,
 /// Live Activity push token syncing, and notification tap routing.
-@Observable
+@Perceptible
 @MainActor
 public final class PushNotificationManager: NSObject {
     public static let shared = PushNotificationManager()
@@ -372,7 +372,7 @@ public final class PushNotificationManager: NSObject {
     private var inFlightTokenRequests: [String: InFlightTokenRequest] = [:]
     private var nextPushTokenRequestID: UInt64 = 0
     private var previewPlayer: AVAudioPlayer?
-    @ObservationIgnored private var lastForegroundHapticByCascade: [String: (date: Date, stepCount: Int, type: UINotificationFeedbackGenerator.FeedbackType)] = [:]
+    @PerceptionIgnored private var lastForegroundHapticByCascade: [String: (date: Date, stepCount: Int, type: UINotificationFeedbackGenerator.FeedbackType)] = [:]
     private static let foregroundHapticDedupWindow: TimeInterval = 12.0
 
     /// Fires a subtle native haptic cue when the active foreground conversation finishes a turn

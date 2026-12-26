@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// 专为 Token 历史设计的长图海报渲染视图（支持 iOS ImageRenderer 离屏导出）
 public struct TokenHistoryShareCardView: View {
@@ -85,6 +86,7 @@ public struct TokenHistoryShareCardView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         VStack(spacing: 14) {
             header
             kpiGrid
@@ -100,6 +102,7 @@ public struct TokenHistoryShareCardView: View {
         .frame(width: Self.designWidth)
         .background(backgroundView)
         .environment(\.colorScheme, effectiveColorScheme)
+            }
     }
 
     // MARK: - Header
@@ -454,6 +457,7 @@ public struct TokenHistoryShareCardSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             VStack(spacing: 8) {
                 ScrollView {
@@ -559,6 +563,7 @@ public struct TokenHistoryShareCardSheet: View {
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
         }
+            }
     }
 
     @MainActor

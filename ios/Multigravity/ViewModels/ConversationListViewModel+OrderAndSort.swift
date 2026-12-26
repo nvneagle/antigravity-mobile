@@ -1,6 +1,6 @@
 import ActivityKit
 import Foundation
-import Observation
+import Perception
 import QuartzCore
 import SwiftUI
 
@@ -457,7 +457,7 @@ extension ConversationListViewModel {
         if anyChanged && !conversations.isEmpty {
             markReorderedNow()
             // Avoid splitting animated + non-animated transactions in the same frame after mutating
-            // order/folder `@Observable` properties above.
+            // order/folder `@Perceptible` properties above.
             let sorted = sortItems(conversations)
             if conversations != sorted {
                 conversations = sorted
@@ -505,7 +505,7 @@ extension ConversationListViewModel {
         ranks.removeValue(forKey: "__flat__")
         saveManualOrder(ranks)
         schedulePushConversationOrderPrefsToGateway(fields: [.customConversationOrder])
-        withAnimation(.snappy) { refreshConversationOrder() }
+        withAnimation(.snappyCompat) { refreshConversationOrder() }
     }
 
     @discardableResult
@@ -523,7 +523,7 @@ extension ConversationListViewModel {
             savePinnedConversationOrder(syncRemote: false)
             changedFields.insert(.pinnedConversationOrder)
             if animated {
-                withAnimation(.snappy) { refreshConversationOrder() }
+                withAnimation(.snappyCompat) { refreshConversationOrder() }
             } else {
                 refreshConversationOrder()
             }
@@ -538,7 +538,7 @@ extension ConversationListViewModel {
                 settings.conversationListOrder = .creationTime
                 changedFields.insert(.orderMode)
             } else if animated {
-                withAnimation(.snappy) { refreshConversationOrder() }
+                withAnimation(.snappyCompat) { refreshConversationOrder() }
             } else {
                 refreshConversationOrder()
             }

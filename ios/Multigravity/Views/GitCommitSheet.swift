@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// 默认提交信息：只列文件名，让用户在此基础上改写；真正有语义的信息交给用户或 Agent。
 func suggestCommitMessage(for files: [GitFileStatus]) -> String {
@@ -9,7 +10,7 @@ func suggestCommitMessage(for files: [GitFileStatus]) -> String {
 
 /// 直接调用网关提交 / 推送，不再消耗一轮 Agent 对话。
 public struct GitCommitSheet: View {
-    @Bindable var viewModel: ChatViewModel
+    @Perception.Bindable var viewModel: ChatViewModel
     /// 「让 Agent 写提交信息并提交」：保留原有行为，由 ChatView 把指令放进输入框。
     let onDelegateToAgent: () -> Void
     @Environment(\.dismiss) private var dismiss
@@ -42,6 +43,7 @@ public struct GitCommitSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             Group {
                 if let state = viewModel.gitSheet {
@@ -141,6 +143,7 @@ public struct GitCommitSheet: View {
             }
             .presentationDetents([.medium])
         }
+            }
     }
 
     private func loadBranches() async {
@@ -348,13 +351,13 @@ public struct GitCommitSheet: View {
                 }
             }
         }
-        .onChange(of: status.files.count, initial: true) { _, count in
+        .onChangeCompat(of: status.files.count, initial: true) { _, count in
             // 文件多到半屏放不下时默认全屏（只升不降，避免用户手动拉到全屏后又被缩回）
             if count > 3 { detent = .large }
         }
         .onAppear { refreshSuggestion(status) }
-        .onChange(of: status.files) { _, _ in refreshSuggestion(status) }
-        .onChange(of: unchecked) { _, _ in refreshSuggestion(status) }
+        .onChangeCompat(of: status.files) { _, _ in refreshSuggestion(status) }
+        .onChangeCompat(of: unchecked) { _, _ in refreshSuggestion(status) }
     }
 
     private func refreshSuggestion(_ status: GitStatusResponse) {

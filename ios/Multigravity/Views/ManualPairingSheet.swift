@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 /// 类似于 Android 版的手动配对输入面板，使用 iOS 原生毛玻璃材质组件构建。
@@ -24,6 +25,7 @@ public struct ManualPairingSheet: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 18) {
@@ -81,7 +83,7 @@ public struct ManualPairingSheet: View {
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
                                 .environment(\.layoutDirection, .leftToRight)
-                                .onChange(of: host) { _, newVal in
+                                .onChangeCompat(of: host) { _, newVal in
                                     // If user pastes an agy:// link (even with prefix/line breaks) into host field
                                     if PairingService.shared.extractPairingURI(from: newVal) != nil {
                                         parseAndPopulate(from: newVal)
@@ -163,7 +165,7 @@ public struct ManualPairingSheet: View {
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
                                 .environment(\.layoutDirection, .leftToRight)
-                                .onChange(of: code) { _, newVal in
+                                .onChangeCompat(of: code) { _, newVal in
                                     if PairingService.shared.extractPairingURI(from: newVal) != nil {
                                         parseAndPopulate(from: newVal)
                                     }
@@ -367,6 +369,7 @@ public struct ManualPairingSheet: View {
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(24)
         .presentationBackground(.ultraThinMaterial)
+            }
     }
     
     private var isFormValid: Bool {

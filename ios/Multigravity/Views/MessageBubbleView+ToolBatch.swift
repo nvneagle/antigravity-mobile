@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import Photos
 
 // MARK: - Desktop-Parity Tool Summary & Formatting Helpers
@@ -1056,6 +1057,7 @@ public struct DesktopToolTimelineListView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let allEntries = entries
         let visibleEntries = visibleSlice(of: allEntries)
         let hiddenCount = max(0, allEntries.count - visibleEntries.count)
@@ -1142,30 +1144,31 @@ public struct DesktopToolTimelineListView: View {
             toolTranslateTask?.cancel()
             toolTranslateTask = nil
         }
-        .onChange(of: isParentExpanded) { _, expanded in
+        .onChangeCompat(of: isParentExpanded) { _, expanded in
             if expanded {
                 triggerToolTitlesTranslationIfNeeded()
             } else {
                 toolTranslateTask?.cancel()
             }
         }
-        .onChange(of: visibleEntryLimit) { _, _ in
+        .onChangeCompat(of: visibleEntryLimit) { _, _ in
             if isParentExpanded {
                 triggerToolTitlesTranslationIfNeeded()
             }
         }
-        .onChange(of: toolTitlesSignature) { _, _ in
+        .onChangeCompat(of: toolTitlesSignature) { _, _ in
             if isParentExpanded {
                 triggerToolTitlesTranslationIfNeeded()
             }
         }
-        .onChange(of: AIAssistManager.shared.prefs.stepDetailTranslateEnabled) { _, enabled in
+        .onChangeCompat(of: AIAssistManager.shared.prefs.stepDetailTranslateEnabled) { _, enabled in
             if enabled && isParentExpanded {
                 triggerToolTitlesTranslationIfNeeded()
             } else if !enabled {
                 toolTranslateTask?.cancel()
             }
         }
+            }
     }
 
     private func translatedTitle(for detail: ToolDetailItem) -> String? {
@@ -1321,6 +1324,7 @@ private struct DesktopThinkingStepRowView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
                 Button {
@@ -1336,7 +1340,7 @@ private struct DesktopThinkingStepRowView: View {
 
                         AccordionChevronImage(isExpanded: isExpanded, size: 9.5, weight: .medium)
                             .foregroundColor(.secondary.opacity(0.65))
-                            .animation(.snappy(duration: 0.22, extraBounce: 0), value: isExpanded)
+                            .animation(.snappyCompat(duration: 0.22, extraBounce: 0), value: isExpanded)
 
                         Spacer(minLength: 0)
                     }
@@ -1440,38 +1444,39 @@ private struct DesktopThinkingStepRowView: View {
         .onDisappear {
             cancelAllTranslationTasks()
         }
-        .onChange(of: isExpanded) { _, expanded in
+        .onChangeCompat(of: isExpanded) { _, expanded in
             if expanded && isParentExpanded {
                 scheduleTranslation(forceManual: false, immediate: !isRunning)
             } else if !expanded {
                 cancelAllTranslationTasks()
             }
         }
-        .onChange(of: isParentExpanded) { _, parentExpanded in
+        .onChangeCompat(of: isParentExpanded) { _, parentExpanded in
             if parentExpanded && isExpanded {
                 scheduleTranslation(forceManual: false, immediate: !isRunning)
             } else if !parentExpanded {
                 cancelAllTranslationTasks()
             }
         }
-        .onChange(of: isRunning) { wasRunning, nowRunning in
+        .onChangeCompat(of: isRunning) { wasRunning, nowRunning in
             // 思考流式输出刚结束时，将最后一段一次性补齐翻译
             if wasRunning && !nowRunning && isParentExpanded && isExpanded {
                 scheduleTranslation(forceManual: false, immediate: true)
             }
         }
-        .onChange(of: text) { _, _ in
+        .onChangeCompat(of: text) { _, _ in
             guard isParentExpanded && isExpanded else { return }
             // 流式过程中：已封口段落独立 Task 不被打断，末尾段独立 1.8s 防抖，彻底消除取消风暴
             scheduleTranslation(forceManual: false, immediate: !isRunning)
         }
-        .onChange(of: AIAssistManager.shared.prefs.stepDetailTranslateEnabled) { _, enabled in
+        .onChangeCompat(of: AIAssistManager.shared.prefs.stepDetailTranslateEnabled) { _, enabled in
             if enabled && isParentExpanded && isExpanded {
                 scheduleTranslation(forceManual: false, immediate: !isRunning)
             } else if !enabled {
                 cancelAllTranslationTasks()
             }
         }
+            }
     }
 
     private func cancelAllTranslationTasks() {
@@ -1699,6 +1704,7 @@ private struct DesktopToolStepRowView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 0) {
             if isExpandable {
                 Button {
@@ -1814,7 +1820,7 @@ private struct DesktopToolStepRowView: View {
             bodyTranslateTask = nil
             isTranslatingBody = false
         }
-        .onChange(of: isExpanded) { _, expanded in
+        .onChangeCompat(of: isExpanded) { _, expanded in
             if expanded, isParentExpanded, AIAssistManager.shared.isStepDetailTranslateActive,
                let md = detail.markdown?.trimmingCharacters(in: .whitespacesAndNewlines), !md.isEmpty {
                 translateMarkdownBody(md, force: false)
@@ -1824,7 +1830,7 @@ private struct DesktopToolStepRowView: View {
                 isTranslatingBody = false
             }
         }
-        .onChange(of: isParentExpanded) { _, parentExpanded in
+        .onChangeCompat(of: isParentExpanded) { _, parentExpanded in
             if parentExpanded, isExpanded, AIAssistManager.shared.isStepDetailTranslateActive,
                let md = detail.markdown?.trimmingCharacters(in: .whitespacesAndNewlines), !md.isEmpty {
                 translateMarkdownBody(md, force: false)
@@ -1834,21 +1840,21 @@ private struct DesktopToolStepRowView: View {
                 isTranslatingBody = false
             }
         }
-        .onChange(of: detail.markdown) { _, newMd in
+        .onChangeCompat(of: detail.markdown) { _, newMd in
             guard isExpanded, isParentExpanded, AIAssistManager.shared.isStepDetailTranslateActive,
                   let md = newMd?.trimmingCharacters(in: .whitespacesAndNewlines), !md.isEmpty else {
                 return
             }
             translateMarkdownBody(md, force: false)
         }
-        .onChange(of: detail.status) { _, _ in
+        .onChangeCompat(of: detail.status) { _, _ in
             guard !isRunning, isExpanded, isParentExpanded, AIAssistManager.shared.isStepDetailTranslateActive,
                   let md = detail.markdown?.trimmingCharacters(in: .whitespacesAndNewlines), !md.isEmpty else {
                 return
             }
             translateMarkdownBody(md, force: false)
         }
-        .onChange(of: AIAssistManager.shared.prefs.stepDetailTranslateEnabled) { _, enabled in
+        .onChangeCompat(of: AIAssistManager.shared.prefs.stepDetailTranslateEnabled) { _, enabled in
             if enabled, isExpanded, isParentExpanded,
                let md = detail.markdown?.trimmingCharacters(in: .whitespacesAndNewlines), !md.isEmpty {
                 translateMarkdownBody(md, force: false)
@@ -1858,6 +1864,7 @@ private struct DesktopToolStepRowView: View {
                 isTranslatingBody = false
             }
         }
+            }
     }
 
     private func markdownParagraphs(_ md: String) -> [String] {
@@ -1981,7 +1988,7 @@ private struct DesktopToolStepRowView: View {
             if isExpandable {
                 AccordionChevronImage(isExpanded: isExpanded, size: 9.5, weight: .medium)
                     .foregroundColor(.secondary.opacity(0.65))
-                    .animation(.snappy(duration: 0.22, extraBounce: 0), value: isExpanded)
+                    .animation(.snappyCompat(duration: 0.22, extraBounce: 0), value: isExpanded)
             }
 
             Spacer(minLength: 0)
@@ -2013,6 +2020,7 @@ private struct DesktopTerminalCardView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 0) {
             if !command.isEmpty {
                 HStack(alignment: .top, spacing: 6) {
@@ -2096,6 +2104,7 @@ private struct DesktopTerminalCardView: View {
                 .strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.8)
         )
         .environment(\.layoutDirection, .leftToRight)
+            }
     }
 }
 
@@ -2156,6 +2165,7 @@ extension MessageBubbleView {
         }
 
         public var body: some View {
+            WithPerceptionTracking {
             VStack(alignment: .leading, spacing: 0) {
                 Button(action: {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -2170,7 +2180,7 @@ extension MessageBubbleView {
 
                         AccordionChevronImage(isExpanded: isExpanded, size: 10, weight: .medium)
                             .foregroundColor(.secondary.opacity(0.65))
-                            .animation(.snappy(duration: 0.22, extraBounce: 0), value: isExpanded)
+                            .animation(.snappyCompat(duration: 0.22, extraBounce: 0), value: isExpanded)
 
                         Spacer(minLength: 0)
                     }
@@ -2205,6 +2215,7 @@ extension MessageBubbleView {
                     isExpanded = false
                 }
             )
+                    }
         }
     }
 }

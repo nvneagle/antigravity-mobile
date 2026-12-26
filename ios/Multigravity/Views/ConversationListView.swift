@@ -1,5 +1,5 @@
 import AVFoundation
-import Observation
+import Perception
 import QuartzCore
 import SwiftUI
 
@@ -260,6 +260,7 @@ public struct ConversationListView: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         applyLifecycleAndRoutingModifiers(
             applySheetAndAlertModifiers(rootLayoutContent)
         )
@@ -267,6 +268,7 @@ public struct ConversationListView: View {
             let tab = (notif.userInfo?["tab"] as? Int) ?? 0
             openAccountQuotaSheet(initialTab: tab)
         }
+            }
     }
 
     var rootLayoutContent: some View {
@@ -616,7 +618,7 @@ public struct ConversationListView: View {
             ) {
                 homeQuickViewMenuSplitCircleButton
             })
-            .onChange(of: viewModel.searchQuery) { _, newQuery in
+            .onChangeCompat(of: viewModel.searchQuery) { _, newQuery in
                 // Defer side effects onto the next VSync so `.searchable` Liquid Glass `glassEffect()`
                 // never updates twice within a single SwiftUI frame during rapid typing or clear.
                 searchChangeCoalescer.schedule {
@@ -626,7 +628,7 @@ public struct ConversationListView: View {
                     viewModel.scheduleContentSearch()
                 }
             }
-            .onChange(of: viewModel.selectedWorkspaceFilter) { _, newFilter in
+            .onChangeCompat(of: viewModel.selectedWorkspaceFilter) { _, newFilter in
                 if newFilter != nil {
                     dismissHomeDiscoveryTooltips()
                 }
@@ -634,7 +636,7 @@ public struct ConversationListView: View {
                     viewModel.scheduleContentSearch()
                 }
             }
-            .onChange(of: shouldUseCollapsedHostHeader) { _, isMulti in
+            .onChangeCompat(of: shouldUseCollapsedHostHeader) { _, isMulti in
                 if !isMulti && navTitleState.isPressed {
                     navTitleState.isPressed = false
                 }
@@ -963,7 +965,7 @@ public struct ConversationListView: View {
                 },
                 onToggleAllCollapse: { sections in
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    withAnimation(.snappy(duration: 0.24, extraBounce: 0)) {
+                    withAnimation(.snappyCompat(duration: 0.24, extraBounce: 0)) {
                         viewModel.toggleAllFoldersCollapse(in: sections)
                     }
                 },
@@ -1087,7 +1089,7 @@ public struct ConversationListView: View {
     }
     
     var emptyView: some View {
-        ContentUnavailableView {
+        CompatContentUnavailableView {
             Label(
                 viewModel.searchQuery.isEmpty ? String(localized: "暂无会话") : String(localized: "未找到匹配会话"),
                 systemImage: viewModel.searchQuery.isEmpty ? "bubble.left.and.bubble.right" : "magnifyingglass"
@@ -1170,12 +1172,13 @@ private struct SplitDetailNavigationColumn<DetailContent: View, PushedContent: V
     @State private var detailPath: [ConversationItem] = []
 
     var body: some View {
+        WithPerceptionTracking {
         NavigationStack(path: $detailPath) {
             ZStack {
                 if let item = selectedItem {
                     detailContent(item)
                 } else {
-                    ContentUnavailableView {
+                    CompatContentUnavailableView {
                         Label("选择一个会话", systemImage: "bubble.left.and.text.bubble.right")
                     } description: {
                         Text("从左侧选择会话查看，或新建一个会话")
@@ -1192,7 +1195,7 @@ private struct SplitDetailNavigationColumn<DetailContent: View, PushedContent: V
                 SidebarToggleToolbarItem(isShown: isSidebarShown, action: onToggleSidebar)
             }
         }
-        .onChange(of: selectedItem?.id) { oldID, newID in
+        .onChangeCompat(of: selectedItem?.id) { oldID, newID in
             guard oldID != newID, !detailPath.isEmpty else { return }
             DispatchQueue.main.async {
                 if !detailPath.isEmpty {
@@ -1200,5 +1203,6 @@ private struct SplitDetailNavigationColumn<DetailContent: View, PushedContent: V
                 }
             }
         }
+            }
     }
 }

@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 // Native desktop-parity muted working status row displayed while waiting for Agent response
 public struct AgentThinkingBubbleView: View {
@@ -18,6 +19,7 @@ public struct AgentThinkingBubbleView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         ActiveFocusToolRowView(
             focusText: resolvedFocus,
             startedAt: startedAt,
@@ -25,5 +27,6 @@ public struct AgentThinkingBubbleView: View {
         )
         .padding(.horizontal, 16)
         .padding(.vertical, 2)
+            }
     }
 }

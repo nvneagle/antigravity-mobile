@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 @main
 struct MultigravityApp: App {
@@ -66,7 +67,7 @@ struct MultigravityApp: App {
                     Self.applyChaosAutoPairIfRequested()
                     #endif
                 }
-                .onChange(of: scenePhase) { _, newPhase in
+                .onChangeCompat(of: scenePhase) { _, newPhase in
                     if newPhase == .active {
                         settings.applyAppearance()
                         DiagnosticLogStore.shared.markDidBecomeActive()
@@ -194,9 +195,11 @@ public struct AccordionChevronImage: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         Image(systemName: "chevron.right")
             .flipsForRightToLeftLayoutDirection(true)
             .font(.system(size: size, weight: weight))
             .rotationEffect(.degrees(isExpanded ? (layoutDirection == .rightToLeft ? -90 : 90) : 0))
+            }
     }
 }

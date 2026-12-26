@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// Token 历史页三张可滑动切换的图表类型（顺序固定：每日趋势柱状图 → 模型消耗占比 → 每日活跃热力图）
 public enum TokenHistoryChartType: String, CaseIterable, Identifiable, Sendable {
@@ -341,6 +342,7 @@ public struct TokenDailyBarsChartView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let series = TokenHistoryChartData.buildDailyBars(matrix: matrix, days: 14)
 
         VStack(alignment: .leading, spacing: 8) {
@@ -453,6 +455,7 @@ public struct TokenDailyBarsChartView: View {
             }
             .frame(height: Self.contentHeight)
         }
+            }
     }
 
     private func barFill(total: Int64, isSelected: Bool) -> AnyShapeStyle {
@@ -511,6 +514,7 @@ public struct TokenModelBreakdownChartView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let series = TokenHistoryChartData.buildModelBreakdown(matrix: matrix)
         let canOpen = onOpenAllModels != nil && !series.slices.isEmpty
 
@@ -612,6 +616,7 @@ public struct TokenModelBreakdownChartView: View {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             onOpenAllModels?()
         }
+            }
     }
 }
 
@@ -643,6 +648,7 @@ public struct TokenHeatmapGridChartView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("每日活跃密度")
@@ -672,6 +678,7 @@ public struct TokenHeatmapGridChartView: View {
                 .frame(height: Self.contentHeight)
             }
         }
+            }
     }
 
     @ViewBuilder
@@ -741,6 +748,7 @@ public struct TokenHistoryChartCarouselCard: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let palette = TokenHistoryChartPalette.app(colorScheme: colorScheme)
 
         VStack(spacing: 8) {
@@ -785,12 +793,12 @@ public struct TokenHistoryChartCarouselCard: View {
                     Capsule()
                         .fill(isActive ? Color.primary.opacity(0.65) : Color.secondary.opacity(0.28))
                         .frame(width: isActive ? 16 : 5, height: 5)
-                        .animation(.snappy(duration: 0.22), value: selectedChart)
+                        .animation(.snappyCompat(duration: 0.22), value: selectedChart)
                         .contentShape(Rectangle().inset(by: -6))
                         .onTapGesture {
                             guard chart != selectedChart else { return }
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                            withAnimation(.snappy(duration: 0.25)) {
+                            withAnimation(.snappyCompat(duration: 0.25)) {
                                 selectedChart = chart
                             }
                             onUserSelectChart(chart)
@@ -802,5 +810,6 @@ public struct TokenHistoryChartCarouselCard: View {
         .padding(.vertical, 12)
         .background(Color(uiColor: .secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
     }
 }

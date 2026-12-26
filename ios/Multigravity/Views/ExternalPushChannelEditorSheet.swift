@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 import SwiftUI
 import UIKit
 
@@ -84,6 +84,7 @@ public struct ExternalPushChannelEditorSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             Form {
                 if draft.isEnvReadOnly {
@@ -143,6 +144,7 @@ public struct ExternalPushChannelEditorSheet: View {
                 stickyBottomBar
             }
         }
+            }
     }
 
     // MARK: - Sections
@@ -344,7 +346,7 @@ public struct ExternalPushChannelEditorSheet: View {
                     .autocorrectionDisabled()
                     .multilineTextAlignment(.trailing)
                     .disabled(fieldsDisabled)
-                    .onChange(of: text.wrappedValue) { _, newValue in
+                    .onChangeCompat(of: text.wrappedValue) { _, newValue in
                         if !newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && clearFlag.wrappedValue {
                             clearFlag.wrappedValue = false
                         }

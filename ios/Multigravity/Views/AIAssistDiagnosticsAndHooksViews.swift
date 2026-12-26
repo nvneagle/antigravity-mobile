@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 struct AIAssistTranslationLogsSheet: View {
@@ -15,6 +16,7 @@ struct AIAssistTranslationLogsSheet: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             List {
                 if !sortedModules.isEmpty {
@@ -29,7 +31,7 @@ struct AIAssistTranslationLogsSheet: View {
                             .padding(.vertical, 2)
                         }
                         Toggle(String(localized: "仅看失败记录"), isOn: $onlyErrors)
-                            .onChange(of: onlyErrors) { _, _ in
+                            .onChangeCompat(of: onlyErrors) { _, _ in
                                 reload()
                             }
                     }
@@ -151,6 +153,7 @@ struct AIAssistTranslationLogsSheet: View {
                 reload()
             }
         }
+            }
     }
 
     private func moduleChip(label: String, module: String) -> some View {
@@ -229,6 +232,7 @@ struct RehydrateScopeSettingsView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Form {
             Section(
                 header: Text(String(localized: "生效范围")),
@@ -306,6 +310,7 @@ struct RehydrateScopeSettingsView: View {
         .navigationTitle(String(localized: "回灌生效范围"))
         .navigationBarTitleDisplayMode(.inline)
         .task { await loadProjects() }
+            }
     }
 
     private static func isRemoteHubProject(_ item: ProjectItem) -> Bool {
@@ -481,6 +486,7 @@ struct LifecycleHooksViewerView: View {
     private var pluginHooks: [HookEntrySummaryDTO] { hooks.filter { $0.scope == "plugin" } }
 
     var body: some View {
+        WithPerceptionTracking {
         Form {
             Section(
                 footer: Text(String(localized: "检查全局、工作区及 Agent Plugins 1.1.0 插件内置 hooks.json（插件钩子仅只读）。自 Antigravity 2.39 起，用户与工作区 PreToolUse 钩子异常默认放行（Fail-Open），凭据参数已自动脱敏。"))
@@ -491,7 +497,7 @@ struct LifecycleHooksViewerView: View {
                         Text(item.displayName).tag(item.id)
                     }
                 }
-                .onChange(of: selectedProjectId) { _, _ in
+                .onChangeCompat(of: selectedProjectId) { _, _ in
                     Task { await fetchHooks() }
                 }
             }
@@ -592,6 +598,7 @@ struct LifecycleHooksViewerView: View {
             await loadProjects()
             await fetchHooks()
         }
+            }
     }
 
     @ViewBuilder

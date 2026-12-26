@@ -1,7 +1,7 @@
 import Foundation
 import AVFoundation
 import Network
-import Observation
+import Perception
 import os
 import UIKit
 
@@ -79,7 +79,7 @@ private nonisolated struct VoiceMicTransportState: @unchecked Sendable {
     var lastMicMeterUptime: TimeInterval = 0
 }
 
-@Observable
+@Perceptible
 @MainActor
 public final class VoiceCallManager {
     public static let shared = VoiceCallManager()
@@ -671,71 +671,71 @@ public final class VoiceCallManager {
     public private(set) var lastEndedCascadeId: String = ""
     public private(set) var lastEndedVoiceChat: VoiceChatItem? = nil
 
-    @ObservationIgnored public var onCascadeBound: ((String) -> Void)?
-    @ObservationIgnored private var lastTranscriptLineAt: Date? = nil
-    @ObservationIgnored private var lastEndedClearTask: Task<Void, Never>? = nil
+    @PerceptionIgnored public var onCascadeBound: ((String) -> Void)?
+    @PerceptionIgnored private var lastTranscriptLineAt: Date? = nil
+    @PerceptionIgnored private var lastEndedClearTask: Task<Void, Never>? = nil
 
-    @ObservationIgnored private var webSocketTask: GatewayWebSocketTask? {
+    @PerceptionIgnored private var webSocketTask: GatewayWebSocketTask? {
         didSet {
             let v = webSocketTask
             micTransportLock.withLock { $0.webSocketTask = v }
         }
     }
-    @ObservationIgnored private var isSocketReady: Bool = false {
+    @PerceptionIgnored private var isSocketReady: Bool = false {
         didSet {
             let v = isSocketReady
             micTransportLock.withLock { $0.isSocketReady = v }
         }
     }
-    @ObservationIgnored private var isIntentionallyClosed: Bool = false {
+    @PerceptionIgnored private var isIntentionallyClosed: Bool = false {
         didSet {
             let v = isIntentionallyClosed
             micTransportLock.withLock { $0.isIntentionallyClosed = v }
         }
     }
-    @ObservationIgnored private var socketGeneration: UInt64 = 0
+    @PerceptionIgnored private var socketGeneration: UInt64 = 0
 
-    @ObservationIgnored private var audioEngine: AVAudioEngine?
-    @ObservationIgnored private var playerNode: AVAudioPlayerNode?
-    @ObservationIgnored private var playbackFormat: AVAudioFormat?
-    @ObservationIgnored private var audioConfigObserver: NSObjectProtocol?
-    @ObservationIgnored private var audioHWFormatSignature: String = ""
-    @ObservationIgnored private var isSettingUpAudioEngine: Bool = false
-    @ObservationIgnored private var pendingPlaybackBuffers: Int = 0
-    @ObservationIgnored private var playbackGeneration: UInt64 = 0
-    @ObservationIgnored private var lastSoundLevelPushUptime: TimeInterval = 0
+    @PerceptionIgnored private var audioEngine: AVAudioEngine?
+    @PerceptionIgnored private var playerNode: AVAudioPlayerNode?
+    @PerceptionIgnored private var playbackFormat: AVAudioFormat?
+    @PerceptionIgnored private var audioConfigObserver: NSObjectProtocol?
+    @PerceptionIgnored private var audioHWFormatSignature: String = ""
+    @PerceptionIgnored private var isSettingUpAudioEngine: Bool = false
+    @PerceptionIgnored private var pendingPlaybackBuffers: Int = 0
+    @PerceptionIgnored private var playbackGeneration: UInt64 = 0
+    @PerceptionIgnored private var lastSoundLevelPushUptime: TimeInterval = 0
     nonisolated private static let minSoundLevelInterval: TimeInterval = 0.055 // ~18 Hz
-    @ObservationIgnored nonisolated private let micTransportLock = OSAllocatedUnfairLock(initialState: VoiceMicTransportState())
-    @ObservationIgnored nonisolated private let audioGenerationLock = OSAllocatedUnfairLock<UInt64>(initialState: 0)
-    @ObservationIgnored nonisolated private let audioQueueState = VoiceAudioQueueState()
+    @PerceptionIgnored nonisolated private let micTransportLock = OSAllocatedUnfairLock(initialState: VoiceMicTransportState())
+    @PerceptionIgnored nonisolated private let audioGenerationLock = OSAllocatedUnfairLock<UInt64>(initialState: 0)
+    @PerceptionIgnored nonisolated private let audioQueueState = VoiceAudioQueueState()
 
     // Jitter Buffer for smooth audio playback against network jitter
     private static let minJitterBytes: Int = 7200   // ~150ms @ 24kHz 16-bit mono
     private static let jitterTimeoutNs: UInt64 = 120_000_000 // 120ms timeout
-    @ObservationIgnored private var jitterBuffer: [Data] = []
-    @ObservationIgnored private var jitterBufferedBytes: Int = 0
-    @ObservationIgnored private var isJitterBuffering: Bool = true
-    @ObservationIgnored private var jitterFlushTask: Task<Void, Never>?
+    @PerceptionIgnored private var jitterBuffer: [Data] = []
+    @PerceptionIgnored private var jitterBufferedBytes: Int = 0
+    @PerceptionIgnored private var isJitterBuffering: Bool = true
+    @PerceptionIgnored private var jitterFlushTask: Task<Void, Never>?
 
-    @ObservationIgnored private var durationTimer: Timer?
-    @ObservationIgnored private var callStartedAt: Date?
-    @ObservationIgnored private var transcriptClearTask: Task<Void, Never>?
-    @ObservationIgnored private var agentSpeakingDecayTask: Task<Void, Never>?
-    @ObservationIgnored private var connectionWatchdogTask: Task<Void, Never>?
+    @PerceptionIgnored private var durationTimer: Timer?
+    @PerceptionIgnored private var callStartedAt: Date?
+    @PerceptionIgnored private var transcriptClearTask: Task<Void, Never>?
+    @PerceptionIgnored private var agentSpeakingDecayTask: Task<Void, Never>?
+    @PerceptionIgnored private var connectionWatchdogTask: Task<Void, Never>?
 
     // Background grace (~25s without UIBackgroundModes audio), anti-bleed auto-mute,
     // audio interruption recovery, and gateway fallback task report narration.
-    @ObservationIgnored private var activeModelIdOrEnum: String?
-    @ObservationIgnored private var activeBaseURL: URL?
-    @ObservationIgnored private var isAppInBackground: Bool = false
-    @ObservationIgnored private var autoMutedForBackground: Bool = false
-    @ObservationIgnored private var preBackgroundMicMuted: Bool = false
-    @ObservationIgnored private var backgroundTaskID: UIBackgroundTaskIdentifier = .invalid
-    @ObservationIgnored private var pendingResumeContext: (cascadeId: String, modelIdOrEnum: String?, baseURL: URL, suspendedAt: Date)?
-    @ObservationIgnored private var fallbackNarrationPlayer: NarrationAudioPlayer?
-    @ObservationIgnored private var lifecycleObserversInstalled: Bool = false
+    @PerceptionIgnored private var activeModelIdOrEnum: String?
+    @PerceptionIgnored private var activeBaseURL: URL?
+    @PerceptionIgnored private var isAppInBackground: Bool = false
+    @PerceptionIgnored private var autoMutedForBackground: Bool = false
+    @PerceptionIgnored private var preBackgroundMicMuted: Bool = false
+    @PerceptionIgnored private var backgroundTaskID: UIBackgroundTaskIdentifier = .invalid
+    @PerceptionIgnored private var pendingResumeContext: (cascadeId: String, modelIdOrEnum: String?, baseURL: URL, suspendedAt: Date)?
+    @PerceptionIgnored private var fallbackNarrationPlayer: NarrationAudioPlayer?
+    @PerceptionIgnored private var lifecycleObserversInstalled: Bool = false
 
-    @ObservationIgnored private let audioQueue = DispatchQueue(label: "com.antigravity.mobile.voice.audio", qos: .userInteractive)
+    @PerceptionIgnored private let audioQueue = DispatchQueue(label: "com.antigravity.mobile.voice.audio", qos: .userInteractive)
 
     private init() {
         installLifecycleAndAudioObservers()

@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// 对话导轨与大纲导航抽屉（对齐 Antigravity 2.28.1 官方时间线导轨规范）
 public struct ConversationNavigatorSheet: View {
@@ -92,6 +93,7 @@ public struct ConversationNavigatorSheet: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 12) {
@@ -135,7 +137,7 @@ public struct ConversationNavigatorSheet: View {
                             .padding(.horizontal, 16)
                             .padding(.top, 4)
                             .padding(.bottom, 36)
-                            .onChange(of: scrollTarget) { _, target in
+                            .onChangeCompat(of: scrollTarget) { _, target in
                                 guard let target = target else { return }
                                 withAnimation(.easeInOut(duration: 0.28)) {
                                     verticalScrollProxy.scrollTo(target.id, anchor: target.anchor)
@@ -160,7 +162,7 @@ public struct ConversationNavigatorSheet: View {
                                     }
                                 }
                             }
-                            .onChange(of: chapters.count) { _, _ in
+                            .onChangeCompat(of: chapters.count) { _, _ in
                                 if selectedChapterId == nil {
                                     selectedChapterId = chapters.last?.id
                                     verticalScrollProxy.scrollTo("nav-bottom-sentinel", anchor: .bottom)
@@ -208,6 +210,7 @@ public struct ConversationNavigatorSheet: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
+            }
     }
 
     // MARK: - In-Conversation Search

@@ -1,5 +1,5 @@
 import SwiftUI
-import Observation
+import Perception
 
 /// 统一自绘 24×24 矢量图标路径（与 Android / Web 端像素级对齐，替代星形为 Xcode 编译锤子，Bug 对齐昆虫甲虫）。
 enum WorkflowTemplateStyle {
@@ -238,6 +238,7 @@ struct WorkflowVectorIconView: View {
     var color: Color = .primary
 
     var body: some View {
+        WithPerceptionTracking {
         if let slashKey = WorkflowTemplateDefaults.slashIconKey(from: iconKey) {
             if slashKey == "swarm_bee" {
                 SwarmPixelBeeSpriteView(
@@ -264,12 +265,13 @@ struct WorkflowVectorIconView: View {
                 )
                 .frame(width: size, height: size)
         }
+            }
     }
 }
 
 /// 混合模式模板仓库：本地 UserDefaults 毫秒级兜底 + Go 网关跨端同步。
 @MainActor
-@Observable
+@Perceptible
 public final class WorkflowTemplateStore {
     public static let shared = WorkflowTemplateStore()
     private static let cacheKey = "agy_workflow_templates_v1"
@@ -480,6 +482,7 @@ public struct WorkflowTemplateSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let dragLayout = computeDragLayout()
 
         NavigationStack {
@@ -578,7 +581,7 @@ public struct WorkflowTemplateSheet: View {
                             }
                         }
                         .offset(y: dragLayout.moreSectionOffset)
-                        .animation(draggingId == nil ? nil : .snappy(duration: 0.18), value: dragLayout.moreSectionOffset)
+                        .animation(draggingId == nil ? nil : .snappyCompat(duration: 0.18), value: dragLayout.moreSectionOffset)
                         .zIndex(0)
 
                         if moreItems.isEmpty {
@@ -586,7 +589,7 @@ public struct WorkflowTemplateSheet: View {
                                 let highlightDrop = draggingId != nil && dragTargetInQuickMenu == false
                                 emptyMoreTemplatesDropZone(isHighlighted: highlightDrop)
                                     .offset(y: dragLayout.moreSectionOffset)
-                                    .animation(draggingId == nil ? nil : .snappy(duration: 0.18), value: dragLayout.moreSectionOffset)
+                                    .animation(draggingId == nil ? nil : .snappyCompat(duration: 0.18), value: dragLayout.moreSectionOffset)
                                     .zIndex(0)
                             } else {
                                 Text("全部模板已加入长按快捷菜单")
@@ -620,7 +623,7 @@ public struct WorkflowTemplateSheet: View {
                         }
                         .padding(.top, 4)
                         .offset(y: dragLayout.footerOffset)
-                        .animation(draggingId == nil ? nil : .snappy(duration: 0.18), value: dragLayout.footerOffset)
+                        .animation(draggingId == nil ? nil : .snappyCompat(duration: 0.18), value: dragLayout.footerOffset)
                         .zIndex(0)
                     }
                 }
@@ -648,17 +651,17 @@ public struct WorkflowTemplateSheet: View {
                 }
             }
             .scrollDisabled(WorkflowSwipePolicy.shouldScrollBeDisabled(draggingId: draggingId))
-            .onChange(of: isReorderGestureActive) { _, active in
+            .onChangeCompat(of: isReorderGestureActive) { _, active in
                 if !active && draggingId != nil {
                     cancelActiveReorderDrag()
                 }
             }
-            .onChange(of: isEditing) { _, editing in
+            .onChangeCompat(of: isEditing) { _, editing in
                 if !editing && draggingId != nil {
                     cancelActiveReorderDrag()
                 }
             }
-            .onChange(of: store.templates.map(\.id)) { _, ids in
+            .onChangeCompat(of: store.templates.map(\.id)) { _, ids in
                 swipeController.prune(keeping: Set(ids))
             }
             .onDisappear {
@@ -698,7 +701,7 @@ public struct WorkflowTemplateSheet: View {
             .sheet(item: $editorDraft, onDismiss: {
                 if let targetId = pendingScrollToNewId {
                     pendingScrollToNewId = nil
-                    withAnimation(.snappy(duration: 0.28)) {
+                    withAnimation(.snappyCompat(duration: 0.28)) {
                         scrollProxy.scrollTo(targetId, anchor: .center)
                     }
                 }
@@ -739,6 +742,7 @@ public struct WorkflowTemplateSheet: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
+            }
     }
 
     @ViewBuilder
@@ -850,7 +854,7 @@ public struct WorkflowTemplateSheet: View {
             onDelete: {
                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                 swipeController.closeRow(item.id, animated: false)
-                withAnimation(.snappy(duration: 0.2)) {
+                withAnimation(.snappyCompat(duration: 0.2)) {
                     store.delete(id: item.id)
                 }
             },
@@ -867,7 +871,7 @@ public struct WorkflowTemplateSheet: View {
         }
         .offset(y: isDragging ? dragOffsetY : displacement)
         .zIndex(isDragging ? 50 : 0)
-        .animation((isDragging || draggingId == nil) ? nil : .snappy(duration: 0.18), value: displacement)
+        .animation((isDragging || draggingId == nil) ? nil : .snappyCompat(duration: 0.18), value: displacement)
     }
 
     private func quickSectionDelta(
@@ -1110,6 +1114,7 @@ private struct WorkflowQuickGuideBanner: View {
     let onDismiss: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         HStack(alignment: .center, spacing: 12) {
             // 左侧：微缩长按上滑手势示意图
             VStack(spacing: 3) {
@@ -1193,13 +1198,14 @@ private struct WorkflowQuickGuideBanner: View {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(Color.indigo.opacity(0.22), lineWidth: 0.8)
         )
+            }
     }
 }
 
-/// Per-row `@Observable` horizontal swipe offset box so 120Hz swipe frames invalidate
+/// Per-row `@Perceptible` horizontal swipe offset box so 120Hz swipe frames invalidate
 /// only the single swiping card rather than the enclosing `WorkflowTemplateSheet`.
 @MainActor
-@Observable
+@Perceptible
 private final class WorkflowRowSwipeOffset {
     var offsetX: CGFloat = 0
 }
@@ -1257,7 +1263,7 @@ private final class WorkflowSwipeController {
         if target != 0 && dragStartOffset == 0 {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
         }
-        withAnimation(.snappy(duration: 0.24, extraBounce: 0)) {
+        withAnimation(.snappyCompat(duration: 0.24, extraBounce: 0)) {
             state.offsetX = target
         }
         if target != 0 {
@@ -1274,7 +1280,7 @@ private final class WorkflowSwipeController {
     func closeRow(_ rowId: String, animated: Bool = true) {
         if let state = offsets[rowId], state.offsetX != 0 {
             if animated {
-                withAnimation(.snappy(duration: 0.22, extraBounce: 0)) {
+                withAnimation(.snappyCompat(duration: 0.22, extraBounce: 0)) {
                     state.offsetX = 0
                 }
             } else {
@@ -1601,6 +1607,7 @@ private struct WorkflowTemplateCardContent: View, Equatable {
     let isEditing: Bool
 
     var body: some View {
+        WithPerceptionTracking {
         let iconColor = WorkflowTemplateStyle.color(for: item.color)
         let displayTitle = item.localizedTitle
         let displaySubtitle = item.localizedSubtitle.isEmpty ? item.localizedTemplatePrompt : item.localizedSubtitle
@@ -1633,6 +1640,7 @@ private struct WorkflowTemplateCardContent: View, Equatable {
                     .foregroundColor(Color(uiColor: .tertiaryLabel))
             }
         }
+            }
     }
 }
 
@@ -1651,6 +1659,7 @@ private struct WorkflowSwipeableRow<DragHandleGesture: Gesture>: View {
     private let maxRevealWidth: CGFloat = WorkflowSwipePolicy.maxRevealWidth
 
     var body: some View {
+        WithPerceptionTracking {
         let cardShape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         let offsetX = swipeState.offsetX
         let revealProgress = WorkflowSwipePolicy.deleteRevealProgress(offsetX: offsetX)
@@ -1724,11 +1733,12 @@ private struct WorkflowSwipeableRow<DragHandleGesture: Gesture>: View {
         .accessibilityAction(named: String(localized: "删除")) {
             onDelete()
         }
-        .onChange(of: isDragging) { _, dragging in
+        .onChangeCompat(of: isDragging) { _, dragging in
             if dragging && swipeState.offsetX != 0 {
                 swipeController.closeRow(item.id, animated: false)
             }
         }
+            }
     }
 }
 
@@ -1827,6 +1837,7 @@ private struct WorkflowTemplateEditorSheet: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             Form {
                 Section("基本信息") {
@@ -1999,6 +2010,7 @@ private struct WorkflowTemplateEditorSheet: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
+            }
     }
 }
 
@@ -2028,6 +2040,7 @@ private struct WorkflowAllSlashPickerSheet: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             List {
                 if isLoading && commands.isEmpty {
@@ -2073,6 +2086,7 @@ private struct WorkflowAllSlashPickerSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+            }
     }
 
     @ViewBuilder

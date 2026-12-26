@@ -1,5 +1,5 @@
 import AVFoundation
-import Observation
+import Perception
 import QuartzCore
 import SwiftUI
 
@@ -85,7 +85,7 @@ extension ConversationListView {
             HStack(spacing: 6) {
                 AccordionChevronImage(isExpanded: !section.isCollapsed, size: 10.5, weight: .bold)
                     .foregroundStyle(.secondary)
-                    .animation(.snappy(duration: 0.24, extraBounce: 0), value: section.isCollapsed)
+                    .animation(.snappyCompat(duration: 0.24, extraBounce: 0), value: section.isCollapsed)
                     .frame(width: 12, height: 12)
 
                 Image(systemName: sectionHeaderIconName(for: section))
@@ -143,7 +143,7 @@ extension ConversationListView {
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 conversationDragState.reset()
                 branchSwipeCoordinator.closeAll()
-                withAnimation(.snappy(duration: 0.25, extraBounce: 0)) {
+                withAnimation(.snappyCompat(duration: 0.25, extraBounce: 0)) {
                     viewModel.toggleFolderCollapse(section.id)
                 }
             }
@@ -192,7 +192,7 @@ extension ConversationListView {
 
                 Button {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    withAnimation(.snappy(duration: 0.26, extraBounce: 0)) {
+                    withAnimation(.snappyCompat(duration: 0.26, extraBounce: 0)) {
                         viewModel.togglePinFolder(section.id)
                     }
                 } label: {
@@ -205,7 +205,7 @@ extension ConversationListView {
                 if viewModel.canMoveFolder(section.id, down: false, in: allSections) {
                     Button {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        withAnimation(.snappy(duration: 0.26, extraBounce: 0)) {
+                        withAnimation(.snappyCompat(duration: 0.26, extraBounce: 0)) {
                             viewModel.moveFolder(section.id, down: false, in: allSections)
                         }
                         let movedID = section.id
@@ -222,7 +222,7 @@ extension ConversationListView {
                 if viewModel.canMoveFolder(section.id, down: true, in: allSections) {
                     Button {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        withAnimation(.snappy(duration: 0.26, extraBounce: 0)) {
+                        withAnimation(.snappyCompat(duration: 0.26, extraBounce: 0)) {
                             viewModel.moveFolder(section.id, down: true, in: allSections)
                         }
                         let movedID = section.id
@@ -239,7 +239,7 @@ extension ConversationListView {
                 if viewModel.hasCustomFolderOrder {
                     Button {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        withAnimation(.snappy(duration: 0.26, extraBounce: 0)) {
+                        withAnimation(.snappyCompat(duration: 0.26, extraBounce: 0)) {
                             viewModel.resetCustomFolderOrder()
                         }
                     } label: {
@@ -275,7 +275,7 @@ extension ConversationListView {
                 }
                 Button {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    withAnimation(.snappy(duration: 0.26, extraBounce: 0)) {
+                    withAnimation(.snappyCompat(duration: 0.26, extraBounce: 0)) {
                         viewModel.toggleAllFoldersCollapse(in: allSections)
                     }
                 } label: {
@@ -294,7 +294,7 @@ extension ConversationListView {
             header: headerBody,
             onDropFolder: { dragged, after in
                 let currentSections = viewModel.makeWorkspaceSections(from: viewModel.filteredConversations)
-                return withAnimation(.snappy(duration: 0.28, extraBounce: 0)) {
+                return withAnimation(.snappyCompat(duration: 0.28, extraBounce: 0)) {
                     viewModel.moveFolder(
                         dragged.id,
                         relativeTo: section.id,
@@ -337,7 +337,7 @@ extension ConversationListView {
 
         return Button {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            withAnimation(.snappy(duration: 0.25, extraBounce: 0)) {
+            withAnimation(.snappyCompat(duration: 0.25, extraBounce: 0)) {
                 viewModel.toggleFolderOverflow(section.id)
             }
         } label: {
@@ -446,7 +446,7 @@ extension ConversationListView {
             Button {
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 branchSwipeCoordinator.closeAll()
-                withAnimation(.snappy(duration: 0.28, extraBounce: 0)) {
+                withAnimation(.snappyCompat(duration: 0.28, extraBounce: 0)) {
                     viewModel.toggleBranchGroup(parentId: parentId, hasAction: aggregateStatus == .action)
                 }
             } label: {
@@ -553,7 +553,7 @@ extension ConversationListView {
                         .font(.system(size: 9.5, weight: .semibold))
                         .foregroundColor(.secondary.opacity(0.85))
                         .rotationEffect(.degrees(isExpanded ? 180 : 0))
-                        .animation(.snappy(duration: 0.26, extraBounce: 0), value: isExpanded)
+                        .animation(.snappyCompat(duration: 0.26, extraBounce: 0), value: isExpanded)
                 }
                 .padding(.horizontal, 10)
                 .frame(maxWidth: .infinity)

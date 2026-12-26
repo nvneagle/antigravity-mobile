@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 func isRequestCancellation(_ error: Error) -> Bool {
@@ -68,6 +69,7 @@ public struct BrowserViewerSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             VStack(spacing: 0) {
                 // Address & Navigation Bar
@@ -343,7 +345,7 @@ public struct BrowserViewerSheet: View {
         .task {
             await bootstrapViewer()
         }
-        .onChange(of: scenePhase) { _, phase in
+        .onChangeCompat(of: scenePhase) { _, phase in
             if phase == .active {
                 if sessionId != nil && pollTask == nil {
                     startPolling()
@@ -371,6 +373,7 @@ public struct BrowserViewerSheet: View {
                 }
             }
         }
+            }
     }
 
     private func fittedSize(container: CGSize, aspect: CGFloat) -> CGSize {
@@ -777,6 +780,7 @@ public struct OAuthHybridSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             List {
                 Section(header: Text("授权对象")) {
@@ -902,6 +906,7 @@ public struct OAuthHybridSheet: View {
         .sheet(isPresented: $showBrowserViewer, onDismiss: { onCompleted() }) {
             BrowserViewerSheet(cascadeId: cascadeId, initialNavigateURL: authUrl)
         }
+            }
     }
 
     private func submitCallbackForward() {

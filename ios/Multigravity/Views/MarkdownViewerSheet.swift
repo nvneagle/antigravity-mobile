@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import Perception
 import UIKit
 import PhotosUI
 import AVFoundation
@@ -144,6 +145,7 @@ public struct MarkdownViewerSheet: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             GeometryReader { geometry in
                 let viewportWidth = geometry.size.width
@@ -612,7 +614,7 @@ public struct MarkdownViewerSheet: View {
                 return .handled
             }
         })
-        .onChange(of: data.uri) { _, _ in
+        .onChangeCompat(of: data.uri) { _, _ in
             pendingExternalLink = nil
             cancelLinkedFileDownload()
             failedLinkedFileDownload = nil
@@ -674,6 +676,7 @@ public struct MarkdownViewerSheet: View {
                 .presentationDragIndicator(.visible)
             }
         }
+            }
     }
 
     private func showErrorToast(_ msg: String, duration: TimeInterval = 3.0) {

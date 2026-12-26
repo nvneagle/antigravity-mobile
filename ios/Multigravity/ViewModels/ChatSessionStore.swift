@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 import SwiftUI
 
 /// Preserves live `ChatViewModel` and `ChatScrollHUDState` instances across dynamic container
@@ -184,7 +184,7 @@ public enum MessageDeliveryStatus: Equatable, Hashable, Sendable {
 /// Short-lived in-memory bridge preserving just-sent optimistic user messages across rapid
 /// "send -> back to list -> re-enter conversation" navigation before upstream trajectory confirms.
 @MainActor
-@Observable
+@Perceptible
 public final class PendingOptimisticSendStore {
     public static let shared = PendingOptimisticSendStore()
 
@@ -204,7 +204,7 @@ public final class PendingOptimisticSendStore {
     public private(set) var revision: UInt64 = 0
 
     private static let recordTTL: TimeInterval = 210.0
-    @ObservationIgnored private var recordsByCascade: [String: Record] = [:]
+    @PerceptionIgnored private var recordsByCascade: [String: Record] = [:]
 
     private init() {}
 

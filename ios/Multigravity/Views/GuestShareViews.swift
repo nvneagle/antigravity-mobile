@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 /// Refined Variant A single-row host share control bar (persistent permission display,
@@ -56,6 +57,7 @@ public struct GuestShareControlBar: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         TimelineView(.periodic(from: .now, by: 1.0)) { context in
             let expired = share.isEffectivelyExpired(at: context.date)
             let isRO = share.isReadOnly
@@ -132,6 +134,7 @@ public struct GuestShareControlBar: View {
                     .stroke(borderAccent.opacity(0.44), lineWidth: 0.8)
             )
         }
+            }
     }
 
     private func expiredBadge(fixed: Bool) -> some View {
@@ -421,6 +424,7 @@ public struct GuestShareStartDivider: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         HStack(spacing: 8) {
             Rectangle().fill(tint.opacity(0.32)).frame(minWidth: 10, maxHeight: 0.8)
             HStack(spacing: 5) {
@@ -442,6 +446,7 @@ public struct GuestShareStartDivider: View {
         .padding(.horizontal, 14)
         .padding(.top, 10)
         .padding(.bottom, 6)
+            }
     }
 }
 
@@ -467,6 +472,7 @@ public struct GuestShareCreateModal: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         ZStack {
             Color.black.opacity(0.58)
                 .ignoresSafeArea()
@@ -627,6 +633,7 @@ public struct GuestShareCreateModal: View {
             .shadow(color: .black.opacity(0.45), radius: 28, y: 12)
             .padding(.horizontal, 20)
         }
+            }
     }
 
     private func durationButton(_ label: LocalizedStringKey, seconds: Int) -> some View {
@@ -678,6 +685,7 @@ public struct GuestShareRiskConfirmModal: View {
     private var accent: Color { isTurbo ? Color.red : Color.orange }
 
     public var body: some View {
+        WithPerceptionTracking {
         ZStack {
             Color.black.opacity(0.60)
                 .ignoresSafeArea()
@@ -784,6 +792,7 @@ public struct GuestShareRiskConfirmModal: View {
             .shadow(color: .black.opacity(0.50), radius: 28, y: 12)
             .padding(.horizontal, 20)
         }
+            }
     }
 
     private func riskRow(icon: String, color: Color, title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {

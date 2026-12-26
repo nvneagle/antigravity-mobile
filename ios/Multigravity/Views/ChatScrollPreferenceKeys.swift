@@ -1,5 +1,5 @@
 import SwiftUI
-import Observation
+import Perception
 import UIKit
 
 /// 会话滚动控制器的单一二态机：防止进场落位、流式追底、浮卡/键盘伸缩与用户手动翻阅互相抢控制权。
@@ -73,9 +73,9 @@ nonisolated struct RowVerticalSpan: Equatable, Sendable {
 }
 
 /// Isolated 120Hz horizontal swipe state for revealing per-message timestamps on the trailing edge.
-/// Kept as a separate `@Observable` object behind `@ObservationIgnored` on `ChatScrollHUDState` so
+/// Kept as a separate `@Perceptible` object behind `@PerceptionIgnored` on `ChatScrollHUDState` so
 /// leftward drag updates ONLY the lightweight swipe row wrappers without invalidating `ChatView` or `LazyVStack`.
-@Observable
+@Perceptible
 @MainActor
 final class MessageTimestampRevealState {
     /// Primary reveal distance for right-aligned user bubbles and full-width cards (Todolist, tools, subagents).
@@ -200,22 +200,22 @@ final class ChatLayoutPlacementNotifier: Equatable, @unchecked Sendable {
     }
 }
 
-@Observable
+@Perceptible
 @MainActor
 final class ChatScrollHUDState {
     var stepperOpacity: Double = 0.0
     var currentVisibleTurnIndex: Int = 1
     var isNearBottom: Bool = true
-    @ObservationIgnored let timestampReveal = MessageTimestampRevealState()
-    @ObservationIgnored let gestureFreeze = ChatGestureFreezeCoordinator()
-    @ObservationIgnored let layoutPlacementNotifier: ChatLayoutPlacementNotifier = ChatLayoutPlacementNotifier()
+    @PerceptionIgnored let timestampReveal = MessageTimestampRevealState()
+    @PerceptionIgnored let gestureFreeze = ChatGestureFreezeCoordinator()
+    @PerceptionIgnored let layoutPlacementNotifier: ChatLayoutPlacementNotifier = ChatLayoutPlacementNotifier()
     /// Last rendered `ChatMessageWindow` snapshot (non-observed).
-    @ObservationIgnored var lastRenderedWindow: ChatMessageWindow? = nil
+    @PerceptionIgnored var lastRenderedWindow: ChatMessageWindow? = nil
     /// Frozen window held while touch tracking / panning / deceleration is active (non-observed:
     /// setting or clearing never invalidates `ChatView.body`).
-    @ObservationIgnored var frozenGestureWindow: ChatMessageWindow? = nil
+    @PerceptionIgnored var frozenGestureWindow: ChatMessageWindow? = nil
     /// Whether `messagesScrollCore` actually re-evaluated while `frozenGestureWindow` was held.
-    @ObservationIgnored var didSuppressRenderDuringGesture: Bool = false
+    @PerceptionIgnored var didSuppressRenderDuringGesture: Bool = false
     var isGestureFrozen: Bool { frozenGestureWindow != nil }
     /// Armed when a window refill or bootstrap expansion shifts rows in user-browsing mode so
     /// even if the user touches/drags before layout finishes committing (or SwiftUI's
@@ -228,37 +228,37 @@ final class ChatScrollHUDState {
         var didCompensateRefill: Bool
         let deadline: CFTimeInterval
     }
-    @ObservationIgnored var pendingRefillCompensation: PendingRefillCompensation? = nil
-    @ObservationIgnored var messagesContentHeight: CGFloat = 0
+    @PerceptionIgnored var pendingRefillCompensation: PendingRefillCompensation? = nil
+    @PerceptionIgnored var messagesContentHeight: CGFloat = 0
     /// 单一权威滚动模式（仅 followingBottom / userBrowsing 二态）。
-    @ObservationIgnored var mode: ChatScrollMode = .followingBottom
+    @PerceptionIgnored var mode: ChatScrollMode = .followingBottom
     /// 单向进场阶段状态机。
-    @ObservationIgnored var entryPhase: ChatEntryPhase = .waitingData
+    @PerceptionIgnored var entryPhase: ChatEntryPhase = .waitingData
     /// Unlike the one-shot entry request this tracks an actual reading position until the next gesture.
-    @ObservationIgnored var readingAnchor: ChatPendingAnchor?
+    @PerceptionIgnored var readingAnchor: ChatPendingAnchor?
     /// 进场待定位的锚点（仅在 `.anchoringTarget` 阶段有效）。
-    @ObservationIgnored var pendingAnchor: ChatPendingAnchor? = nil
+    @PerceptionIgnored var pendingAnchor: ChatPendingAnchor? = nil
     /// 是否已经至少成功按真实锚点坐标落位过一次进场锚点（书签或未读 Agent 回复开头）。
-    @ObservationIgnored var hasAppliedEntryAnchorOnce: Bool = false
+    @PerceptionIgnored var hasAppliedEntryAnchorOnce: Bool = false
     /// 本次进场已成功落位的锚点消息 ID（用于区分“缓存里旧 Agent”与“网络新拉回的最新未读 Agent”）。
-    @ObservationIgnored var lastAppliedEntryAnchorId: String? = nil
+    @PerceptionIgnored var lastAppliedEntryAnchorId: String? = nil
     /// 本次进入会话后，用户是否**亲手**触摸/拖动/滚轮/目录跳轮干预过滚动。
-    @ObservationIgnored var hasUserManuallyScrolledThisVisit: Bool = false
+    @PerceptionIgnored var hasUserManuallyScrolledThisVisit: Bool = false
     /// 各消息行挂载的轻量 UIKit 位置探针：按需直接用 `UIView.convert(_:to:)` 读取坐标，
     /// 彻底避免在 `LazyVStack` 每一行挂载 SwiftUI `.onGeometryChange` 引发同帧几何循环告警。
-    @ObservationIgnored var rowProbeViews: [String: WeakUIViewBox] = [:]
-    @ObservationIgnored let mediaProbes = NSHashTable<ChatMediaFrameProbe.Marker>.weakObjects()
+    @PerceptionIgnored var rowProbeViews: [String: WeakUIViewBox] = [:]
+    @PerceptionIgnored let mediaProbes = NSHashTable<ChatMediaFrameProbe.Marker>.weakObjects()
     /// Monotonic appear/disappear counter guarding deferred disappear resets against rapid re-appear.
-    @ObservationIgnored var viewLifecycleEpoch: UInt64 = 0
+    @PerceptionIgnored var viewLifecycleEpoch: UInt64 = 0
     /// Wall-clock `CACurrentMediaTime()` when `ChatView` appeared, ensuring bootstrap expansion never
     /// collapses into frame 0 if a transition coordinator completes synchronously before initial layout.
-    @ObservationIgnored var viewAppearTimestamp: CFTimeInterval = 0
+    @PerceptionIgnored var viewAppearTimestamp: CFTimeInterval = 0
     /// Non-observed flag set synchronously when leaving ChatView for a subpage (e.g. subagent)
     /// so returning within the pop-settle window still preserves scroll position without mutating `@State` mid-disappear.
-    @ObservationIgnored var pendingPreserveScrollOnReturn: Bool = false
+    @PerceptionIgnored var pendingPreserveScrollOnReturn: Bool = false
     /// Non-observed flag mirrored from `ChatView.isPoppingBack` so UIKit scroll bridges
     /// immediately stop synchronous layout/KVO `contentOffset` writes while popping out.
-    @ObservationIgnored var isPoppingBack: Bool = false
+    @PerceptionIgnored var isPoppingBack: Bool = false
 
     func liveRowSpan(for messageId: String) -> RowVerticalSpan? {
         if let probe = rowProbeViews[messageId]?.view,
@@ -273,11 +273,11 @@ final class ChatScrollHUDState {
         }
         return nil
     }
-    @ObservationIgnored var isUserDragging: Bool = false
-    @ObservationIgnored var isScrollMoving: Bool = false
-    @ObservationIgnored weak var activePacer: PacedDisplayLinkDriver?
+    @PerceptionIgnored var isUserDragging: Bool = false
+    @PerceptionIgnored var isScrollMoving: Bool = false
+    @PerceptionIgnored weak var activePacer: PacedDisplayLinkDriver?
     var isPacingActive: Bool { activePacer?.isRunning == true }
-    @ObservationIgnored var includesTail = true
+    @PerceptionIgnored var includesTail = true
 
     /// Strictly read-only snapshot of the current visible anchor message and top offset.
     /// Safe to call from `ChatView.init` during container layout transitions (e.g. iPhone Duo fold/unfold)
@@ -550,35 +550,35 @@ final class ChatScrollHUDState {
         entrySettleTask = nil
     }
 
-    @ObservationIgnored weak var underlyingScrollView: UIScrollView? = nil
-    @ObservationIgnored weak var bottomPinner: ChatScrollBottomPinner.Coordinator? = nil
-    @ObservationIgnored var lastFollowScrollAt: Date = .distantPast
-    @ObservationIgnored var programmaticScrollGuardUntil: Date = .distantPast
-    @ObservationIgnored var lastAnchorMaxY: CGFloat = 0
-    @ObservationIgnored var lastQuantizedOffsetY: CGFloat = -1
-    @ObservationIgnored var lastQuantizedDistanceFromBottom: CGFloat = 0
-    @ObservationIgnored var lastKnownContentHeight: CGFloat = 0
-    @ObservationIgnored var pendingGeometryMetrics: ChatScrollMetrics? = nil
-    @ObservationIgnored var pendingGeometryWakeStepper: Bool = false
-    @ObservationIgnored var hasScheduledGeometryCommit: Bool = false
-    @ObservationIgnored var wasScrollingDownward: Bool = false
-    @ObservationIgnored var isKeyboardPinningBottom: Bool = false
-    @ObservationIgnored var lastKeyboardOverlapHeight: CGFloat = 0
-    @ObservationIgnored var keyboardAnimationDuration: Double = 0.25
-    @ObservationIgnored var keyboardAnimationOptions: UIView.AnimationOptions = UIView.AnimationOptions(rawValue: 7 << 16)
-    @ObservationIgnored var lastKeyboardFrameEventAt: Date = .distantPast
-    @ObservationIgnored var lastCardToggleEventAt: Date = .distantPast
-    @ObservationIgnored var lastStepperScheduleAt: Date = .distantPast
-    @ObservationIgnored var stepperDimTask: Task<Void, Never>? = nil
-    @ObservationIgnored var stepperHideTask: Task<Void, Never>? = nil
-    @ObservationIgnored var entrySettleTask: Task<Void, Never>? = nil
-    @ObservationIgnored var blankHealTask: Task<Void, Never>? = nil
-    @ObservationIgnored var keyboardScrollSettleTask: Task<Void, Never>? = nil
-    @ObservationIgnored var pendingScrollToBottomWorkItem: DispatchWorkItem? = nil
-    @ObservationIgnored var pendingScrollToBottomAnimated: Bool = false
-    @ObservationIgnored var pendingScrollToBottomRefreshHUD: Bool = false
-    @ObservationIgnored var lastTurnCheckOffsetY: CGFloat = -.greatestFiniteMagnitude
-    @ObservationIgnored var lockedTurnIndex: Int? = nil
+    @PerceptionIgnored weak var underlyingScrollView: UIScrollView? = nil
+    @PerceptionIgnored weak var bottomPinner: ChatScrollBottomPinner.Coordinator? = nil
+    @PerceptionIgnored var lastFollowScrollAt: Date = .distantPast
+    @PerceptionIgnored var programmaticScrollGuardUntil: Date = .distantPast
+    @PerceptionIgnored var lastAnchorMaxY: CGFloat = 0
+    @PerceptionIgnored var lastQuantizedOffsetY: CGFloat = -1
+    @PerceptionIgnored var lastQuantizedDistanceFromBottom: CGFloat = 0
+    @PerceptionIgnored var lastKnownContentHeight: CGFloat = 0
+    @PerceptionIgnored var pendingGeometryMetrics: ChatScrollMetrics? = nil
+    @PerceptionIgnored var pendingGeometryWakeStepper: Bool = false
+    @PerceptionIgnored var hasScheduledGeometryCommit: Bool = false
+    @PerceptionIgnored var wasScrollingDownward: Bool = false
+    @PerceptionIgnored var isKeyboardPinningBottom: Bool = false
+    @PerceptionIgnored var lastKeyboardOverlapHeight: CGFloat = 0
+    @PerceptionIgnored var keyboardAnimationDuration: Double = 0.25
+    @PerceptionIgnored var keyboardAnimationOptions: UIView.AnimationOptions = UIView.AnimationOptions(rawValue: 7 << 16)
+    @PerceptionIgnored var lastKeyboardFrameEventAt: Date = .distantPast
+    @PerceptionIgnored var lastCardToggleEventAt: Date = .distantPast
+    @PerceptionIgnored var lastStepperScheduleAt: Date = .distantPast
+    @PerceptionIgnored var stepperDimTask: Task<Void, Never>? = nil
+    @PerceptionIgnored var stepperHideTask: Task<Void, Never>? = nil
+    @PerceptionIgnored var entrySettleTask: Task<Void, Never>? = nil
+    @PerceptionIgnored var blankHealTask: Task<Void, Never>? = nil
+    @PerceptionIgnored var keyboardScrollSettleTask: Task<Void, Never>? = nil
+    @PerceptionIgnored var pendingScrollToBottomWorkItem: DispatchWorkItem? = nil
+    @PerceptionIgnored var pendingScrollToBottomAnimated: Bool = false
+    @PerceptionIgnored var pendingScrollToBottomRefreshHUD: Bool = false
+    @PerceptionIgnored var lastTurnCheckOffsetY: CGFloat = -.greatestFiniteMagnitude
+    @PerceptionIgnored var lockedTurnIndex: Int? = nil
 
     func markProgrammaticScroll(duration: TimeInterval = 0.25) {
         let candidate = Date().addingTimeInterval(max(0.25, duration + 0.12))
@@ -2244,11 +2244,11 @@ struct ChatStickyCollapseEntry: Equatable {
     }
 }
 
-@Observable
+@Perceptible
 @MainActor
 final class ChatStickyCollapseTracker {
-    @ObservationIgnored private var entries: [String: ChatStickyCollapseEntry] = [:]
-    @ObservationIgnored private var isRecomputeScheduled: Bool = false
+    @PerceptionIgnored private var entries: [String: ChatStickyCollapseEntry] = [:]
+    @PerceptionIgnored private var isRecomputeScheduled: Bool = false
     private(set) var activeEntry: ChatStickyCollapseEntry? = nil
 
     func update(
@@ -2379,7 +2379,7 @@ struct ChatStickyCollapsibleModifier: ViewModifier {
                         }
                 }
             }
-            .onChange(of: isExpanded) { _, expanded in
+            .onChangeCompat(of: isExpanded) { _, expanded in
                 if !expanded {
                     tracker?.remove(id: id)
                 }
@@ -2420,6 +2420,7 @@ struct ChatStickyCollapseBarView: View {
     let onTapCollapse: (ChatStickyCollapseEntry) -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         if !isSuppressed, !(suppressingExpandedState?.isExpanded ?? false), let entry = tracker.activeEntry {
             Button {
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -2456,8 +2457,9 @@ struct ChatStickyCollapseBarView: View {
             .padding(.horizontal, 14)
             .padding(.top, 6 + topOffset)
             .transition(.move(edge: .top).combined(with: .opacity))
-            .animation(.snappy(duration: 0.2), value: entry)
-            .animation(.snappy(duration: 0.2), value: topOffset)
+            .animation(.snappyCompat(duration: 0.2), value: entry)
+            .animation(.snappyCompat(duration: 0.2), value: topOffset)
         }
+            }
     }
 }

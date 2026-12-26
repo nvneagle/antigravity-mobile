@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import CoreImage.CIFilterBuiltins
 
 // MARK: - Context & Theme
@@ -212,6 +213,7 @@ struct MessageShareCardView: View {
     let date: Date?
 
     var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 14) {
             header
             Divider().overlay(Color.secondary.opacity(0.4))
@@ -297,6 +299,7 @@ struct MessageShareCardView: View {
         .environment(\.colorScheme, theme.colorScheme)
         .environment(\.isShareExport, true)
         .environment(\.shareCardThemeID, theme.preset.storageKey)
+            }
     }
 
     /// 复刻电脑端的提问样式：图片 / 文件 / 文字整体放进一个带底色的圆角矩形，与下面的回答区分开。
@@ -487,6 +490,7 @@ struct MessageShareCardSheet: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             VStack(spacing: 8) {
                 preview
@@ -548,6 +552,7 @@ struct MessageShareCardSheet: View {
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
         }
+            }
     }
 
     private var preview: some View {

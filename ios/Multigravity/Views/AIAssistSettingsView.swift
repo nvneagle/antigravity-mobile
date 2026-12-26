@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 struct AIAssistSettingsView: View {
@@ -30,6 +31,7 @@ struct AIAssistSettingsView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Form {
             // MARK: - 1. 下一步提示词建议 (全语种可见)
             Section(
@@ -197,6 +199,7 @@ struct AIAssistSettingsView: View {
         .task {
             await manager.fetchStatus()
         }
+            }
     }
 
     private var mainEngineFooterText: String {
@@ -872,6 +875,7 @@ struct SmartTranslationSettingsView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Form {
             // MARK: - 1. 智能翻译开关（统一收拢 6 项翻译开关）
             Section(
@@ -1034,6 +1038,7 @@ struct SmartTranslationSettingsView: View {
             await manager.fetchStatus()
             await manager.fetchTranslationLogs(limit: 40)
         }
+            }
     }
 
     private var translateEngineFooterText: String {
@@ -1084,6 +1089,7 @@ struct AutoCompactSettingsView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Form {
             Section(
                 header: Text(String(localized: "运行模式")),
@@ -1225,6 +1231,7 @@ struct AutoCompactSettingsView: View {
         }
         .navigationTitle(String(localized: "自动压缩上下文"))
         .navigationBarTitleDisplayMode(.inline)
+            }
     }
 }
 

@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 public struct SlashCommandShape: Shape {
     public let iconKey: String
@@ -31,6 +32,7 @@ public struct SlashCommandIconView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let key = SlashCommandIconCatalog.resolveIcon(name: name, icon: icon, kind: kind)
         if key == "swarm_bee" {
             SwarmPixelBeeSpriteView(
@@ -44,6 +46,7 @@ public struct SlashCommandIconView: View {
                 .fill(style: FillStyle(eoFill: false))
                 .frame(width: size, height: size)
         }
+            }
     }
 }
 
@@ -141,6 +144,7 @@ struct SlashCommandPickerView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 0) {
             // 顶部标题栏 + 右上角关闭按钮
             HStack(spacing: 8) {
@@ -238,6 +242,7 @@ struct SlashCommandPickerView: View {
                 .stroke(Color.primary.opacity(0.14), lineWidth: 0.8)
         )
         .shadow(color: Color.black.opacity(0.32), radius: 18, x: 0, y: 6)
+            }
     }
 
     private func row(_ command: SlashCommandOption) -> some View {
@@ -302,6 +307,7 @@ struct SlashCommandChipView: View {
     let onClear: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
         Button(action: onClear) {
             HStack(spacing: 5) {
                 SlashCommandIconView(name: command.name, icon: command.icon, kind: command.kind, size: 14)
@@ -333,5 +339,6 @@ struct SlashCommandChipView: View {
         .buttonStyle(.plain)
         .padding(.trailing, 4)
         .accessibilityLabel("移除命令 \(command.name)")
+            }
     }
 }

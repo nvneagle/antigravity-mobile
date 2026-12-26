@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 extension LinkHealthState {
     var dotColor: Color {
@@ -27,6 +28,7 @@ struct LinkHealthDot: View {
     let monitor: ConversationEventsClient
 
     var body: some View {
+        WithPerceptionTracking {
         TimelineView(.periodic(from: .now, by: 10)) { context in
             let state = monitor.linkState(at: context.date)
             ZStack {
@@ -41,6 +43,7 @@ struct LinkHealthDot: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(state.accessibilityText)
         }
+            }
     }
 }
 
@@ -63,6 +66,7 @@ struct LinkHealthDetailCard: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         TimelineView(.periodic(from: .now, by: 2)) { context in
             let state = monitor.linkState(at: context.date)
             VStack(alignment: .leading, spacing: 10) {
@@ -89,5 +93,6 @@ struct LinkHealthDetailCard: View {
             .background(Color(uiColor: .secondarySystemGroupedBackground))
             .clipShape(RoundedRectangle(cornerRadius: 14))
         }
+            }
     }
 }

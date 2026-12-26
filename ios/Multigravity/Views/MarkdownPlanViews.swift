@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 // MARK: - Plan Segment Models & Flow Layout
 
@@ -42,6 +43,7 @@ public struct PlanButtonView: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         Button(action: {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             let target = uri.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -80,6 +82,7 @@ public struct PlanButtonView: View {
             )
         }
         .buttonStyle(PlanButtonStyle())
+            }
     }
 }
 

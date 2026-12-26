@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 public struct McpSkillsSheet: View {
     @Environment(\.dismiss) var dismiss
@@ -189,7 +190,7 @@ public struct McpSkillsSheet: View {
                             .fill(Color(uiColor: .tertiarySystemFill))
                     )
                 }
-                .onChange(of: selectedTab) { _, newTab in
+                .onChangeCompat(of: selectedTab) { _, newTab in
                     withAnimation(.easeInOut(duration: 0.2)) {
                         proxy.scrollTo(newTab, anchor: .center)
                     }
@@ -204,11 +205,12 @@ public struct McpSkillsSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             VStack(spacing: 0) {
                 // Adaptive segmented / scrollable tab strip (prevents 5-tab truncation in verbose locales)
                 adaptiveTabBar
-                .onChange(of: selectedTab) { _, newTab in
+                .onChangeCompat(of: selectedTab) { _, newTab in
                     if newTab == .plugins && !hasLoadedMarketplace && !isLoadingMarketplace {
                         Task { await loadMarketplace(query: searchText) }
                     } else if newTab == .tasks {
@@ -467,6 +469,7 @@ public struct McpSkillsSheet: View {
         .animation(.spring(response: 0.3, dampingFraction: 0.82), value: noticeToastMessage)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
+            }
     }
     
     var searchPrompt: String {

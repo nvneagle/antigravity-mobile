@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 import AVFoundation
 #if canImport(UIKit)
 import UIKit
@@ -16,7 +16,7 @@ private final class UncheckedAudioRecorderTransfer: @unchecked Sendable {
     }
 }
 
-@Observable
+@Perceptible
 @MainActor
 public final class AudioRecorderManager: NSObject, AVAudioRecorderDelegate {
     public static let shared = AudioRecorderManager()
@@ -38,13 +38,13 @@ public final class AudioRecorderManager: NSObject, AVAudioRecorderDelegate {
     }
     public var pendingLiveRecording: PendingLiveRecording?
     
-    @ObservationIgnored private var audioRecorder: AVAudioRecorder?
-    @ObservationIgnored private var timer: Timer?
-    @ObservationIgnored private var currentFileURL: URL?
-    @ObservationIgnored private var currentActionToken: String?
-    @ObservationIgnored private var isStartingRecording: Bool = false
-    @ObservationIgnored private var startGeneration: UInt64 = 0
-    @ObservationIgnored nonisolated private let audioSessionQueue = DispatchQueue(
+    @PerceptionIgnored private var audioRecorder: AVAudioRecorder?
+    @PerceptionIgnored private var timer: Timer?
+    @PerceptionIgnored private var currentFileURL: URL?
+    @PerceptionIgnored private var currentActionToken: String?
+    @PerceptionIgnored private var isStartingRecording: Bool = false
+    @PerceptionIgnored private var startGeneration: UInt64 = 0
+    @PerceptionIgnored nonisolated private let audioSessionQueue = DispatchQueue(
         label: "com.multigravity.audio-recorder.session",
         qos: .userInitiated
     )

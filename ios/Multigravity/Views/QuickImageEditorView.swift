@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 import PencilKit
 
@@ -19,6 +20,7 @@ struct DraftImageGalleryCover: View {
     @State private var editingTarget: (index: Int, image: UIImage)? = nil
 
     var body: some View {
+        WithPerceptionTracking {
         ZStack {
             ImageViewerSheet(
                 gallery: gallery,
@@ -48,6 +50,7 @@ struct DraftImageGalleryCover: View {
                 .zIndex(1)
             }
         }
+            }
     }
 }
 
@@ -267,6 +270,7 @@ struct QuickImageEditorView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         ZStack {
             palette.canvasBackground.ignoresSafeArea()
 
@@ -286,6 +290,7 @@ struct QuickImageEditorView: View {
             }
         }
         .statusBarHidden(false)
+            }
     }
 
     // MARK: - Top Bar
@@ -938,6 +943,7 @@ private struct FreeCropOverlay: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         let box = boxFrame
         let gridPath = Path { path in
             let thirdW = box.width / 3.0
@@ -1022,6 +1028,7 @@ private struct FreeCropOverlay: View {
                     isDragging = false
                 }
         )
+            }
     }
 
     private func cropHandlesPath(for box: CGRect) -> Path {

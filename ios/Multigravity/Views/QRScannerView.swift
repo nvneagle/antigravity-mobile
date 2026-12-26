@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import AVFoundation
 import PhotosUI
 
@@ -22,6 +23,7 @@ public struct QRScannerView: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             ZStack {
                 Color.black.ignoresSafeArea()
@@ -192,7 +194,7 @@ public struct QRScannerView: View {
                     }
                 }
             }
-            .onChange(of: selectedPhotoItem) { _, newItem in
+            .onChangeCompat(of: selectedPhotoItem) { _, newItem in
                 guard let newItem else { return }
                 handlePickedPhoto(newItem)
             }
@@ -219,6 +221,7 @@ public struct QRScannerView: View {
         .task {
             await checkCameraPermission()
         }
+            }
     }
     
     private var scannerOverlayView: some View {

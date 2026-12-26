@@ -345,11 +345,11 @@ extension ChatView {
         if audioRecorder.isRecording {
             audioRecorder.cancelRecording()
         }
-        switch AVAudioApplication.shared.recordPermission {
+        switch AudioApplicationCompat.recordPermission {
         case .granted:
             beginLiveVoiceCall()
         case .undetermined:
-            AVAudioApplication.requestRecordPermission { granted in
+            AudioApplicationCompat.requestRecordPermission { granted in
                 DispatchQueue.main.async {
                     if granted {
                         beginLiveVoiceCall()
@@ -360,8 +360,6 @@ extension ChatView {
             }
         case .denied:
             showMicrophonePermissionAlert = true
-        @unknown default:
-            beginLiveVoiceCall()
         }
     }
 

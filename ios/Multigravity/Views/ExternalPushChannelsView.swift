@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 import SwiftUI
 import UIKit
 
@@ -81,6 +81,7 @@ public struct ExternalPushChannelsView: View {
     public init() {}
 
     public var body: some View {
+        WithPerceptionTracking {
         Form {
             if !store.isSupported {
                 legacyGatewaySection
@@ -136,6 +137,7 @@ public struct ExternalPushChannelsView: View {
                 }
             }
         }
+            }
     }
 
     // MARK: - Sections

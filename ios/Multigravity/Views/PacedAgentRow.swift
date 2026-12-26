@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import QuartzCore
 import UIKit
 
@@ -153,6 +154,7 @@ struct PacedAgentRow<Content: View>: View {
     private static var maxBytesPerSecond: Double { 1600.0 }
 
     var body: some View {
+        WithPerceptionTracking {
         let _ = resumeTick
         let full = message.content
         let totalUTF8 = full.utf8.count
@@ -188,6 +190,7 @@ struct PacedAgentRow<Content: View>: View {
                         }
                     }
                 }
+            }
             }
     }
 

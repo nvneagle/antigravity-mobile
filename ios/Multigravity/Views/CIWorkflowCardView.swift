@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 // MARK: - GitHub Actions CI Run Models
 
@@ -192,6 +193,7 @@ private struct CIRunStatusGlyph: View {
     private var normalizedConclusion: String { (conclusion ?? "").lowercased() }
 
     var body: some View {
+        WithPerceptionTracking {
         Group {
             if normalizedStatus == "in_progress" {
                 ZStack {
@@ -233,6 +235,7 @@ private struct CIRunStatusGlyph: View {
             }
         }
         .frame(width: size + 2, height: size + 2, alignment: .center)
+            }
     }
 }
 
@@ -272,6 +275,7 @@ private struct CISegmentedStepBar: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         let visibleSteps = steps.count > 28 ? Array(steps.prefix(28)) : steps
         HStack(spacing: visibleSteps.count > 16 ? 3.5 : 4.5) {
             ForEach(visibleSteps) { step in
@@ -281,6 +285,7 @@ private struct CISegmentedStepBar: View {
                     .frame(height: 4.5)
             }
         }
+            }
     }
 }
 
@@ -318,6 +323,7 @@ private struct CIWorkflowGearMenu: View, Equatable {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Menu {
             if jobs.count > 1 {
                 Menu {
@@ -368,6 +374,7 @@ private struct CIWorkflowGearMenu: View, Equatable {
                 .contentShape(Rectangle())
         }
         .tint(Color(uiColor: .secondaryLabel))
+            }
     }
 }
 
@@ -455,6 +462,7 @@ public struct CIWorkflowCardView: View, Equatable {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 0) {
             headerSection
             if let job = activeJob, let steps = job.steps, !steps.isEmpty {
@@ -485,11 +493,12 @@ public struct CIWorkflowCardView: View, Equatable {
             x: 0,
             y: 2
         )
-        .onChange(of: run.primaryJobIndex) { _, newIdx in
+        .onChangeCompat(of: run.primaryJobIndex) { _, newIdx in
             if !userSelectedJob {
                 selectedJobIndex = max(0, min(newIdx, max(0, jobs.count - 1)))
             }
         }
+            }
     }
 
     // MARK: - Header

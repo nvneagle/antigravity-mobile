@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import QuickLook
 import QuickLookThumbnailing
 import SafariServices
@@ -182,6 +183,7 @@ public struct QuickLookPreviewSheet: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         Group {
             if isCompactDelivery {
                 QuickLookUnsupportedFileView(
@@ -285,7 +287,7 @@ public struct QuickLookPreviewSheet: View {
         .onAppear {
             retainCacheLease(for: url)
         }
-        .onChange(of: url) { _, newURL in
+        .onChangeCompat(of: url) { _, newURL in
             showMarkdownSource = false
             retainCacheLease(for: newURL)
         }
@@ -297,6 +299,7 @@ public struct QuickLookPreviewSheet: View {
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.78), value: toastSuccessMessage)
         .animation(.spring(response: 0.3, dampingFraction: 0.78), value: toastErrorMessage)
+            }
     }
     
     @ViewBuilder
@@ -721,6 +724,7 @@ public struct NativeVideoPlayerViewer: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         ZStack {
             Color.black.ignoresSafeArea()
             
@@ -749,7 +753,7 @@ public struct NativeVideoPlayerViewer: View {
         .onAppear {
             startPlaybackOrReportMissing()
         }
-        .onChange(of: url) { _, newURL in
+        .onChangeCompat(of: url) { _, newURL in
             let ext = newURL.pathExtension.lowercased()
             useWebMFallback = ext == "webm" || newURL.absoluteString.lowercased().contains(".webm")
             loadErrorMessage = nil
@@ -758,6 +762,7 @@ public struct NativeVideoPlayerViewer: View {
         .onDisappear {
             tearDownPlayer()
         }
+            }
     }
 
     private func startPlaybackOrReportMissing() {
@@ -845,11 +850,13 @@ public struct WebMVideoPlayerViewer: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         ZStack {
             Color.black.ignoresSafeArea()
             WebMWebViewRepresentable(url: url)
                 .ignoresSafeArea(edges: .bottom)
         }
+            }
     }
 }
 
@@ -994,6 +1001,7 @@ private struct QuickLookMarkdownPreviewView: View {
     @State private var isLoading: Bool = true
 
     var body: some View {
+        WithPerceptionTracking {
         Group {
             if isLoading {
                 ProgressView()
@@ -1057,6 +1065,7 @@ private struct QuickLookMarkdownPreviewView: View {
             }
             isLoading = false
         }
+            }
     }
 }
 
@@ -1081,6 +1090,7 @@ private struct QuickLookPlainTextPreviewView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Group {
             if isLoading {
                 ProgressView()
@@ -1179,6 +1189,7 @@ private struct QuickLookPlainTextPreviewView: View {
             textContent = result.text
             isLoading = false
         }
+            }
     }
 }
 
@@ -1362,6 +1373,7 @@ private struct QuickLookUnsupportedFileView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 14) {
             // Compact file identity card
             HStack(alignment: .center, spacing: 12) {
@@ -1459,6 +1471,7 @@ private struct QuickLookUnsupportedFileView: View {
         .padding(.top, 26)
         .padding(.bottom, 20)
         .frame(maxWidth: .infinity, alignment: .topLeading)
+            }
     }
 }
 
@@ -1840,6 +1853,7 @@ public struct HTMLPreviewSheet: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             HTMLWebViewRepresentable(url: url, isDark: colorScheme == .dark)
                 .ignoresSafeArea(edges: .bottom)
@@ -1881,7 +1895,7 @@ public struct HTMLPreviewSheet: View {
                 retainedCacheURL = url
             }
         }
-        .onChange(of: url) { _, newURL in
+        .onChangeCompat(of: url) { _, newURL in
             if let previous = retainedCacheURL, previous != newURL {
                 DocumentCacheManager.shared.releaseActiveURL(previous)
             }
@@ -1922,6 +1936,7 @@ public struct HTMLPreviewSheet: View {
             }
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.78), value: toastSuccessMessage)
+            }
     }
 }
 

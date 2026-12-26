@@ -1,6 +1,7 @@
 import ActivityKit
 import AVFoundation
 import SwiftUI
+import Perception
 import UIKit
 import UserNotifications
 
@@ -16,6 +17,7 @@ struct NetworkStatusSummaryRowContent: View, Equatable {
     let summary: NetworkStatusSummary
 
     var body: some View {
+        WithPerceptionTracking {
         HStack(spacing: 8) {
             Text("连接状态")
                 .lineLimit(1)
@@ -32,6 +34,7 @@ struct NetworkStatusSummaryRowContent: View, Equatable {
                     .minimumScaleFactor(0.85)
             }
         }
+            }
     }
 }
 
@@ -41,11 +44,13 @@ struct NetworkStatusEntryRow: View {
     let linkMonitor: ConversationEventsClient?
 
     var body: some View {
+        WithPerceptionTracking {
         let dates = nextTransitionDates()
         TimelineView(.explicit(dates)) { context in
             NetworkStatusSummaryRowContent(summary: resolvedSummary(at: context.date))
                 .equatable()
         }
+            }
     }
 
     /// 仅在连接状态可能发生离散跃迁的时间点唤醒刷新（10s 连接宽限 / 12s 不稳 / 30s 断连），
@@ -324,6 +329,7 @@ struct NetworkDiagnosticsSettingsView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         Form {
             if settings.isDemoMode {
                 Section(
@@ -892,6 +898,7 @@ struct NetworkDiagnosticsSettingsView: View {
                 _ = await connectionManager.probeEndpoints()
             }
         }
+            }
     }
 
     private func copyFixedWebLink(_ urlString: String) {
@@ -1055,6 +1062,7 @@ struct PairedHostsSettingsView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         let profiles = store.profiles
         let isMulti = profiles.count > 1
 
@@ -1211,6 +1219,7 @@ struct PairedHostsSettingsView: View {
                 Text(String(localized: "确定移除「\(target.resolvedDisplayName)」吗？将通知该网关解绑此设备并清除该主机的本地缓存。"))
             }
         }
+            }
     }
 
     @ViewBuilder

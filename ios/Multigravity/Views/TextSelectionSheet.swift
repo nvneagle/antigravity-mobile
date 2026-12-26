@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 // MARK: - Text Selection Card Sheet (Big Bang Tokenized + Native Free Selection)
@@ -57,6 +58,7 @@ public struct TextSelectionSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             VStack(spacing: 0) {
                 // Mode & Hint Strip
@@ -157,11 +159,12 @@ public struct TextSelectionSheet: View {
                     }
                 }
             }
-            .onChange(of: mode) { _, _ in
+            .onChangeCompat(of: mode) { _, _ in
                 tokenSelectionRange = nil
                 freeSelectedText = ""
             }
         }
+            }
     }
 
     @ViewBuilder

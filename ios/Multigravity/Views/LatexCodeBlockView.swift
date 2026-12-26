@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 /// Interactive fenced LaTeX / TeX code block card aligned 1:1 with MermaidDiagramView & CodeBlockView.
@@ -73,6 +74,7 @@ public struct LatexCodeBlockView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let info = FileIconResolver.resolve(for: lang.isEmpty ? "latex" : lang)
         let activeFormula: RenderedMathFormula? = {
             guard let latex = pureFormulaLatex else { return nil }
@@ -211,6 +213,7 @@ public struct LatexCodeBlockView: View {
                 viewMode = .code
             }
         }
+            }
     }
 
     @ViewBuilder

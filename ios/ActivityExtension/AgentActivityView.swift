@@ -661,7 +661,7 @@ private struct AgentExpandedBottomView: View {
                         .background(Color.orange.opacity(0.18))
                         .clipShape(Capsule())
                         .padding(.top, 2)
-                    } else {
+                    } else if #available(iOS 17.0, *) {
                         let stepIdx = context.state.pendingStepIndex ?? -1
                         let actionKind = context.state.pendingActionKind ?? ""
                         HStack(spacing: 8) {
@@ -699,7 +699,7 @@ private struct AgentExpandedBottomView: View {
                     }
                 }
             } else if showInteractiveActions && context.state.status == "RUNNING" {
-                if showStopButton {
+                if showStopButton, #available(iOS 17.0, *) {
                     HStack {
                         Spacer()
                         Button(intent: StopAgentRunIntent(cascadeId: context.attributes.cascadeId, gatewayId: context.attributes.gatewayId ?? "")) {
@@ -1112,7 +1112,7 @@ struct AgentLockScreenView: View {
                                 .padding(.vertical, 3.5)
                                 .background(Color(red: 0.28, green: 0.14, blue: 0.02).opacity(0.60))
                                 .clipShape(Capsule())
-                            } else {
+                            } else if #available(iOS 17.0, *) {
                                 let stepIdx = context.state.pendingStepIndex ?? -1
                                 let actionKind = context.state.pendingActionKind ?? ""
                                 HStack(spacing: 6) {
@@ -1149,7 +1149,7 @@ struct AgentLockScreenView: View {
                             }
                         }
                     } else if showInteractiveActions && context.state.status == "RUNNING" {
-                        if showStopButton {
+                        if showStopButton, #available(iOS 17.0, *) {
                             Button(intent: StopAgentRunIntent(cascadeId: context.attributes.cascadeId, gatewayId: context.attributes.gatewayId ?? "")) {
                                 HStack(spacing: 4) {
                                     Image(systemName: "stop.fill")

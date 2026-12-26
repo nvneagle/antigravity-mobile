@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// Pure odometer tokenization & step-planning engine shared by `OdometerText`.
 /// Splits a formatted numeric string into a left-anchored non-digit prefix (e.g. `"$"`, `"~$"`)
@@ -296,6 +297,7 @@ public struct OdometerText: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let tok = OdometerMath.tokenize(renderedText)
 
         Group {
@@ -342,9 +344,10 @@ public struct OdometerText: View {
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(text))
-        .onChange(of: text) { _, newValue in
+        .onChangeCompat(of: text) { _, newValue in
             handleTextChange(to: newValue)
         }
+            }
     }
 
     private func handleTextChange(to newValue: String) {
@@ -441,6 +444,7 @@ private struct OdometerDigitReel: View, Animatable {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         let frame = OdometerMath.reelFrame(for: position)
 
         Text("8")
@@ -482,6 +486,7 @@ private struct OdometerDigitReel: View, Animatable {
                     .offset(y: -pad)
                 }
             }
+            }
     }
 }
 
@@ -494,6 +499,7 @@ private struct OdometerSymbolSlot: View {
     let color: Color
 
     var body: some View {
+        WithPerceptionTracking {
         let text = String(character)
         ZStack {
             Text(verbatim: text)
@@ -509,6 +515,7 @@ private struct OdometerSymbolSlot: View {
                 )
         }
         .clipped()
+            }
     }
 }
 
@@ -539,6 +546,7 @@ public struct OdometerInlineFormattedText: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         if animateUpdates, let range = localizedFullText.range(of: formattedNumber) {
             let prefix = String(localizedFullText[..<range.lowerBound])
             let suffix = String(localizedFullText[range.upperBound...])
@@ -568,5 +576,6 @@ public struct OdometerInlineFormattedText: View {
                 .foregroundColor(color)
                 .lineLimit(1)
         }
+            }
     }
 }

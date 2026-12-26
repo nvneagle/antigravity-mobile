@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// 动态多智能体工作流安全审批卡片 (Antigravity 2.32+ Dynamic Workflows)。
 /// 用于在移动端直观审查 Python 编排脚本、查看预估 Phase/Subagent 结构，并提供四档快速决策。
@@ -63,6 +64,7 @@ public struct WorkflowApprovalCardView: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 12) {
             // Header
             HStack(spacing: 8) {
@@ -369,10 +371,10 @@ public struct WorkflowApprovalCardView: View {
                 .stroke(Color.indigo.opacity(0.35), lineWidth: 1)
         )
         .shadow(color: Color.black.opacity(0.08), radius: 6, x: 0, y: 3)
-        .onChange(of: isFeedbackFocused) { _, focused in
+        .onChangeCompat(of: isFeedbackFocused) { _, focused in
             onEditingChange?(focused)
         }
-        .onChange(of: showFeedbackInput) { _, showing in
+        .onChangeCompat(of: showFeedbackInput) { _, showing in
             if !showing {
                 isFeedbackFocused = false
                 onEditingChange?(false)
@@ -381,5 +383,6 @@ public struct WorkflowApprovalCardView: View {
         .onDisappear {
             onEditingChange?(false)
         }
+            }
     }
 }

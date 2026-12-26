@@ -1,11 +1,11 @@
 import Foundation
-import Observation
+import Perception
 import SwiftUI
 
 /// Manages full-lifecycle one-time discovery tooltips with a 24-hour maturity delay and strict staggering
 /// so tooltips never stack on the same screen or disturb users who already discovered a feature.
 @MainActor
-@Observable
+@Perceptible
 public final class DiscoveryTooltipStore {
     public static let shared = DiscoveryTooltipStore()
 
@@ -171,6 +171,7 @@ public struct DiscoveryTooltipBubbleView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let fillColor = Color(red: 0.14, green: 0.15, blue: 0.17)
         VStack(alignment: arrowHorizontalAlignment, spacing: 0) {
             if arrowEdge == .top {
@@ -221,5 +222,6 @@ public struct DiscoveryTooltipBubbleView: View {
         .onTapGesture {
             onDismiss()
         }
+            }
     }
 }

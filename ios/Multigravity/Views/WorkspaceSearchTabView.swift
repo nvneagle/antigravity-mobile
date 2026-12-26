@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 // MARK: - 4. WorkspaceSearchTabView (Embedded inside CascadeChangesSheet)
@@ -55,6 +56,7 @@ public struct WorkspaceSearchTabView: View {
     private var gatewayURL: URL? { AppSettings.shared.gatewayURL ?? AppSettings.shared.serverURL }
 
     public var body: some View {
+        WithPerceptionTracking {
         VStack(spacing: 0) {
             VStack(spacing: 8) {
                 HStack(spacing: 8) {
@@ -191,6 +193,7 @@ public struct WorkspaceSearchTabView: View {
                 onClose: { previewData = nil }
             )
         }
+            }
     }
 
     private func emptyHint(_ text: String) -> some View {
@@ -284,6 +287,7 @@ private struct WorkspaceFilePreviewSheet: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             Group {
                 if isLoading {
@@ -348,6 +352,7 @@ private struct WorkspaceFilePreviewSheet: View {
                 }
             }
         }
+            }
     }
 }
 

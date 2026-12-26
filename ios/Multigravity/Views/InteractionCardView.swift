@@ -1,5 +1,6 @@
 import AVFoundation
 import SwiftUI
+import Perception
 
 private struct OptionsHeightKey: PreferenceKey {
     static var defaultValue: CGFloat = 0
@@ -1631,6 +1632,7 @@ public struct InteractionCardView: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         if interaction.type == "workflow_approval" || interaction.workflowApproval != nil {
             WorkflowApprovalCardView(
                 interaction: interaction,
@@ -1693,7 +1695,7 @@ public struct InteractionCardView: View {
                     }
                     .scrollDismissesKeyboard(.interactively)
                     .frame(height: targetScrollHeight)
-                    .onChange(of: activeScrollWriteInId) { _, targetId in
+                    .onChangeCompat(of: activeScrollWriteInId) { _, targetId in
                         guard let targetId else {
                             scrollToWriteInTask?.cancel()
                             scrollToWriteInTask = nil
@@ -1701,12 +1703,12 @@ public struct InteractionCardView: View {
                         }
                         scheduleScrollToWriteIn(targetId, proxy: scrollProxy, includeKeyboardSettle: true)
                     }
-                    .onChange(of: effectiveAvailableHeight) { _, _ in
+                    .onChangeCompat(of: effectiveAvailableHeight) { _, _ in
                         if let targetId = activeScrollWriteInId {
                             scheduleScrollToWriteIn(targetId, proxy: scrollProxy, includeKeyboardSettle: false)
                         }
                     }
-                    .onChange(of: scrollContentHeight) { _, _ in
+                    .onChangeCompat(of: scrollContentHeight) { _, _ in
                         if let targetId = activeScrollWriteInId {
                             scheduleScrollToWriteIn(targetId, proxy: scrollProxy, includeKeyboardSettle: false)
                         }
@@ -1745,7 +1747,7 @@ public struct InteractionCardView: View {
                     self.headerHeight = height
                 }
             }
-            .onChange(of: focusedMultiQuestionIndex) { _, newFocus in
+            .onChangeCompat(of: focusedMultiQuestionIndex) { _, newFocus in
                 if newFocus != nil {
                     if dictationManager.isDictating {
                         stopWriteInDictation()
@@ -1754,7 +1756,7 @@ public struct InteractionCardView: View {
                     pendingAutoFocusQuestionIndex = nil
                 }
             }
-            .onChange(of: isSingleWriteInFocused) { _, newFocus in
+            .onChangeCompat(of: isSingleWriteInFocused) { _, newFocus in
                 if newFocus {
                     if dictationManager.isDictating {
                         stopWriteInDictation()
@@ -1763,15 +1765,15 @@ public struct InteractionCardView: View {
                     pendingAutoFocusSingleWriteIn = false
                 }
             }
-            .onChange(of: isActivelyEditingWriteIn) { _, isEditing in
+            .onChangeCompat(of: isActivelyEditingWriteIn) { _, isEditing in
                 onEditingWriteInChange?(isEditing)
             }
-            .onChange(of: isDictatingWriteIn) { _, dictating in
+            .onChangeCompat(of: isDictatingWriteIn) { _, dictating in
                 if !dictating && !isFlushingDictationBeforeSubmit {
                     activeDictationTarget = nil
                 }
             }
-            .onChange(of: interaction.id) { _, _ in
+            .onChangeCompat(of: interaction.id) { _, _ in
                 isDiffExpanded = false
                 isToolArgsExpanded = false
                 scrollToWriteInTask?.cancel()
@@ -1786,5 +1788,6 @@ public struct InteractionCardView: View {
                 onEditingWriteInChange?(false)
             }
         }
+            }
     }
 }

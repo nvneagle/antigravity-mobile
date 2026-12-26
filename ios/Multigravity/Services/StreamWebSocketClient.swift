@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 import os
 
 public enum StreamConnectionStatus: String, Sendable {
@@ -152,7 +152,7 @@ private actor StreamFrameProcessor {
     }
 }
 
-@Observable
+@Perceptible
 @MainActor
 public final class StreamWebSocketClient {
     public var status: StreamConnectionStatus = .disconnected
@@ -161,11 +161,11 @@ public final class StreamWebSocketClient {
     public var onProgress: ((StreamUpdatePayload) -> Void)?
     public var onStatusChange: ((StreamConnectionStatus) -> Void)?
 
-    @ObservationIgnored nonisolated(unsafe) private var wsTask: GatewayWebSocketTask?
+    @PerceptionIgnored nonisolated(unsafe) private var wsTask: GatewayWebSocketTask?
     private var connectionGeneration: UInt64 = 0
-    @ObservationIgnored nonisolated(unsafe) private var reconnectTask: Task<Void, Never>?
-    @ObservationIgnored nonisolated(unsafe) private var connectionWatchdogTask: Task<Void, Never>?
-    @ObservationIgnored nonisolated(unsafe) private var pingTask: Task<Void, Never>?
+    @PerceptionIgnored nonisolated(unsafe) private var reconnectTask: Task<Void, Never>?
+    @PerceptionIgnored nonisolated(unsafe) private var connectionWatchdogTask: Task<Void, Never>?
+    @PerceptionIgnored nonisolated(unsafe) private var pingTask: Task<Void, Never>?
 
     private var activeURL: URL?
     private var activeCascadeId: String?
@@ -176,8 +176,8 @@ public final class StreamWebSocketClient {
     private var revCascadeId: String?
     /// Opt in to `?delta=2` (append-only UTF-16 streaming) with automatic fallback to `delta=1` on mismatch.
     private var useDeltaV2: Bool = true
-    @ObservationIgnored private let frameProcessor = StreamFrameProcessor()
-    @ObservationIgnored nonisolated(unsafe) private var routeObserver: NSObjectProtocol?
+    @PerceptionIgnored private let frameProcessor = StreamFrameProcessor()
+    @PerceptionIgnored nonisolated(unsafe) private var routeObserver: NSObjectProtocol?
 
     public init() {
         routeObserver = NotificationCenter.default.addObserver(

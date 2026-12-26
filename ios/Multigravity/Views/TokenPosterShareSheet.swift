@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 // MARK: - Poster Style Definitions (3 Q-Chibi Flat Risograph Themes, Zero Magenta)
 
@@ -346,6 +347,7 @@ public struct TokenPosterCardView: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         ZStack {
             style.backgroundColor
 
@@ -402,6 +404,7 @@ public struct TokenPosterCardView: View {
         }
         .frame(width: Self.designWidth, height: Self.designHeight)
         .clipped()
+            }
     }
 
     // MARK: - Subviews
@@ -568,6 +571,7 @@ public struct TokenPosterShareSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         let snap = snapshot
         NavigationStack {
             GeometryReader { geo in
@@ -641,6 +645,7 @@ public struct TokenPosterShareSheet: View {
                 }
             }
         }
+            }
     }
 
     private var styleSwitcherBar: some View {

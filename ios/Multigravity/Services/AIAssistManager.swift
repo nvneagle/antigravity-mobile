@@ -1,8 +1,8 @@
 import CryptoKit
 import Foundation
-import Observation
+import Perception
 
-@Observable
+@Perceptible
 @MainActor
 public final class AIAssistManager {
     public static let shared = AIAssistManager()
@@ -55,20 +55,20 @@ public final class AIAssistManager {
     public internal(set) var lastTestSucceeded: Bool? = nil
     public internal(set) var lastTestMessage: String? = nil
 
-    @ObservationIgnored var remoteModelsFetchTask: Task<Bool, Never>? = nil
-    @ObservationIgnored var remoteModelsFetchGen: UInt64 = 0
-    @ObservationIgnored var inFlightStatusFetchTask: Task<Void, Never>? = nil
-    @ObservationIgnored var lastStatusFetchAt: Date = .distantPast
+    @PerceptionIgnored var remoteModelsFetchTask: Task<Bool, Never>? = nil
+    @PerceptionIgnored var remoteModelsFetchGen: UInt64 = 0
+    @PerceptionIgnored var inFlightStatusFetchTask: Task<Void, Never>? = nil
+    @PerceptionIgnored var lastStatusFetchAt: Date = .distantPast
     static let statusFetchTTL: TimeInterval = 20.0
-    @ObservationIgnored var pendingRehydrateScopeUpdate: (scope: String, paths: [String])? = nil
-    @ObservationIgnored var isFlushingRehydrateScope: Bool = false
-    @ObservationIgnored var rehydrateScopeCommittedPrefs: AIAssistPrefsPayload? = nil
-    @ObservationIgnored var stepDetailCache: [String: String] = [:]
-    @ObservationIgnored var stepDetailCacheOrder: [String] = []
-    @ObservationIgnored var stepDetailFailedUntil: [String: Date] = [:]
-    @ObservationIgnored var stepDetailInFlightTasks: [String: Task<Void, Never>] = [:]
-    @ObservationIgnored var manualAgentReplyCache: [String: String] = [:]
-    @ObservationIgnored var manualAgentReplyCacheOrder: [String] = []
+    @PerceptionIgnored var pendingRehydrateScopeUpdate: (scope: String, paths: [String])? = nil
+    @PerceptionIgnored var isFlushingRehydrateScope: Bool = false
+    @PerceptionIgnored var rehydrateScopeCommittedPrefs: AIAssistPrefsPayload? = nil
+    @PerceptionIgnored var stepDetailCache: [String: String] = [:]
+    @PerceptionIgnored var stepDetailCacheOrder: [String] = []
+    @PerceptionIgnored var stepDetailFailedUntil: [String: Date] = [:]
+    @PerceptionIgnored var stepDetailInFlightTasks: [String: Task<Void, Never>] = [:]
+    @PerceptionIgnored var manualAgentReplyCache: [String: String] = [:]
+    @PerceptionIgnored var manualAgentReplyCacheOrder: [String] = []
     static let stepDetailCacheMaxEntries = 2500
     static let manualAgentReplyCacheMaxEntries = 120
     static let stepDetailChunkMaxItems = 12

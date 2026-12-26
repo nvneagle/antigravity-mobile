@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 public struct NewConversationSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -35,6 +36,7 @@ public struct NewConversationSheet: View {
     }
 
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             VStack(spacing: 0) {
                 // Header description
@@ -186,6 +188,7 @@ public struct NewConversationSheet: View {
         } message: {
             Text("原文件夹：\(editingAliasProject?.name ?? "")")
         }
+            }
     }
     
     private var chatCard: some View {

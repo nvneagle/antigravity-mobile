@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import Foundation
 import UIKit
 import WebKit
@@ -139,6 +140,7 @@ public struct AgentEmbedView: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         VStack(alignment: .leading, spacing: 0) {
             // Header Bar
             HStack(spacing: 8) {
@@ -340,6 +342,7 @@ public struct AgentEmbedView: View {
                 )
             }
         }
+            }
     }
     
     private func applyLoadedState(
@@ -1257,6 +1260,7 @@ public struct AgentEmbedFullscreenViewer: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         NavigationStack {
             AgentEmbedWebView(
                 htmlContent: htmlContent,
@@ -1292,6 +1296,7 @@ public struct AgentEmbedFullscreenViewer: View {
                 }
             }
         }
+            }
     }
 }
 

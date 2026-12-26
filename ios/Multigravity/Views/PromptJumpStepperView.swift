@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// 垂直纵向快速定位导航条 (Prompt Jump Stepper)
 /// - 浏览长会话时：提供「上一轮」「下一轮（非末轮时）」与独立「快速到底部」圆钮；
@@ -38,6 +39,7 @@ public struct PromptJumpStepperView: View {
     }
     
     public var body: some View {
+        WithPerceptionTracking {
         let buttonSize: CGFloat = compactBottomOnly ? 38 : 40
         VStack(spacing: 7) {
             if !compactBottomOnly && !isAtTop, let onForceJumpTop {
@@ -133,5 +135,6 @@ public struct PromptJumpStepperView: View {
             .accessibilityLabel(String(localized: "直达最新消息"))
         }
         .accessibilityElement(children: .contain)
+            }
     }
 }

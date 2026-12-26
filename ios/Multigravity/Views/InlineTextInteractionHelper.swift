@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import Perception
 import UIKit
 import UIKit.UIGestureRecognizerSubclass
 
@@ -510,6 +511,7 @@ private struct ExternalLinkAnchoredDialogOverlay: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
         ZStack(alignment: .topLeading) {
             ExternalLinkAnchorCoordinateBridge(
                 onBindProbe: { probe in
@@ -639,7 +641,7 @@ private struct ExternalLinkAnchoredDialogOverlay: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .allowsHitTesting(false)
-        .onChange(of: pending) { _, newValue in
+        .onChangeCompat(of: pending) { _, newValue in
             guard let link = newValue else {
                 scheduledLinkID = nil
                 presentedLink = nil
@@ -651,6 +653,7 @@ private struct ExternalLinkAnchoredDialogOverlay: View {
             scheduledLinkID = nil
             presentedLink = nil
         }
+            }
     }
 
     private func stagePresentation(for link: PendingExternalLink) {
