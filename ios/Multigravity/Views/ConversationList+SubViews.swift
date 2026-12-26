@@ -2340,9 +2340,32 @@ struct FloatingQuickNewChatButton: View {
             }
     }
 
+    private var fallbackPlusCircle: some View {
+        Image(systemName: "plus")
+            .font(.system(size: 20, weight: .semibold))
+            .foregroundStyle(Color.indigo)
+            .frame(width: buttonDiameter, height: buttonDiameter)
+            .background {
+                if colorScheme == .dark {
+                    ZStack {
+                        Circle().fill(.regularMaterial)
+                        Circle().fill(Color.indigo.opacity(0.18))
+                    }
+                } else {
+                    Circle().fill(Color(uiColor: .systemBackground))
+                }
+            }
+            .overlay {
+                Circle()
+                    .strokeBorder(Color.indigo.opacity(colorScheme == .dark ? 0.36 : 0.24), lineWidth: 1)
+            }
+            .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.30 : 0.14), radius: 12, x: 0, y: 5)
+    }
+
     @ViewBuilder
     private func buttonCore(containerSize: CGSize, restingPoint: CGPoint) -> some View {
         ZStack {
+            #if compiler(>=6.2)
             if #available(iOS 26.0, *) {
                 Image(systemName: "plus")
                     .font(.system(size: 20, weight: .semibold))
@@ -2350,26 +2373,11 @@ struct FloatingQuickNewChatButton: View {
                     .frame(width: buttonDiameter, height: buttonDiameter)
                     .glassEffect(.regular.tint(.indigo.opacity(colorScheme == .dark ? 0.22 : 0.14)).interactive(), in: .circle)
             } else {
-                Image(systemName: "plus")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(Color.indigo)
-                    .frame(width: buttonDiameter, height: buttonDiameter)
-                    .background {
-                        if colorScheme == .dark {
-                            ZStack {
-                                Circle().fill(.regularMaterial)
-                                Circle().fill(Color.indigo.opacity(0.18))
-                            }
-                        } else {
-                            Circle().fill(Color(uiColor: .systemBackground))
-                        }
-                    }
-                    .overlay {
-                        Circle()
-                            .strokeBorder(Color.indigo.opacity(colorScheme == .dark ? 0.36 : 0.24), lineWidth: 1)
-                    }
-                    .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.30 : 0.14), radius: 12, x: 0, y: 5)
+                fallbackPlusCircle
             }
+            #else
+            fallbackPlusCircle
+            #endif
         }
         .scaleEffect(isDragging ? 1.06 : (isPressing ? 0.92 : 1.0))
         .animation(.spring(response: 0.20, dampingFraction: 0.78), value: isPressing)

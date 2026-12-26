@@ -661,6 +661,7 @@ public struct ConversationListView: View {
                 ToolbarItem(placement: .principal) {
                     collapsedNavigationTitleView
                 }
+                #if compiler(>=6.2)
                 if #available(iOS 26.0, *) {
                     if !usesSplitLayout {
                         #if compiler(>=6.4.1)
@@ -711,6 +712,13 @@ public struct ConversationListView: View {
                         homeQuickViewMenuToolbarButton
                     }
                 }
+                #else
+                if !usesSplitLayout {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        homeQuickViewMenuToolbarButton
+                    }
+                }
+                #endif
                 ToolbarItem(placement: .topBarTrailing) {
                     ToolbarNewChatControl(
                         accessibilityLabel: viewModel.selectedWorkspaceFilter.map { String(localized: "在 \($0.displayName) 新建会话") } ?? String(localized: "新建会话"),

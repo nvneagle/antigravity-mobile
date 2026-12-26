@@ -13,6 +13,7 @@ struct GlassEffectContainerCompat<Content: View>: View {
 
     var body: some View {
         WithPerceptionTracking {
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             if let spacing {
                 GlassEffectContainer(spacing: spacing) {
@@ -26,6 +27,9 @@ struct GlassEffectContainerCompat<Content: View>: View {
         } else {
             content()
         }
+        #else
+        content()
+        #endif
             }
     }
 }
@@ -34,6 +38,7 @@ extension View {
     /// Applies native Liquid Glass capsule styling on iOS 26+ and a frosted material capsule fallback on iOS 18.
     @ViewBuilder
     func mgyGlassCapsule(tint: Color? = nil, interactive: Bool = true) -> some View {
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             if let tint {
                 self.glassEffect(
@@ -47,26 +52,34 @@ extension View {
                 )
             }
         } else {
-            self
-                .background {
-                    ZStack {
-                        Capsule().fill(.regularMaterial)
-                        if let tint {
-                            Capsule().fill(tint)
-                        }
+            mgyGlassCapsuleFallback(tint: tint)
+        }
+        #else
+        mgyGlassCapsuleFallback(tint: tint)
+        #endif
+    }
+
+    private func mgyGlassCapsuleFallback(tint: Color?) -> some View {
+        self
+            .background {
+                ZStack {
+                    Capsule().fill(.regularMaterial)
+                    if let tint {
+                        Capsule().fill(tint)
                     }
                 }
-                .overlay {
-                    Capsule()
-                        .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5)
-                }
-                .shadow(color: Color.black.opacity(0.10), radius: 8, x: 0, y: 3)
-        }
+            }
+            .overlay {
+                Capsule()
+                    .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5)
+            }
+            .shadow(color: Color.black.opacity(0.10), radius: 8, x: 0, y: 3)
     }
 
     /// Applies native Liquid Glass circle styling on iOS 26+ and a frosted material circle fallback on iOS 18.
     @ViewBuilder
     func mgyGlassCircle(tint: Color? = nil, interactive: Bool = true) -> some View {
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             if let tint {
                 self.glassEffect(
@@ -80,26 +93,34 @@ extension View {
                 )
             }
         } else {
-            self
-                .background {
-                    ZStack {
-                        Circle().fill(.regularMaterial)
-                        if let tint {
-                            Circle().fill(tint)
-                        }
+            mgyGlassCircleFallback(tint: tint)
+        }
+        #else
+        mgyGlassCircleFallback(tint: tint)
+        #endif
+    }
+
+    private func mgyGlassCircleFallback(tint: Color?) -> some View {
+        self
+            .background {
+                ZStack {
+                    Circle().fill(.regularMaterial)
+                    if let tint {
+                        Circle().fill(tint)
                     }
                 }
-                .overlay {
-                    Circle()
-                        .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5)
-                }
-                .shadow(color: Color.black.opacity(0.10), radius: 8, x: 0, y: 3)
-        }
+            }
+            .overlay {
+                Circle()
+                    .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5)
+            }
+            .shadow(color: Color.black.opacity(0.10), radius: 8, x: 0, y: 3)
     }
 
     /// Applies `.glass` / `.glassProminent` button style on iOS 26+ and capsule `.bordered` / `.borderedProminent` on iOS 18.
     @ViewBuilder
     func mgyGlassButtonStyle(prominent: Bool = false) -> some View {
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             if prominent {
                 self.buttonStyle(.glassProminent)
@@ -107,13 +128,21 @@ extension View {
                 self.buttonStyle(.glass)
             }
         } else {
-            if prominent {
-                self.buttonStyle(.borderedProminent)
-                    .buttonBorderShape(.capsule)
-            } else {
-                self.buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
-            }
+            mgyGlassButtonStyleFallback(prominent: prominent)
+        }
+        #else
+        mgyGlassButtonStyleFallback(prominent: prominent)
+        #endif
+    }
+
+    @ViewBuilder
+    private func mgyGlassButtonStyleFallback(prominent: Bool) -> some View {
+        if prominent {
+            self.buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+        } else {
+            self.buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
         }
     }
 }

@@ -139,19 +139,27 @@ public struct SafariWebViewSheet: View {
 
 private struct SafariFloatingPillChromeModifier: ViewModifier {
     func body(content: Content) -> some View {
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             content
                 .glassEffect(.regular.interactive(), in: .capsule)
                 .shadow(color: Color.black.opacity(0.12), radius: 12, x: 0, y: 4)
         } else {
-            content
-                .background(.ultraThinMaterial, in: Capsule())
-                .overlay(
-                    Capsule()
-                        .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.6)
-                )
-                .shadow(color: Color.black.opacity(0.14), radius: 12, x: 0, y: 4)
+            fallback(content)
         }
+        #else
+        fallback(content)
+        #endif
+    }
+
+    private func fallback(_ content: Content) -> some View {
+        content
+            .background(.ultraThinMaterial, in: Capsule())
+            .overlay(
+                Capsule()
+                    .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.6)
+            )
+            .shadow(color: Color.black.opacity(0.14), radius: 12, x: 0, y: 4)
     }
 }
 

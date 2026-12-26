@@ -842,6 +842,7 @@ final class SwipeBackHookView: UIView {
             edgePop.delegate = coordinator
         }
 
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *), let contentPop = nav.interactiveContentPopGestureRecognizer {
             if let current = contentPop.delegate, current !== coordinator {
                 if !(current is SwipeBackEnabler.Coordinator) {
@@ -857,6 +858,7 @@ final class SwipeBackHookView: UIView {
             contentPop.isEnabled = true
             contentPop.delegate = coordinator
         }
+        #endif
     }
 }
 
@@ -906,9 +908,11 @@ struct SwipeBackEnabler: UIViewRepresentable {
                     || context.coordinator.duoSafePanGesture?.view !== nav.view
                     || nav.interactivePopGestureRecognizer?.isEnabled == true
                     || ({
+                        #if compiler(>=6.2)
                         if #available(iOS 26.0, *) {
                             return nav.interactiveContentPopGestureRecognizer?.isEnabled == true
                         }
+                        #endif
                         return false
                     })()
                 if needsSafeSetup {
@@ -919,12 +923,16 @@ struct SwipeBackEnabler: UIViewRepresentable {
                     || nav.interactivePopGestureRecognizer?.delegate !== context.coordinator
                     || nav.interactivePopGestureRecognizer?.isEnabled != true
                 let contentNeedsFix: Bool
+                #if compiler(>=6.2)
                 if #available(iOS 26.0, *) {
                     contentNeedsFix = nav.interactiveContentPopGestureRecognizer?.delegate !== context.coordinator
                         || nav.interactiveContentPopGestureRecognizer?.isEnabled != true
                 } else {
                     contentNeedsFix = false
                 }
+                #else
+                contentNeedsFix = false
+                #endif
                 if edgeNeedsFix || contentNeedsFix {
                     uiView.configure()
                 }
@@ -945,6 +953,7 @@ struct SwipeBackEnabler: UIViewRepresentable {
                 on: nav
             )
         }
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *), let contentPop = nav.interactiveContentPopGestureRecognizer, contentPop.delegate === coordinator {
             contentPop.delegate = resolvedRestoreDelegate(
                 previous: coordinator.previousContentDelegate,
@@ -953,6 +962,7 @@ struct SwipeBackEnabler: UIViewRepresentable {
                 on: nav
             )
         }
+        #endif
     }
 
     private static func resolvedRestoreDelegate(
@@ -1090,9 +1100,11 @@ struct SwipeBackEnabler: UIViewRepresentable {
             if gestureRecognizer === duoSafePanGesture {
                 return true
             }
+            #if compiler(>=6.2)
             if #available(iOS 26.0, *) {
                 return gestureRecognizer === navigationController?.interactiveContentPopGestureRecognizer
             }
+            #endif
             return false
         }
 
@@ -1104,9 +1116,11 @@ struct SwipeBackEnabler: UIViewRepresentable {
             if other === nav.interactivePopGestureRecognizer && other !== gestureRecognizer {
                 return true
             }
+            #if compiler(>=6.2)
             if #available(iOS 26.0, *), other === nav.interactiveContentPopGestureRecognizer && other !== gestureRecognizer {
                 return true
             }
+            #endif
             return false
         }
 
