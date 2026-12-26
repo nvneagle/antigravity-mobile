@@ -1292,7 +1292,7 @@ struct DictationActiveBar: View {
     ) -> some View {
         let minHeight: CGFloat = 3.5
         return HStack(spacing: spacing) {
-            ForEach(0..<levels.count, id: \.self) { index in
+            ViewForEach(0..<levels.count, id: \.self) { index in
                 let level = min(1.0, max(0.0, levels[index]))
                 let barHeight = minHeight + level * (maxHeight - minHeight)
                 RoundedRectangle(cornerRadius: barWidth / 2, style: .continuous)
@@ -1361,7 +1361,7 @@ struct ChatSuggestedReplyChipsHost: View {
     var body: some View {
         WithPerceptionTracking {
         let tapToSend = AppSettings.shared.suggestedReplyTapToSend && AIAssistManager.shared.prefs.nextPromptEnabled
-        SwiftUI.ForEach(visibleSuggestions, id: \.self) { text in
+        ViewForEach(visibleSuggestions, id: \.self) { text in
             ConstrainedMaxWidthLayout(maxWidth: maxChipWidth) {
                 SuggestedReplyChipView(
                     text: text,
@@ -1601,7 +1601,7 @@ struct ContextMentionsChipBar: View {
         VStack(alignment: .leading, spacing: 6) {
             if !quoteItems.isEmpty {
                 VStack(alignment: .leading, spacing: 5) {
-                    ForEach(quoteItems) { item in
+                    ViewForEach(quoteItems) { item in
                         ComposerQuoteStripCard(
                             item: item,
                             onTap: { expandedQuoteItem = item },
@@ -1618,7 +1618,7 @@ struct ContextMentionsChipBar: View {
             if !mentionItems.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
-                        ForEach(mentionItems) { item in
+                        ViewForEach(mentionItems) { item in
                             HStack(spacing: 4) {
                                 Image(systemName: item.type == "directory" ? "folder.fill" : (item.type == "conversation" ? "bubble.left.fill" : "doc.text.fill"))
                                     .font(.system(size: 10))
@@ -1880,7 +1880,7 @@ struct MentionPickerView: View {
             } else {
                 ScrollView(.vertical, showsIndicators: true) {
                     LazyVStack(spacing: 0) {
-                        ForEach(Array(viewModel.mentionCandidates.enumerated()), id: \.element.id) { index, item in
+                        ViewForEach(Array(viewModel.mentionCandidates.enumerated()), id: \.element.id) { index, item in
                             Button {
                                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                                 viewModel.selectMentionItem(item)
