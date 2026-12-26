@@ -2185,7 +2185,6 @@ public final class AppSettings {
         MarkdownContentView.RichTextPreparedCache.shared.clearAll()
         CodeSyntaxHighlighter.clearCache()
         VideoThumbnailCache.shared.clearAll()
-        DraftVideoThumbnailCache.shared.clearAll()
         AgentEmbedCache.shared.removeAll()
         URLCache.shared.removeAllCachedResponses()
         if includeSessions {
@@ -2194,6 +2193,7 @@ public final class AppSettings {
         }
         let mainCleanup: @MainActor () -> Void = {
             MarkdownImageCache.shared.clearAll()
+            DraftVideoThumbnailCache.shared.clearAll()
             if includeSessions {
                 ChatSessionStore.shared.clearAll()
             }
