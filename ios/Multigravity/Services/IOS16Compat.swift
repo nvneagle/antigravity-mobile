@@ -3,6 +3,23 @@ import SwiftUI
 
 // MARK: - iOS 16.6 Compatibility Shims
 
+/// Unambiguous View-only wrapper around `SwiftUI.ForEach` to prevent Xcode 16.4 from
+/// probing `Charts.ChartContentBuilder` overloads when targeting iOS 16.6.
+public func ViewForEach<Data: RandomAccessCollection, ID: Hashable, Content: View>(
+    _ data: Data,
+    id: KeyPath<Data.Element, ID>,
+    @ViewBuilder content: @escaping (Data.Element) -> Content
+) -> SwiftUI.ForEach<Data, ID, Content> {
+    SwiftUI.ForEach(data, id: id, content: content)
+}
+
+public func ViewForEach<Data: RandomAccessCollection, Content: View>(
+    _ data: Data,
+    @ViewBuilder content: @escaping (Data.Element) -> Content
+) -> SwiftUI.ForEach<Data, Data.Element.ID, Content> where Data.Element: Identifiable {
+    SwiftUI.ForEach(data, content: content)
+}
+
 public extension View {
     /// Drop-in iOS 16 replacement for iOS 17's two-argument `.onChange(of:initial:_:)`.
     @ViewBuilder

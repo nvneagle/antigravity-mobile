@@ -216,15 +216,15 @@ struct AIAssistEngineSettingsView: View {
                                     Text(inheritTitle)
                                 }
                             }
-                            SwiftUI.ForEach(categorizedTranslationProviders, id: \.category) { group in
+                            ViewForEach(categorizedTranslationProviders, id: \.category) { group in
                                 Section(categoryDisplayTitle(for: group.category)) {
-                                    SwiftUI.ForEach(group.specs, id: \.id) { spec in
+                                    ViewForEach(group.specs, id: \.id) { spec in
                                         providerMenuButton(for: spec)
                                     }
                                 }
                             }
                         } else {
-                            SwiftUI.ForEach(manager.availableProviders(for: target), id: \.id) { spec in
+                            ViewForEach(manager.availableProviders(for: target), id: \.id) { spec in
                                 providerMenuButton(for: spec)
                             }
                         }
