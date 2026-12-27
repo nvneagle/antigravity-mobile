@@ -220,7 +220,7 @@ public final class ZLPhotoPickerBridge: NSObject, PHPickerViewControllerDelegate
 
 /// Out-of-process system document picker bridge filtered by category `UTType`s.
 @MainActor
-public final class SystemDocumentPickerBridge: NSObject, UIDocumentPickerDelegate {
+public final class SystemDocumentPickerBridge: NSObject, UIDocumentPickerDelegate, UIAdaptivePresentationControllerDelegate {
     public static let shared = SystemDocumentPickerBridge()
 
     private var onFilesPicked: (([URL]) -> Void)?
@@ -232,12 +232,14 @@ public final class SystemDocumentPickerBridge: NSObject, UIDocumentPickerDelegat
     public func present(
         contentTypes: [UTType],
         allowsMultipleSelection: Bool = true,
+        waitForDismissal: Bool = false,
         onFilesPicked: @escaping ([URL]) -> Void
     ) {
         self.onFilesPicked = onFilesPicked
         let effectiveTypes = contentTypes.isEmpty ? [UTType.item] : contentTypes
+        let dismissingVC = waitForDismissal ? ZLPhotoPickerBridge.stableTopViewController() : nil
 
-        presentWhenReady { [weak self] topVC in
+        let launch: @MainActor (UIViewController) -> Void = { [weak self] topVC in
             guard let self else { return }
             // Use `asCopy: false` on iOS 16 / TrollStore so tapping "Open" returns security-scoped URLs
             // directly instead of stalling inside DocumentManager's Inbox copy XPC; ChatViewModel.addFiles
@@ -245,7 +247,16 @@ public final class SystemDocumentPickerBridge: NSObject, UIDocumentPickerDelegat
             let picker = UIDocumentPickerViewController(forOpeningContentTypes: effectiveTypes, asCopy: false)
             picker.allowsMultipleSelection = allowsMultipleSelection
             picker.delegate = self
+            picker.presentationController?.delegate = self
             topVC.present(picker, animated: true)
+        }
+
+        if waitForDismissal {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { [weak self] in
+                self?.presentWhenReady(excluding: dismissingVC, attempt: 0, block: launch)
+            }
+        } else {
+            presentWhenReady(excluding: nil, attempt: 0, block: launch)
         }
     }
 
@@ -270,12 +281,23 @@ public final class SystemDocumentPickerBridge: NSObject, UIDocumentPickerDelegat
         }
     }
 
-    private func presentWhenReady(attempt: Int = 0, block: @escaping @MainActor (UIViewController) -> Void) {
-        if let topVC = ZLPhotoPickerBridge.stableTopViewController() {
+    nonisolated public func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        Task { @MainActor in
+            self.onFilesPicked = nil
+        }
+    }
+
+    private func presentWhenReady(
+        excluding dismissingVC: UIViewController?,
+        attempt: Int = 0,
+        block: @escaping @MainActor (UIViewController) -> Void
+    ) {
+        if let topVC = ZLPhotoPickerBridge.stableTopViewController(),
+           (dismissingVC == nil || topVC !== dismissingVC) {
             block(topVC)
-        } else if attempt < 12 {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) { [weak self] in
-                self?.presentWhenReady(attempt: attempt + 1, block: block)
+        } else if attempt < 40 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+                self?.presentWhenReady(excluding: dismissingVC, attempt: attempt + 1, block: block)
             }
         }
     }

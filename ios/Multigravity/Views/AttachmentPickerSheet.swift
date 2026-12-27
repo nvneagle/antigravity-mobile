@@ -443,16 +443,6 @@ struct AttachmentPickerSheet: View {
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .onAppear { photos.start() }
-        .fileImporter(
-            isPresented: $showFileImporter,
-            allowedContentTypes: [.item],
-            allowsMultipleSelection: true
-        ) { result in
-            if case .success(let urls) = result, !urls.isEmpty {
-                dismiss()
-                onFilesPicked(urls)
-            }
-        }
         .fullScreenCover(item: $editingImage) { item in
             QuickImageEditorView(
                 image: item.image,
@@ -824,12 +814,13 @@ struct AttachmentPickerSheet: View {
         Button {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             let callback = onFilesPicked
-            dismiss()
             SystemDocumentPickerBridge.shared.present(
                 contentTypes: [.item],
                 allowsMultipleSelection: true,
+                waitForDismissal: true,
                 onFilesPicked: callback
             )
+            dismiss()
         } label: {
             VStack(spacing: 4) {
                 Image(systemName: "paperclip")
